@@ -193,6 +193,28 @@ body.tg-dragging,body.tg-dragging *{cursor:grabbing!important;user-select:none}
 .tg-c.lift{opacity:.35}
 .tg-c.drop{outline:3px dashed var(--accent,#2554c7);outline-offset:1px}
 .tg-ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;max-width:160px;padding:10px 12px;border-radius:5px;background:var(--c,#009688);color:#fff;font-weight:700;font-size:.72rem;text-transform:uppercase;box-shadow:0 6px 18px rgb(0 0 0/.3)}
+/* add buttons and pages */
+.ap{margin:0 0 12px;border:1px solid var(--line,#dde);border-radius:10px;padding:10px 12px;background:var(--card,#fff)}
+.ap summary{cursor:pointer}.ap-b{display:grid;gap:10px;margin-top:10px}
+.ap-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ap-tabs [aria-selected="true"]{background:var(--accent,#2554c7);color:var(--accent-text,#fff);border-color:var(--accent,#2554c7)}
+.ap-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:320px;overflow:auto}
+.ap-list li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 8px;border:1px solid var(--line,#dde);border-radius:8px;font-size:.88rem}
+.ap-list li>span:not(.on){flex:1 1 200px;min-width:0}.ap-list small{color:var(--muted,#667)}
+.ap-list .dot{flex:none;width:14px;height:14px;border-radius:4px;background:var(--c)}
+.ap-list .on{font-size:.72rem;padding:1px 7px;border-radius:99px;background:var(--accent-soft,#e8eefc);color:var(--accent,#2554c7)}
+.ap-list .on.no{background:color-mix(in srgb,var(--warn,#b45f00) 14%,transparent);color:var(--warn,#b45f00)}
+.ap-list li.hi{border-color:var(--accent,#2554c7);box-shadow:inset 0 0 0 1px var(--accent,#2554c7)}
+/* typing into an empty slot (the selection bar) */
+.bar .q{position:relative;flex:1 1 280px}.bar .q input{width:100%}
+.bar .q ul{position:absolute;left:0;right:0;top:100%;z-index:6;list-style:none;margin:2px 0 0;padding:4px;background:var(--card,#fff);border:1px solid var(--line,#dde);border-radius:8px;box-shadow:0 8px 20px rgb(0 0 0/.15);max-height:260px;overflow:auto}
+.bar .q li{padding:5px 8px;border-radius:6px;cursor:pointer;font-size:.86rem;display:flex;gap:8px;align-items:center}
+.bar .q li small{color:var(--muted,#667);margin-left:auto}
+.bar .q li[aria-selected="true"],.bar .q li:hover{background:var(--accent-soft,#e8eefc)}
+.bar .q li i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.bar input.lbl{width:190px}
+.cell.new::after{content:"NEW";position:absolute;bottom:2px;right:3px;font-size:.5rem;font-weight:800;letter-spacing:.04em;opacity:.9}
+.pg-h .m select.more{font-weight:600}
 @media (max-width:520px){.pages{grid-template-columns:minmax(0,1fr)}.cell{font-size:.68rem;min-height:44px}}
 </style>
 </head>
@@ -217,6 +239,7 @@ body.tg-dragging,body.tg-dragging *{cursor:grabbing!important;user-select:none}
   <div class="row" style="margin-top:12px">
     <label class="f" style="flex:1 1 220px">Plan name<input id="pp-name" placeholder="Venue menu grid"></label>
     <button type="button" class="sec" id="pp-save" disabled>Save plan</button>
+    <button type="button" class="sec" id="pp-blank" title="No import needed: make the pages and buttons yourself">Start with blank pages</button>
   </div>
   <details class="pp-phx" id="pp-phx">
     <summary><b>Or start from photos of the POS</b> <span class="small muted">to show how a venue’s POS looks now, without typing it in</span></summary>
@@ -276,20 +299,63 @@ body.tg-dragging,body.tg-dragging *{cursor:grabbing!important;user-select:none}
 
 <section class="card pp-imp" aria-labelledby="pp-s4" id="pp-ed" hidden>
   <h2 id="pp-s4"><span class="n">4</span>Pages</h2>
-  <p class="sub small" style="margin:0 0 10px">Click a button, then click an empty slot to move it there or another button to swap them. You can copy a button onto another page, for example naan on both curry pages. Choose where each page opens from under its name.</p>
+  <p class="sub small" style="margin:0 0 10px">Click a button, then click an empty slot to move it there or another button to swap them. Click an <b>empty slot</b> and type to put a product in it. You can copy a button onto another page, rename what a button says, and choose where each page opens from under its name.</p>
   <div class="tb" id="pp-tb"></div>
+  <details class="ap" id="pp-ap" open>
+    <summary><b>Add buttons and pages</b> <span class="small muted">find a product, add a whole category, or make a new button</span></summary>
+    <div class="ap-b">
+      <div class="row">
+        <label class="f">Add to<select id="ap-page"></select></label>
+        <label class="opt"><input type="checkbox" id="ap-skip" checked><span>Leave out products already on a page</span></label>
+        <label class="opt"><input type="checkbox" id="ap-row" checked><span>Start a category on a new row</span></label>
+      </div>
+      <div class="ap-tabs" role="tablist" aria-label="How to add">
+        <button type="button" role="tab" class="sec sm" data-tab="find" aria-selected="true">Find a product</button>
+        <button type="button" role="tab" class="sec sm" data-tab="cat" aria-selected="false">By category</button>
+        <button type="button" role="tab" class="sec sm" data-tab="new" aria-selected="false">New button</button>
+        <button type="button" role="tab" class="sec sm" data-tab="page" aria-selected="false">New page</button>
+      </div>
+      <div class="ap-pane" data-pane="find">
+        <div class="row"><input type="search" id="ap-q" placeholder="Search by name, category or price, e.g. chicken, curries or 24" autocomplete="off" style="flex:1 1 320px"><button type="button" class="sec sm" id="ap-all" hidden>Add all</button></div>
+        <ul class="ap-list" id="ap-res"></ul>
+      </div>
+      <div class="ap-pane" data-pane="cat" hidden>
+        <p class="small muted" style="margin:0 0 6px"><b>As products</b> puts a button for each product on the page above. <b>As a page</b> makes a new page of them that opens from that page (or from the toolbar), like Oolio One’s “Add as a Page”.</p>
+        <ul class="ap-list" id="ap-cats"></ul>
+      </div>
+      <div class="ap-pane" data-pane="new" hidden>
+        <p class="small muted" style="margin:0 0 6px">For a button that isn’t in the import. It’s added to the import download and listed in the layout workbook as a product to create in Oolio One first.</p>
+        <div class="row">
+          <label class="f" style="flex:1 1 220px">Product name<input id="ap-nn" placeholder="e.g. Garlic naan"></label>
+          <label class="f">Price<input id="ap-np" type="number" min="0" step="0.01" placeholder="0.00" style="width:100px"></label>
+          <label class="f" style="flex:1 1 180px">Category<input id="ap-nc" list="ap-catlist" placeholder="e.g. Breads"></label>
+          <label class="f">Group<select id="ap-ng"><option>Food</option><option>Beverage</option><option>Other</option></select></label>
+          <button type="button" id="ap-nadd">Make it and add it</button>
+        </div><datalist id="ap-catlist"></datalist>
+      </div>
+      <div class="ap-pane" data-pane="page" hidden>
+        <div class="row">
+          <label class="f" style="flex:1 1 220px">Page name<input id="ap-pn" placeholder="e.g. Specials"></label>
+          <label class="f">Opens from<select id="ap-pp"></select></label>
+          <label class="f">Tab colour<select id="ap-pc"></select></label>
+          <button type="button" id="ap-padd">Make the page</button>
+        </div>
+      </div>
+      <p class="msg" id="ap-msg" role="status" aria-live="polite"></p>
+    </div>
+  </details>
   <div class="row" style="margin:0 0 8px"><label class="small" for="pp-colour">Button colours</label><select id="pp-colour" style="font-size:.85rem;padding:4px 8px"><option value="cat">POS colours, one per category</option><option value="veg">Veg / non-veg / drinks</option></select><span class="small muted" id="pp-colhint">Click a category to change its colour.</span></div>
   <div class="legend" id="pp-legend"></div>
   <div class="bar" id="pp-bar" hidden></div>
   <div id="pp-trayw" hidden><p class="small" style="margin:0 0 6px"><b>Not on any page</b>: click one, then an empty slot.</p><div class="tray" id="pp-tray"></div></div>
-  <div class="row" style="margin:0 0 12px"><button type="button" class="sec sm" id="pp-undo" disabled>Undo</button><button type="button" class="sec sm" id="pp-add">Add page</button><button type="button" class="sec sm" id="pp-rebuild">Rebuild from scratch</button><label class="bo-tog"><input type="checkbox" id="pp-bo">Show the back-office 5 × 5 build under each page</label></div>
+  <div class="row" style="margin:0 0 12px"><button type="button" class="sec sm" id="pp-undo" disabled>Undo</button><button type="button" class="sec sm" id="pp-add">New page</button><button type="button" class="sec sm" id="pp-rebuild">Rebuild from scratch</button><label class="bo-tog"><input type="checkbox" id="pp-bo">Show the back-office 5 × 5 build under each page</label></div>
   <div class="pages" id="pp-pages"></div>
 </section>
 
 <section class="card pp-imp" aria-labelledby="pp-s5" id="pp-out" hidden>
   <h2 id="pp-s5"><span class="n">5</span>Downloads</h2>
   <div class="dl">
-    <div class="card"><b>Layout workbook</b><p>A grid for every page, a list of every button with its row and column, and the steps to do by hand in Oolio One: sub-page links, Back buttons and copies.</p><button type="button" id="pp-dl1">Download layout (.xlsx)</button></div>
+    <div class="card"><b>Layout workbook</b><p>A presentation-ready Excel file: a cover sheet with the toolbar and colour key, a tick-box build checklist in Oolio One’s own steps, and a sheet for every page with a coloured picture of the screen and each button, one by one.</p><button type="button" id="pp-dl1">Download layout (.xlsx)</button></div>
     <div class="card"><b>Import, sorted by page</b><p>Your import file in page order, with Category set to the page each product sits on. Use it if Oolio One builds a page from each category. Note this changes your category names in reports.</p><button type="button" class="sec" id="pp-dl2">Download import (.xlsx)</button></div>
     <div class="card"><b>Venue portal</b><p>Shows these pages to the venue on its portal link, so the owner can approve them or ask for changes. Needs a live portal link for the venue (Setup Tracker → Intake link).</p>
       <label class="small" for="pp-pv">Venue</label><select id="pp-pv"><option value="">Loading venues…</option></select><button type="button" class="sec" id="pp-portal">Send to venue portal</button><p class="small muted" id="pp-pmsg" role="status" aria-live="polite"></p><div id="pp-revs"></div></div>
@@ -382,7 +448,7 @@ function itemsFrom(src){
     const desc=c.desc>=0?String(r[c.desc]||''):'',txt=name+' '+desc;
     // POS Name is what the button shows on the POS; Variable Pricing shows as "Market Price"
     const pos=c.pos>=0?String(r[c.pos]||'').trim():'',vp=c.vp>=0&&/^(y|yes|true|1)$/i.test(String(r[c.vp]).trim());
-    items[key]={id:key,name,label:pos||name,mkt:vp,cat,grp:String(c.grp>=0?r[c.grp]:'').trim()||'Other',price:c.price>=0?+r[c.price]||0:0,sizes:[],rows:[ri],
+    items[key]={id:key,name,label:pos||name,lab0:pos||name,mkt:vp,cat,grp:String(c.grp>=0?r[c.grp]:'').trim()||'Other',price:c.price>=0?+r[c.price]||0:0,sizes:[],rows:[ri],
       nv:NV.test(name)||(!VEGNEG.test(name)&&NV.test(desc)),ord:order.length};
     order.push(key);last=key;
   });
@@ -553,9 +619,11 @@ function draw(){
     const cnt=used(p),dd=depth(p),over=dd>s.depth;
     return '<div class="pg'+(p.parent?' child':'')+(over?' over':'')+'" data-p="'+p.id+'"><div class="pg-h"><div class="t"><input value="'+esc(p.name)+'" data-act="name" aria-label="Page name">'+
       '<button type="button" class="sec sm" data-act="up" aria-label="Move page up">↑</button><button type="button" class="sec sm" data-act="down" aria-label="Move page down">↓</button>'+(cnt?'':'<button type="button" class="bad sm" data-act="del">Delete</button>')+'</div>'+
-      '<div class="m"><label>Opens from <select data-act="parent">'+opts+'</select></label><span class="badge'+(over?' bad':'')+'">'+(dd?dd+' jump'+(dd>1?'s':''):'toolbar')+'</span><span>'+cnt+' of '+N()+' used</span></div></div>'+
+      '<div class="m"><label>Opens from <select data-act="parent">'+opts+'</select></label><span class="badge'+(over?' bad':'')+'">'+(dd?dd+' jump'+(dd>1?'s':''):'toolbar')+'</span><span>'+cnt+' of '+N()+' used</span></div>'+
+      '<div class="m"><label>Tab colour <select data-act="pcol">'+colourOpts(p.c,'From its first button')+'</select></label>'+
+      '<select class="more" data-act="more" aria-label="Page actions"><option value="">Page actions…</option><option value="fill">Add products to this page</option><option value="dup">Duplicate this page</option><option value="sort">Sort buttons A to Z</option><option value="sortp">Sort buttons by price</option><option value="compact">Close the gaps</option><option value="row">Add an empty row at the top</option><option value="clear">Take every button off</option><option value="delall">Delete this page</option></select></div></div>'+
       '<div class="grid" style="grid-template-columns:repeat('+s.cols+',minmax(0,1fr))">'+p.cells.map((c,i)=>tile(c,p.id,i,placed.get(c&&c.id))).join('')+'</div>'+(showBo?boView(p,placed):'')+'</div>'}).join('');
-  drawBar();$('pp-undo').disabled=!undo.length;$('pp-save').disabled=false;tFromOpts();
+  drawBar();$('pp-undo').disabled=!undo.length;$('pp-save').disabled=false;tFromOpts();drawAp();
 }
 // the same page as it's typed into the back office: 5x5 pages; clicking a slot here works like clicking it on the screen grid
 let showBo=false;try{showBo=localStorage.getItem('pp-bo')==='1'}catch(e){}
@@ -578,7 +646,7 @@ function tile(c,pid,i,copies){
   if(c.t==='l'){const q=byId(c.to),col=c.c||(q?pageColour(q):'');return '<div class="cell lnk'+(light(col)?' lt':'')+(issel?' sel':'')+'" '+a+(col?' style="--c:'+col+'"':'')+'>'+esc(q?q.name:'?')+' ›</div>'}
   const x=P.items[c.id];if(!x)return '<div class="cell empty" '+a+'></div>';
   const tip=(x.label!==x.name?x.name+' · ':'')+x.cat+' · '+money(x)+(copies>1?' · also on another page':'');
-  return '<div class="cell it'+(light(c.c||colourOf(x))?' lt':'')+(x.sizes.length?' sz':'')+(copies>1?' dup':'')+(issel?' sel':'')+'" '+a+' style="--c:'+(c.c||colourOf(x))+'" title="'+esc(tip)+(c.c?' · own colour':'')+'">'+esc(x.label||x.name)+'<small>'+esc(priceLine(x))+'</small></div>'}
+  return '<div class="cell it'+(light(c.c||colourOf(x))?' lt':'')+(x.sizes.length?' sz':'')+(isNew(c.id)?' new':'')+(copies>1?' dup':'')+(issel?' sel':'')+'" '+a+' style="--c:'+(c.c||colourOf(x))+'" title="'+esc(tip)+(c.c?' · own colour':'')+'">'+esc(x.label||x.name)+'<small>'+esc(priceLine(x))+'</small></div>'}
 /* ---------------- POS colours ----------------
    The POS colours each button; the import has no colour column, so each category gets one from the POS palette
    (in menu order) and the user can click a category in the legend to change it. Saved with the plan. */
@@ -608,7 +676,7 @@ const VARHEX={'var(--veg)':'#4caf50','var(--nv)':'#ff5722','var(--oth)':'#2196f3
 const toHex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():VARHEX[c]||'#607d8b';
 function colourOf(x){if(S().colour==='veg')return x.grp==='Beverage'?'var(--oth)':x.nv?'var(--nv)':'var(--veg)';return PAL[catIdx(x.cat)]}
 // a page's toolbar colour: the colour of its first product
-function pageColour(p){const c=p.cells.find(c=>c&&c.t==='i'&&P.items[c.id]);return c?colourOf(P.items[c.id]):'#607d8b'}
+function pageColour(p){if(p&&p.c)return p.c;const c=p.cells.find(c=>c&&c.t==='i'&&P.items[c.id]);return c?colourOf(P.items[c.id]):'#607d8b'}
 const photoPlan=()=>!!(P&&P.source&&P.source.photo);
 const priceLine=x=>x.sizes.length?x.sizes.join(' / '):x.mkt?'Market Price':!x.price?(photoPlan()?'':'Market Price'):'$'+(+x.price).toFixed(2);
 function drawLegend(){const veg=S().colour==='veg';$('pp-colour').value=veg?'veg':'cat';$('pp-colhint').hidden=veg;
@@ -616,30 +684,67 @@ function drawLegend(){const veg=S().colour==='veg';$('pp-colour').value=veg?'veg
   $('pp-legend').innerHTML=veg?'<span><i style="background:var(--veg)"></i>Veg</span><span><i style="background:var(--nv)"></i>Non-veg</span><span><i style="background:var(--oth)"></i>Drinks and other</span>'+fixed
     :catsInOrder().map(c=>'<button type="button" class="sw" data-cat="'+esc(c)+'" style="--c:'+PAL[catIdx(c)]+'" title="'+esc(PALN[catIdx(c)])+': click for the next colour"><i></i>'+esc(c)+'</button>').join('')+fixed}
 function drawBar(){
-  document.body.classList.toggle('picking',!!sel);
+  document.body.classList.toggle('picking',!!sel&&!!cellAt(sel));
   if(!sel){$('pp-bar').hidden=true;return}
   const c=cellAt(sel);$('pp-bar').hidden=false;
+  const pgx=sel.p!=='tray'?byId(sel.p):null,spot=pgx?'row '+(Math.floor(sel.i/S().cols)+1)+', column '+(sel.i%S().cols+1)+' of '+pgx.name:'';
+  // an empty slot: type to put a product in it (the next empty slot is picked after each one, so you can keep typing)
+  if(!c){
+    $('pp-bar').innerHTML='<b>Empty slot</b><span class="small muted">'+esc(spot)+'</span>'+
+      '<span class="q"><input type="search" id="pp-q" placeholder="Type a product name to put here…" autocomplete="off" aria-label="Find a product for this slot" aria-controls="pp-sug"><ul id="pp-sug" role="listbox" hidden></ul></span>'+
+      '<button type="button" class="sec sm" id="pp-gapdel" title="Pulls the buttons after it back one slot">Remove this gap</button><button type="button" class="sec sm" id="pp-cancel">Cancel</button>';
+    const q=$('pp-q'),ul=$('pp-sug');let hits=[],hi=0;
+    const show=()=>{hits=findItems(q.value,8);hi=0;ul.hidden=!hits.length;
+      ul.innerHTML=hits.map((id,k)=>{const x=P.items[id],on=whereOn(id);return '<li role="option" data-id="'+esc(id)+'" aria-selected="'+(k===hi)+'"><i style="--c:'+colourOf(x)+'"></i>'+esc(x.label||x.name)+'<small>'+esc(x.cat)+' · '+esc(money(x))+(on.length?' · on '+esc(on.map(p=>p.name).join(', ')):'')+'</small></li>'}).join('')};
+    const put=id=>{const p=byId(sel.p);if(!p||!id)return;if(p.cells.some(x=>x&&x.t==='i'&&x.id===id)){q.select();return msg1('That page already has '+P.items[id].name+'.',1)}
+      snap();p.cells[sel.i]={t:'i',id};const nx=p.cells.indexOf(null,sel.i+1);sel=nx>=0?{p:p.id,i:nx}:null;changed();if(sel)focusQ()};
+    q.oninput=show;
+    q.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;hi=(hi+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;[...ul.children].forEach((li,k)=>li.setAttribute('aria-selected',k===hi))}
+      else if(e.key==='Enter'){e.preventDefault();if(hits[hi])put(hits[hi])}else if(e.key==='Escape'){sel=null;draw()}};
+    ul.onmousedown=e=>{const li=e.target.closest('li');if(li){e.preventDefault();put(li.dataset.id)}};
+    $('pp-gapdel').onclick=()=>{snap();shiftFrom(byId(sel.p),sel.i,-1);changed()};
+    $('pp-cancel').onclick=()=>{sel=null;draw()};return}
   const nm=c.t==='i'?P.items[c.id].name:c.t==='b'?'Back button':'Link to '+(byId(c.to)||{}).name;
   const copyOpts=c.t==='i'?'<label class="small">Copy to <select id="pp-copyto"><option value="">choose a page…</option>'+P.pages.filter(p=>p.id!==sel.p).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></label>':'';
-  $('pp-bar').innerHTML='<b>'+esc(nm)+'</b><span class="small muted">'+(c.t==='i'?'Click an empty slot to move it, or a button to swap. You can also drag buttons.':'Links and Back buttons move within their own page.')+'</span>'+copyOpts+
+  const x=c.t==='i'?P.items[c.id]:null;
+  $('pp-bar').innerHTML='<b>'+esc(nm)+'</b>'+(spot?'<span class="small muted">'+esc(spot)+'</span>':'')+
+    (x?'<label class="small">Button says <input class="lbl" id="pp-lbl" value="'+esc(x.label||x.name)+'" placeholder="'+esc(x.name)+'" title="What the button shows on the POS. Changes every copy of this product."></label>':'')+copyOpts+
     (c.t!=='b'&&sel.p!=='tray'?'<span class="tcol" role="group" aria-label="This button’s colour"><span class="small">Colour</span>'+POSPAL.map(([h,nm])=>'<button type="button" class="sw" data-tc="'+h+'" style="--c:'+h+'" title="'+nm+'" aria-label="'+nm+'"'+(c.c===h?' aria-pressed="true"':'')+'></button>').join('')+
       (CUSTOM_COLOURS?'<input type="color" id="pp-tcol" value="'+toHex(c.c||(c.t==='i'?colourOf(P.items[c.id]):pageColour(byId(c.to)||{cells:[]})))+'" aria-label="Any colour" title="Any colour">':'')+(c.c?'<button type="button" class="sec sm" id="pp-tcat">'+(c.t==='i'?'Category colour':'Page colour')+'</button>':'')+'</span>':'')+
-    (c.t==='i'&&sel.p!=='tray'?'<button type="button" class="bad sm" id="pp-rm">Take off this page</button>':'')+'<button type="button" class="sec sm" id="pp-cancel">Cancel</button>';
+    (sel.p!=='tray'?'<button type="button" class="sec sm" id="pp-ins" title="Pushes this button and the ones after it along one slot">Gap before</button>':'')+
+    (c.t==='i'&&sel.p!=='tray'?'<button type="button" class="bad sm" id="pp-rm" title="Delete key">Take off this page</button>':'')+
+    (x&&isNew(c.id)?'<button type="button" class="bad sm" id="pp-delnew" title="Removes this made-up product from the plan">Delete new product</button>':'')+
+    '<button type="button" class="sec sm" id="pp-cancel">Cancel</button>'+
+    '<span class="small muted" style="flex-basis:100%">'+(c.t==='i'?'Click an empty slot to move it, or a button to swap. You can also drag buttons.':'Links and Back buttons move within their own page.')+'</span>';
   const setCol=v=>{const cell=byId(sel.p).cells[sel.i];if(!cell)return;snap();if(v)cell.c=v;else delete cell.c;changed()};
   $('pp-bar').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>setCol(b.dataset.tc));
   if($('pp-tcol'))$('pp-tcol').onchange=e=>setCol(e.target.value.toLowerCase());
   if($('pp-tcat'))$('pp-tcat').onclick=()=>setCol('');
+  if($('pp-lbl')){const l=$('pp-lbl');l.onchange=()=>{setLabel(c.id,l.value);dirty=true;draw();keepDraft()};l.onkeydown=e=>{if(e.key==='Enter')l.blur()}}
   const ct=$('pp-copyto');if(ct)ct.onchange=()=>{const p=byId(ct.value);if(!p)return;const i=p.cells.indexOf(null);if(i<0){msg1('That page has no empty slot.',1);return}
     if(p.cells.some(x=>x&&x.t==='i'&&x.id===c.id)){msg1('It’s already on that page.',1);return}snap();p.cells[i]=c.c?{t:'i',id:c.id,c:c.c}:{t:'i',id:c.id};sel=null;changed()};
   if($('pp-rm'))$('pp-rm').onclick=()=>{snap();byId(sel.p).cells[sel.i]=null;sel=null;changed()};
+  if($('pp-ins'))$('pp-ins').onclick=()=>{const p=byId(sel.p);if(!shiftFrom(p,sel.i,1,true))return msg1('There’s no empty slot after it on '+p.name+' to push into.',1);snap();shiftFrom(p,sel.i,1);sel={p:p.id,i:nextMovable(p,sel.i)};changed()};
+  if($('pp-delnew'))$('pp-delnew').onclick=()=>{if(!confirm('Delete '+x.name+'? It comes off every page and out of the import download.'))return;snap();dropNew(c.id);sel=null;changed()};
   $('pp-cancel').onclick=()=>{sel=null;draw()};
 }
-const cellAt=s=>s.p==='tray'?{t:'i',id:s.i}:byId(s.p).cells[s.i];
+const focusQ=()=>setTimeout(()=>{const q=$('pp-q');if(q)q.focus()},0);
+const cellAt=s=>s.p==='tray'?{t:'i',id:s.i}:(byId(s.p)||{cells:[]}).cells[s.i]||null;
+// slots that hold a product or nothing (links and Back buttons stay where they are when buttons shift)
+const movable=c=>!c||c.t==='i';
+const nextMovable=(p,i)=>{for(let k=i+1;k<p.cells.length;k++)if(movable(p.cells[k]))return k;return i};
+// dir 1: push the buttons from slot i along to the next empty slot (a gap at i); dir -1: remove the gap at i, pulling the rest back
+function shiftFrom(p,i,dir,test){const pos=[];for(let k=i;k<p.cells.length;k++)if(movable(p.cells[k]))pos.push(k);
+  if(dir>0){const e=pos.findIndex(k=>!p.cells[k]);if(e<0)return false;if(test)return true;for(let j=e;j>0;j--)p.cells[pos[j]]=p.cells[pos[j-1]];p.cells[pos[0]]=null;return true}
+  for(let j=0;j<pos.length-1;j++)p.cells[pos[j]]=p.cells[pos[j+1]];p.cells[pos[pos.length-1]]=null;return true}
 function clickCell(pid,i){
   if(pid!=='tray')i=+i;
-  if(!sel){if(pid==='tray'||byId(pid).cells[i]){sel={p:pid,i};draw()}return}
+  if(!sel){sel={p:pid,i};draw();if(!cellAt(sel))focusQ();return}
   if(sel.p===pid&&sel.i===i){sel=null;draw();return}
   const from=cellAt(sel);
+  // an empty slot was picked: a product from the tray goes into it, anything else is a new pick
+  if(!from){if(pid==='tray'){const p=byId(sel.p);snap();p.cells[sel.i]={t:'i',id:i};const nx=p.cells.indexOf(null,sel.i+1);sel=nx>=0?{p:p.id,i:nx}:null;changed();return}
+    sel={p:pid,i};draw();if(!cellAt(sel))focusQ();return}
   if(pid==='tray'){sel={p:pid,i};draw();return}
   const to=byId(pid).cells[i];
   if((from.t!=='i'||(to&&to.t!=='i'))&&sel.p!==pid){msg1('Links and Back buttons stay on their own page. Use “Opens from” to move a sub-page.',1);return}
@@ -651,8 +756,55 @@ function clickCell(pid,i){
     if(from.t==='i'&&sel.p!==pid&&byId(pid).cells.some((x,k)=>x&&x.t==='i'&&x.id===from.id&&k!==i)){undo.pop();return msg1('That page already has '+P.items[from.id].name+'.',1)}
     fp.cells[sel.i]=to||null;byId(pid).cells[i]=from}
   sel=null;changed()}
-function snap(){undo.push(JSON.stringify(P.pages));if(undo.length>60)undo.shift()}
+// undo keeps the pages and also the made-up products and button names, so taking back an add or a delete works
+function snap(){undo.push(JSON.stringify({pages:P.pages,rows:P.source.rows,added:P.added||[],labels:P.labels||{}}));if(undo.length>60)undo.shift()}
+function unsnap(u){u=JSON.parse(u);if(Array.isArray(u)){P.pages=u;return}P.pages=u.pages;P.source.rows=u.rows;P.added=u.added;P.labels=u.labels;reItems()}
 function changed(){dirty=true;syncLinks();draw();keepDraft()}
+
+/* ---------------- editing freedom: button names, made-up products, finding products ---------------- */
+// what a button says, when it differs from the product's own name (the import's POS Name); saved with the plan
+function applyLabels(){const L=P.labels||{};Object.values(P.items).forEach(x=>{x.label=L[x.id]||x.lab0||x.name})}
+function setLabel(id,v){const x=P.items[id];if(!x)return;v=String(v||'').trim();P.labels=P.labels||{};
+  if(!v||v===(x.lab0||x.name)){delete P.labels[id];x.label=x.lab0||x.name}else{P.labels[id]=v;x.label=v}}
+function reItems(){const r=itemsFrom(P.source);P.items=r.items;P.order=r.order;P.mods=r.mods;applyLabels();
+  const ok=new Set(P.order);P.pages&&P.pages.forEach(p=>p.cells=p.cells.map(c=>c&&c.t==='i'&&!ok.has(c.id)?null:c))}
+const isNew=id=>!!(P.added&&P.added.includes(id));
+// a product made here: a new row in the import (so the import download has it), remembered in P.added
+function newProduct(name,price,cat,grp){
+  const src=P.source,h=src.head;name=String(name||'').trim();cat=String(cat||'').trim()||'New buttons';
+  if(!name)throw new Error('Give the product a name.');
+  const key=name.toLowerCase()+'|'+cat.toLowerCase();if(P.items[key])return {key,had:true};
+  if(!grp){const same=P.order.find(id=>P.items[id].cat.toLowerCase()===cat.toLowerCase());grp=same?P.items[same].grp:'Other'}
+  const r=new Array(h.length).fill(''),set=(v,...n)=>{const i=col(h,...n);if(i>=0)r[i]=v};
+  set(name,'Product Name');set('Product','Product Type');set(grp,'Product Group');set(cat,'Category');set(+price>0?+price:'','Sell Price');
+  src.rows.push(r);P.added=(P.added||[]).concat(key);reItems();return {key}}
+function dropNew(id){const x=P.items[id];if(!x)return;const del=new Set(x.rows);P.source.rows=P.source.rows.filter((r,i)=>!del.has(i));
+  P.added=(P.added||[]).filter(k=>k!==id);if(P.labels)delete P.labels[id];reItems()}
+// the pages a product is on
+function whereOn(id){return P.pages.filter(p=>p.cells.some(c=>c&&c.t==='i'&&c.id===id))}
+// search by any words of the name, button name, category, group or price; names that start with it come first
+function findItems(q,limit){q=String(q||'').trim().toLowerCase();if(!q)return [];const ws=q.split(/\s+/),out=[];
+  P.order.forEach(id=>{const x=P.items[id],hay=(x.name+' '+x.label+' '+x.cat+' '+x.grp+' '+money(x)+' '+(x.price?(+x.price).toFixed(2):'')).toLowerCase();
+    if(!ws.every(w=>hay.includes(w)))return;const nm=(x.label+' '+x.name).toLowerCase();out.push([(nm.startsWith(q)?0:nm.includes(q)?1:2)+(whereOn(id).length?.5:0),x.ord,id])});
+  return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,limit||60).map(a=>a[2])}
+const colourOpts=(cur,auto)=>'<option value="">'+esc(auto)+'</option>'+POSPAL.map(([h,n])=>'<option value="'+h+'"'+(cur===h?' selected':'')+'>'+n+'</option>').join('');
+// put products into the empty slots of a page, from slot `at` on; returns how many went on and the ones that didn't fit
+function placeOn(p,ids,at){let i=Math.max(0,at||0),done=0,had=0;const left=[],on=new Set(p.cells.filter(c=>c&&c.t==='i').map(c=>c.id));
+  for(const id of ids){if(on.has(id)){had++;continue}while(i<p.cells.length&&p.cells[i])i++;if(i>=p.cells.length){left.push(id);continue}
+    p.cells[i++]={t:'i',id};on.add(id);done++}
+  return {done,had,left,next:i}}
+// where adding starts on a page: the picked empty slot, else (for a category) the start of the next row, else the first gap
+function startAt(p,newRow){if(sel&&sel.p===p.id&&!cellAt(sel))return sel.i;if(!newRow)return 0;const l=lastUsed(p.cells.map(c=>c&&c.t==='i'?c:null));return l==null?0:Math.ceil((l+1)/S().cols)*S().cols}
+function newPage(name,parent,c){const p={id:uid(),grp:'Other',name:String(name||'').trim()||'New page',parent:parent||null,cells:new Array(N()).fill(null)};if(c)p.c=c;
+  const par=parent&&byId(parent);if(par){const at=P.pages.indexOf(par)+1+kids(par).length;P.pages.splice(at,0,p)}else P.pages.push(p);return p}
+// a page (or pages, if it doesn't fit) laid out from a list of products, the same way Build pages does it
+function pagesFrom(ids,name,parent){const blocks=blocksFrom(ids),made=[];
+  blocks.forEach((b,k)=>{const p=newPage(blocks.length>1?b.name:name,parent);p.grp=b.grp;p.cells=cellsOf(rowsOf(b.chunks));
+    // a sub-page needs a slot for its Back button: the last product goes to "Not on any page" if it's full
+    if(parent&&S().back&&!p.cells.includes(null)){const j=p.cells.map(c=>c&&c.t==='i').lastIndexOf(true);if(j>=0)p.cells[j]=null}
+    made.push(p)});
+  return made}
+
 function msg1(t,err){const m=$('pp-msg1');m.textContent=t||'';m.className='msg'+(err?' err':t?' ok':'');if(err)$('pp-msg1').scrollIntoView({block:'nearest'})}
 
 $('pp-pages').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c){if(c.dataset.p)clickCell(c.dataset.p,c.dataset.i);return}
@@ -713,12 +865,114 @@ $('pp-bo').onchange=()=>{showBo=$('pp-bo').checked;try{localStorage.setItem('pp-
 $('pp-tray').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)clickCell('tray',c.dataset.i)});
 $('pp-pages').addEventListener('change',e=>{const el=e.target,pg=el.closest('.pg');if(!pg)return;const p=byId(pg.dataset.p);
   if(el.dataset.act==='name'){snap();p.name=el.value.trim()||'Page';changed()}
+  if(el.dataset.act==='pcol'){snap();if(el.value)p.c=el.value;else delete p.c;changed()}
+  if(el.dataset.act==='more'){const a=el.value;el.value='';if(a)pageAction(p,a)}
   if(el.dataset.act==='parent'){const to=el.value?byId(el.value):null;
     if(to&&S().link&&free(to)<1){msg1(to.name+' has no empty slot for the link. Free one first.',1);draw();return}
     if(S().back&&to&&!p.parent&&free(p)<1){msg1(p.name+' has no empty slot for its Back button. Free one first.',1);draw();return}
     snap();p.parent=to?to.id:null;changed()}});
-$('pp-undo').onclick=()=>{if(!undo.length)return;P.pages=JSON.parse(undo.pop());sel=null;dirty=true;syncLinks();draw();keepDraft()};
-$('pp-add').onclick=()=>{snap();P.pages.push({id:uid(),grp:'Other',name:'New page',parent:null,cells:new Array(N()).fill(null)});changed()};
+// the "Page actions…" list under each page's name
+function pageAction(p,a){const its=p.cells.filter(c=>c&&c.t==='i');
+  if(a==='fill'){apSetPage(p.id);$('pp-ap').open=true;apTab('find');$('pp-ap').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('ap-q').focus(),300);return}
+  if(a==='delall'){if(!confirm('Delete the page '+p.name+'?'+(its.length?' Its '+its.length+' button'+(its.length>1?'s go':' goes')+' to “Not on any page” (unless also on another page).':'')+(kids(p).length?' Its sub-pages move up a level.':'')+' Undo brings it back.'))return;
+    snap();kids(p).forEach(k=>k.parent=p.parent);P.pages.splice(P.pages.indexOf(p),1);sel=null;changed();return}
+  snap();
+  if(a==='dup'){const q=newPage(p.name+' copy',p.parent,p.c);q.grp=p.grp;q.cells=p.cells.map(c=>c&&c.t==='i'?Object.assign({},c):null);
+    P.pages.splice(P.pages.indexOf(q),1);P.pages.splice(P.pages.indexOf(p)+1+countUnder(p),0,q);msg1('Made '+q.name+'. Its buttons are copies of the ones on '+p.name+'; rename it under its name.')}
+  if(a==='clear'){p.cells=p.cells.map(c=>c&&c.t==='i'?null:c)}
+  if(a==='sort'||a==='sortp'||a==='compact'){const list=its.slice();
+    if(a==='sort')list.sort((x,y)=>(P.items[x.id].label||'').localeCompare(P.items[y.id].label||''));
+    if(a==='sortp')list.sort((x,y)=>(P.items[x.id].price||0)-(P.items[y.id].price||0));
+    let k=0;p.cells=p.cells.map(c=>movable(c)?(list[k++]||null):c)}
+  if(a==='row'){const n=S().cols,room=p.cells.slice(-n).every(c=>!c);if(!room){undo.pop();return msg1('The bottom row of '+p.name+' isn’t empty, so there’s no room to push everything down.',1)}
+    p.cells=new Array(n).fill(null).concat(p.cells.slice(0,-n))}
+  sel=null;changed()}
+const countUnder=p=>P.pages.filter(q=>q!==p&&isUnder(q,p)).length;
+$('pp-undo').onclick=()=>{if(!undo.length)return;unsnap(undo.pop());sel=null;dirty=true;syncLinks();draw();keepDraft()};
+$('pp-add').onclick=()=>{apTab('page');$('pp-ap').open=true;$('pp-ap').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('ap-pn').focus(),300)};
+// Delete or Backspace takes the picked button off its page (not while typing in a box)
+document.addEventListener('keydown',e=>{if(!sel||sel.p==='tray'||!P||!P.pages)return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+  if(e.key==='Escape'){sel=null;draw();return}
+  if(e.key!=='Delete'&&e.key!=='Backspace')return;const c=cellAt(sel);if(!c||c.t!=='i')return;e.preventDefault();snap();byId(sel.p).cells[sel.i]=null;changed()});
+
+/* ---------------- the "Add buttons and pages" panel ----------------
+   Add to: a page (or a new toolbar page). Find a product: search, then Add (into the picked empty slot, else the first
+   gap). By category: every product of a category as buttons, or as a new page that opens from the chosen page (or
+   the toolbar). New button: a product that isn't in the import. New page: a blank page anywhere. */
+let apPage='';
+function apSetPage(id){apPage=id;drawAp()}
+function apTab(t){document.querySelectorAll('.ap-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  document.querySelectorAll('.ap-pane').forEach(x=>x.hidden=x.dataset.pane!==t);drawAp()}
+document.querySelector('.ap-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)apTab(b.dataset.tab)});
+const apTarget=()=>apPage&&byId(apPage)?byId(apPage):null;
+const apMsg=(t,err)=>{const m=$('ap-msg');m.textContent=t||'';m.className='msg'+(err?' err':t?' ok':'')};
+function drawAp(){if(!P||!P.pages)return;
+  if(sel&&sel.p!=='tray'&&!cellAt(sel)&&byId(sel.p))apPage=sel.p;
+  if(apPage&&!byId(apPage))apPage='';
+  const pageOpts=P.pages.length?order().map(([p,d])=>'<option value="'+p.id+'"'+(p.id===apPage?' selected':'')+'>'+' '.repeat(d)+esc(p.name)+' ('+free(p)+' empty)</option>').join(''):'';
+  $('ap-page').innerHTML='<option value="">A new page on the toolbar</option>'+pageOpts;
+  $('ap-pp').innerHTML='<option value="">The toolbar</option>'+order().map(([p,d])=>'<option value="'+p.id+'">'+' '.repeat(d)+'Inside '+esc(p.name)+'</option>').join('');
+  if(!$('ap-pc').options.length)$('ap-pc').innerHTML=colourOpts('','From its first button');
+  $('ap-catlist').innerHTML=catsInOrder().map(c=>'<option value="'+esc(c)+'">').join('');
+  const pane=(document.querySelector('.ap-tabs [aria-selected="true"]')||{}).dataset;const t=pane&&pane.tab||'find';
+  if(t==='find')apFind();if(t==='cat')apCats()}
+function apFind(){const q=$('ap-q').value,skip=$('ap-skip').checked;let ids=q.trim()?findItems(q,60):[];
+  const list=$('ap-res');
+  if(!q.trim()){const un=P.order.filter(id=>!whereOn(id).length);list.innerHTML=un.length?'<li class="muted"><span>Type to search. '+un.length+' product'+(un.length>1?'s are':' is')+' on no page yet: type * to list everything.</span></li>':'<li class="muted"><span>Type to search all '+P.order.length+' products. Type * to list everything.</span></li>';if(q.trim()!=='*'){$('ap-all').hidden=true;return}}
+  if(q.trim()==='*')ids=P.order.slice();
+  const rows=ids.map(id=>{const x=P.items[id],on=whereOn(id);
+    return '<li data-id="'+esc(id)+'"><i class="dot" style="--c:'+colourOf(x)+'"></i><span><b>'+esc(x.label)+'</b>'+(x.label!==x.name?' <small>('+esc(x.name)+')</small>':'')+(isNew(id)?' <small>· new</small>':'')+'<br><small>'+esc(x.cat)+' · '+esc(money(x))+'</small></span>'+
+      '<span class="on'+(on.length?'':' no')+'">'+(on.length?'on '+esc(on.map(p=>p.name).join(', ')):'not on a page')+'</span><button type="button" class="sec sm" data-add="'+esc(id)+'">Add</button></li>'}).join('');
+  list.innerHTML=rows||'<li class="muted"><span>No product matches “'+esc(q)+'”. Make it under <b>New button</b>.</span></li>';
+  const addable=ids.filter(id=>!skip||!whereOn(id).length);$('ap-all').hidden=addable.length<2;$('ap-all').textContent='Add all '+addable.length}
+$('ap-q').addEventListener('input',apFind);
+$('ap-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const f=$('ap-res').querySelector('[data-add]');if(f)f.click()}});
+$('ap-skip').onchange=drawAp;
+$('ap-page').onchange=()=>{apPage=$('ap-page').value;if(sel&&!cellAt(sel)&&sel.p!==apPage)sel=null;draw()};
+// add products to the chosen page; with no page chosen, a new toolbar page is made for them (named after their category)
+function apAdd(ids,newRow,name){if(!ids.length)return apMsg('Nothing to add: they’re all on a page already. Untick “Leave out products already on a page” to add copies.',1);
+  snap();let p=apTarget(),made=false;
+  if(!p){p=newPage(name||P.items[ids[0]].cat,null);made=true;apPage=p.id}
+  const r=placeOn(p,ids,startAt(p,newRow));
+  if(sel&&sel.p===p.id&&!cellAt(sel)){const nx=p.cells.indexOf(null,r.next);sel=nx>=0?{p:p.id,i:nx}:null}
+  if(!r.done&&!made){undo.pop();return apMsg(r.had&&!r.left.length?'It’s already on '+p.name+'.':p.name+' has no empty slot'+(newRow?' from the next row on':'')+'. Pick another page, or a new page on the toolbar.',1)}
+  changed();
+  apMsg((made?'Made the page '+p.name+' and put ':'Put ')+r.done+' button'+(r.done===1?'':'s')+' on '+(made?'it':p.name)+'.'+(r.had?' '+r.had+' already there.':'')+
+    (r.left.length?' '+r.left.length+' didn’t fit: '+r.left.slice(0,5).map(id=>P.items[id].name).join(', ')+(r.left.length>5?'…':'')+(whereOn(r.left[0]).length?'':' (in “Not on any page”).'):''),!!r.left.length)}
+$('ap-res').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)apAdd([b.dataset.add],false)});
+$('ap-all').onclick=()=>{const q=$('ap-q').value.trim(),skip=$('ap-skip').checked,ids=(q==='*'?P.order.slice():findItems(q,500)).filter(id=>!skip||!whereOn(id).length);apAdd(ids,$('ap-row').checked,q==='*'?'New page':q)};
+function apCats(){const skip=$('ap-skip').checked,tgt=apTarget();
+  $('ap-cats').innerHTML=catsInOrder().map(c=>{const ids=P.order.filter(id=>P.items[id].cat===c),off=ids.filter(id=>!whereOn(id).length).length;
+    return '<li data-cat="'+esc(c)+'"><i class="dot" style="--c:'+PAL[catIdx(c)]+'"></i><span><b>'+esc(c)+'</b><br><small>'+ids.length+' product'+(ids.length>1?'s':'')+(off?' · '+off+' on no page':' · all on a page')+'</small></span>'+
+      '<button type="button" class="sec sm" data-as="products" title="A button for each product, on '+esc(tgt?tgt.name:'a new toolbar page')+'"'+(skip&&!off?' disabled':'')+'>As products</button>'+
+      '<button type="button" class="sec sm" data-as="page" title="A new page of these, opening from '+esc(tgt?tgt.name:'the toolbar')+'">As a page</button></li>'}).join('')||'<li class="muted"><span>No categories yet. Make a product under New button first.</span></li>'}
+$('ap-cats').addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(!b)return;const cat=b.closest('li').dataset.cat,skip=$('ap-skip').checked;
+  const ids=P.order.filter(id=>P.items[id].cat===cat&&(!skip||!whereOn(id).length));
+  if(b.dataset.as==='products')return apAdd(ids,$('ap-row').checked,cat);
+  // as a page: lay it out like Build pages, under the chosen page (with a link button there) or on the toolbar
+  const all=P.order.filter(id=>P.items[id].cat===cat),use=ids.length?ids:all,par=apTarget();
+  if(par&&S().link&&free(par)<1)return apMsg(par.name+' has no empty slot for the button that opens the new page. Free one, or pick the toolbar.',1);
+  snap();const made=pagesFrom(use,cat,par?par.id:null);changed();
+  apMsg('Made '+made.map(p=>p.name).join(', ')+' with '+use.length+' button'+(use.length>1?'s':'')+(par?', opening from '+par.name+(S().link?' (a link button was added there)':''):' on the toolbar')+'.');
+  const el=document.querySelector('#pp-pages .pg[data-p="'+made[0].id+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
+$('ap-nadd').onclick=()=>{try{const nm=$('ap-nn').value,pr=$('ap-np').value,cat=$('ap-nc').value,grp=$('ap-ng').value;
+    const p0=apTarget();snap();const r=newProduct(nm,pr,cat,grp);undo.pop();
+    if(r.had){apMsg('There’s already a '+P.items[r.key].name+' in '+P.items[r.key].cat+'. Adding that one.')}
+    apAdd([r.key],false,P.items[r.key].cat);if(!r.had)apMsg('Made '+P.items[r.key].name+' and put it on '+((apTarget()||p0||{}).name||'a new page')+'. It’s marked NEW: create it in Oolio One first (the workbook lists it).');
+    $('ap-nn').value='';$('ap-np').value='';$('ap-nn').focus()}catch(err){apMsg(err.message,1)}};
+$('ap-padd').onclick=()=>{const nm=$('ap-pn').value.trim()||'New page',par=$('ap-pp').value?byId($('ap-pp').value):null;
+  if(par&&S().link&&free(par)<1)return apMsg(par.name+' has no empty slot for the button that opens it. Free one first, or pick the toolbar.',1);
+  snap();const p=newPage(nm,par?par.id:null,$('ap-pc').value);apPage=p.id;changed();$('ap-pn').value='';
+  apMsg('Made the page '+p.name+(par?' inside '+par.name:' on the toolbar')+'. Now find products for it, or click one of its empty slots and type.');
+  const el=document.querySelector('#pp-pages .pg[data-p="'+p.id+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});apTab('find')};
+// no import: start a plan of blank pages and make every button here
+$('pp-blank').onclick=()=>{if(P&&P.pages&&dirty&&!confirm('Start a new blank plan? The plan you have open is replaced (save it first if you need it).'))return;
+  const settings=Object.assign({},DEF,P&&P.settings?{cols:P.settings.cols,rows:P.settings.rows,slots:P.settings.slots,depth:P.settings.depth,arrow:P.settings.arrow}:{});
+  const n=settings.cols*settings.rows;
+  setPlan({name:'',settings,colours:{},source:{file:'Made in Menu Hauler',sheet:'Products',head:PH_HEAD.slice(),hr:0,rows:[],blank:true},pages:[{id:uid(),grp:'Other',name:'Page 1',parent:null,cells:new Array(n).fill(null)}]},false);
+  $('pp-name').value=DEFNAME;apPage=P.pages[0].id;changed();apTab('new');
+  msg1('Started a blank plan with one page. Make buttons under “Add buttons and pages” → New button, and more pages under New page. Change the screen size in step 2 first if it isn’t '+settings.cols+' × '+settings.rows+'.');
+  $('pp-ed').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('ap-nn').focus(),400)};
 $('pp-rebuild').onclick=()=>{if(!confirm('Rebuild all pages from the import? Your changes to pages are lost (Undo brings them back).'))return;snap();readSettings();build();sel=null;changed()};
 
 /* ---------------- settings ---------------- */
@@ -730,7 +984,8 @@ function readSettings(){const n=(id,lo,hi,d)=>{const v=Math.round(+$(id).value);
 function showSettings(){const s=P.settings||DEF;['cols','rows','slots'].forEach(k=>$('s-'+k).value=s[k]);$('s-depth').value=s.depth;$('s-arrow').checked=s.arrow!==false;['link','back','rowgrp','share','sep','veg'].forEach(k=>$('s-'+k).checked=!!s[k]);
   const keep=new Set(s.keep||[]),cats=[];P.order.forEach(id=>{const it=P.items[id];let c=cats.find(x=>x.c===it.cat);if(!c)cats.push(c={c:it.cat,n:0});c.n++});
   $('s-keep').innerHTML=cats.map(c=>'<label class="opt"><input type="checkbox" value="'+esc(c.c)+'"'+(keep.has(c.c)?' checked':'')+'><span>'+esc(c.c)+' <small style="display:inline">'+c.n+'</small></span></label>').join('')}
-$('pp-build').onclick=()=>{if(P.pages&&P.pages.some(p=>p.cells.some(Boolean))&&!confirm('Build the pages again with these settings? Changes you made to pages are lost (Undo brings them back).'))return;
+$('pp-build').onclick=()=>{if(!P.order.length&&P.pages){snap();readSettings();const n=N();P.pages.forEach(p=>{p.cells=p.cells.slice(0,n);while(p.cells.length<n)p.cells.push(null)});sel=null;changed();msg1('Pages set to '+S().cols+' × '+S().rows+'.');return}
+  if(P.pages&&P.pages.some(p=>p.cells.some(Boolean))&&!confirm('Build the pages again with these settings? Changes you made to pages are lost (Undo brings them back).'))return;
   if(P.pages)snap();readSettings();build();sel=null;changed();$('pp-chk').scrollIntoView({behavior:'smooth',block:'start'})};
 
 /* ---------------- loading a file ---------------- */
@@ -749,7 +1004,9 @@ async function readFile(f){
   $('pp-file').value=''}
 function setPlan(x,fresh){
   const r=itemsFrom(x.source);
-  P={id:fresh?null:x.id,name:x.name||'',settings:x.settings||Object.assign({},DEF),source:x.source,items:r.items,order:r.order,mods:r.mods,colours:fresh?{}:Object.assign({},x.colours),pages:fresh?null:x.pages};
+  P={id:fresh?null:x.id,name:x.name||'',settings:x.settings||Object.assign({},DEF),source:x.source,items:r.items,order:r.order,mods:r.mods,colours:fresh?{}:Object.assign({},x.colours),pages:fresh?null:x.pages,
+    labels:fresh?{}:Object.assign({},x.labels),added:fresh?[]:(x.added||[]).slice()};
+  applyLabels();
   if(P.pages){const ok=new Set(P.order);P.pages.forEach(p=>p.cells=p.cells.map(c=>c&&c.t==='i'&&!ok.has(c.id)?null:c))}
   undo=[];sel=null;dirty=!!fresh;showSettings();$('pp-set').hidden=false;$('pp-lock').hidden=true;$('pp-save').disabled=false;
   $('pp-cnt').textContent=P.order.length+' buttons, '+r.mods+' modifier rows left out';
@@ -816,7 +1073,7 @@ phUi();
 
 /* ---------------- saving: the website (everyone signed in), else this browser ---------------- */
 const DRAFT='pp-draft',LOCAL='pp-local';
-function packed(){return {id:P.id,name:$('pp-name').value.trim()||DEFNAME,settings:P.settings,colours:P.colours||{},source:P.source,pages:P.pages}}
+function packed(){return {id:P.id,name:$('pp-name').value.trim()||DEFNAME,settings:P.settings,colours:P.colours||{},source:P.source,pages:P.pages,labels:P.labels||{},added:P.added||[]}}
 function keepDraft(){try{localStorage.setItem(DRAFT,JSON.stringify(packed()))}catch(e){}}
 async function api(path,body){const r=await fetch('/api/planner/'+path,body?{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin'});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('The website answered '+r.status+'.'));return j}
@@ -878,7 +1135,7 @@ function applyLayout(L){const s=S(),n=N();let pages=0,miss=0,ren=0,cols=0;snap()
       if(c.t==='b'){cells[i]={t:'b'};return}
       if(c.t==='l'){const q=byId(c.to);if(!q){miss++;return}cells[i]={t:'l',to:c.to};if(c.c&&c.c!==toHex(pageColour(q))){cells[i].c=c.c;cols++}return}
       const x=P.items[c.id];if(!x){miss++;return}
-      if(c.n&&c.n!==(x.label||x.name)){x.label=c.n;ren++}
+      if(c.n&&c.n!==(x.label||x.name)){setLabel(c.id,c.n);ren++}
       cells[i]={t:'i',id:c.id};if(c.c&&c.c!==toHex(colourOf(x))){cells[i].c=c.c;cols++}});
     p.cells=cells;pages++});
   // their toolbar order
@@ -887,41 +1144,232 @@ function applyLayout(L){const s=S(),n=N();let pages=0,miss=0,ren=0,cols=0;snap()
   sel=null;changed();
   return 'Loaded the venue’s version: '+pages+' page'+(pages===1?'':'s')+(ren?', '+ren+' renamed button'+(ren>1?'s':''):'')+(cols?', '+cols+' button'+(cols>1?'s':'')+' with their own colour':'')+'.'+
     (miss?' '+miss+' button'+(miss>1?'s or pages':' or page')+' weren’t in this plan, so they were left out.':'')+(L.cols!==s.cols||L.rows!==s.rows?' Their screen was '+L.cols+' × '+L.rows+', not '+s.cols+' × '+s.rows+', so check where things landed.':'')+' Undo puts the pages back (renamed buttons keep their new names).'}
+
 setTimeout(portalVenues,0);
-$('pp-dl1').onclick=()=>{
-  const s=S(),it=P.items,wb=XLSX.utils.book_new(),ord=order(),tops=P.pages.filter(p=>!p.parent),seen=new Map();
-  const ar=arrowOn();
-  const list=[['Page','Opens from','Toolbar slot','Jumps','Screen row','Screen column','Back-office page','Back-office row','Back-office column','Button','Type','Category in file','Price / sizes']];
-  ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(!c)return;const par=p.parent?byId(p.parent).name:'Toolbar',b=boPos(i,ar);
-    const base=[p.name,par,p.parent?'':tops.indexOf(p)+1,depth(p),Math.floor(i/s.cols)+1,i%s.cols+1,b.pg,b.r,b.c];
-    if(c.t==='i'){const x=it[c.id];const first=!seen.has(c.id);if(first)seen.set(c.id,p);list.push(base.concat([x.name,first?'Product':'Copy',x.cat,money(x)]))}
-    else list.push(base.concat([c.t==='b'?'Back':'Opens '+(byId(c.to)||{}).name,c.t==='b'?'Back button':'Sub-page link','','']))}));
-  const ws=XLSX.utils.aoa_to_sheet(list);ws['!cols']=[{wch:26},{wch:22},{wch:8},{wch:6},{wch:7},{wch:7},{wch:9},{wch:9},{wch:9},{wch:32},{wch:14},{wch:22},{wch:14}];
-  // the steps nobody can import: links, Back buttons, copies, toolbar order
-  const steps=[['#','What to do in Oolio One']];let n=1;
-  steps.push([n++,'The screen is '+s.cols+' × '+s.rows+' but the back office builds in 5 × 5 pages. Enter each page from its back-office grids (on its own sheet), left to right, top to bottom'+(ar?'; slot 25 of every 5 × 5 page is the ‹ › arrows, so leave it':'')+'. Row and column below are on the screen; “All buttons” has the back-office page, row and column too.']);
-  tops.forEach((p,i)=>steps.push([n++,'Toolbar slot '+(i+1)+': '+p.name+(i>=s.slots?' (past the '+s.slots+' that fit, so staff will need to scroll)':'')]));
-  ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(!c)return;
-    if(c.t==='l')steps.push([n++,'On '+p.name+', '+where(p,i)+': add a button that opens the page '+(byId(c.to)||{}).name+'.']);
-    if(c.t==='b')steps.push([n++,'On '+p.name+', '+where(p,i)+': add a Back button.'])}));
-  const firstAt=new Map();ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(c&&c.t==='i'){if(!firstAt.has(c.id))firstAt.set(c.id,p);else steps.push([n++,'On '+p.name+', '+where(p,i)+': add a copy of '+it[c.id].name+' (its own category is '+firstAt.get(c.id).name+').'])}}));
-  const wsS=XLSX.utils.aoa_to_sheet(steps);wsS['!cols']=[{wch:5},{wch:110}];
-  const used=new Set(['build steps','all buttons']);
-  XLSX.utils.book_append_sheet(wb,wsS,'Build steps');XLSX.utils.book_append_sheet(wb,ws,'All buttons');
-  ord.forEach(([p,d])=>{const g=[[p.name+(p.parent?' (opens from '+byId(p.parent).name+')':' (toolbar slot '+(tops.indexOf(p)+1)+')')]];
-    const lab=c=>!c?'':c.t==='b'?'‹ Back':c.t==='l'?((byId(c.to)||{}).name||'')+' ›':it[c.id].name;
-    g.push(['Front of house screen ('+s.cols+' × '+s.rows+')']);
-    for(let r=0;r<s.rows;r++)g.push(p.cells.slice(r*s.cols,r*s.cols+s.cols).map(lab));
-    // the same page as 5x5 back-office pages
+/* ---------------- the layout workbook ----------------
+   Made for showing to a venue and for rebuilding the layout in Oolio One without guessing:
+   Start here (cover: toolbar, numbers, the order to do things, colour key, contents with links),
+   Build checklist (every step in Oolio One's own words, with ☐/☑ tick boxes that grey a row out),
+   a sheet per page (a coloured picture of the screen, the back-office 5 × 5 pages, then button by button),
+   and All buttons (one filterable list). Styles come from xlsx-js-style (SheetJS with cell styles), loaded only
+   when asked for; frozen rows, hidden gridlines, tick boxes, tab colours and print setup are added to the saved
+   file with JSZip, because SheetJS can't write them. If either can't load, the same workbook comes out plain. */
+const XS='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',JSZIPU='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',BOX='☐',TICK='☑';
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Couldn’t load '+src));document.head.appendChild(s)})}
+let xsLib=null;
+// xlsx-js-style replaces the global XLSX when it loads, so the page's own SheetJS is put back straight away
+async function styledXLSX(){if(xsLib)return xsLib;const keep=window.XLSX;try{await loadScript(XS);if(window.XLSX&&window.XLSX!==keep)xsLib=window.XLSX}catch(e){}finally{if(keep)window.XLSX=keep}return xsLib}
+const colName=h=>{h=toHex(h);if(h==='#757575')return 'Grey';if(h==='#212121'||h==='#111111')return 'Black';const m=POSPAL.find(([x])=>x===h);return m?m[1]:h.toUpperCase()};
+const RGB=h=>toHex(h).slice(1).toUpperCase();
+const XC={ink:'1F2430',sub:'C9CDD6',mute:'6B7280',line:'D9DCE3',soft:'F3F4F7',acc:'673AB6',accS:'EDE7F6',empty:'ECEEF1',link:'212121',back:'757575',white:'FFFFFF',warn:'B45F00',warnS:'FFF4E5'};
+function xlSheet(X){const ws={},merges=[],rows=[];let mr=0,mc=0;
+  const o={ws,
+    put(r,c,v,s,link){const cell=v==null||v===''?{t:'s',v:''}:typeof v==='number'?{t:'n',v}:{t:'s',v:String(v)};if(s)cell.s=s;if(link)cell.l={Target:link,Tooltip:'Open'};ws[X.utils.encode_cell({r,c})]=cell;mr=Math.max(mr,r);mc=Math.max(mc,c);return cell},
+    // a merged band: the style goes on every cell of it so fills and borders show all the way across
+    band(r,c1,c2,v,s,link,r2){r2=r2==null?r:r2;for(let y=r;y<=r2;y++)for(let x=c1;x<=c2;x++)o.put(y,x,y===r&&x===c1?v:'',s,y===r&&x===c1?link:null);if(c2>c1||r2>r)merges.push({s:{r,c:c1},e:{r:r2,c:c2}})},
+    h(r,pt){rows[r]={hpt:pt}},
+    done(cols){ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(mr,0),c:Math.max(mc,0)}});if(merges.length)ws['!merges']=merges;ws['!rows']=rows;ws['!cols']=cols.map(w=>({wch:w}));
+      ws['!margins']={left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2};return ws}};
+  return o}
+const xF=h=>({patternType:'solid',fgColor:{rgb:h}});
+const xB=(c,w)=>{const e={style:w||'thin',color:{rgb:c}};return {top:e,bottom:e,left:e,right:e}};
+const xS=(o)=>{const s={font:{name:'Calibri',sz:o.sz||11,bold:!!o.b,italic:!!o.i,color:{rgb:o.c||XC.ink}},alignment:{vertical:o.v||'center',horizontal:o.h||'left',wrapText:o.wrap!==false}};
+  if(o.fill)s.fill=xF(o.fill);if(o.border)s.border=o.border;if(o.u)s.font.underline=true;return s};
+// the look of one slot, as it shows on the POS
+function xlTile(c){const it=P.items;
+  if(!c)return {v:'',s:xS({fill:XC.empty,border:xB(XC.white,'medium')})};
+  if(c.t==='b')return {v:'‹ BACK',s:xS({fill:XC.back,c:XC.white,b:true,h:'center',sz:10,border:xB(XC.white,'medium')}),kind:'Back button'};
+  if(c.t==='l'){const q=byId(c.to),col=c.c||(q?pageColour(q):'#607d8b');
+    return {v:((q&&q.name)||'?').toUpperCase()+' ›',s:Object.assign(xS({fill:XC.link,c:XC.white,b:true,h:'center',sz:10}),{border:{top:{style:'medium',color:{rgb:XC.white}},left:{style:'medium',color:{rgb:XC.white}},right:{style:'medium',color:{rgb:XC.white}},bottom:{style:'thick',color:{rgb:RGB(col)}}}}),kind:'Opens '+((q&&q.name)||'a page'),col}}
+  const x=it[c.id];if(!x)return {v:'',s:xS({fill:XC.empty})};
+  const col=c.c||colourOf(x),pl=priceLine(x);
+  return {v:(x.label||x.name).toUpperCase()+(pl?'\n'+pl:'')+(isNew(c.id)?'\n★ NEW':''),s:xS({fill:RGB(col),c:light(toHex(col))?XC.ink:XC.white,b:true,h:'center',sz:10,border:xB(XC.white,'medium')}),col}}
+function xlBook(X){
+  const s=S(),it=P.items,ar=arrowOn(),ord=order(),tops=P.pages.filter(p=>!p.parent),plan=$('pp-name').value.trim()||DEFNAME;
+  const today=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+  const wb=X.utils.book_new(),specs=[],used=new Set(['start here','build checklist','all buttons']);
+  // sheet names first so every sheet can link to every other
+  const sheetOf=new Map();ord.forEach(([p],k)=>sheetOf.set(p.id,safeSheet((k+1)+' '+p.name,used)));
+  const go=n=>"#'"+n.replace(/'/g,"''")+"'!A1";
+  const firstAt=new Map(),copies=[];ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(c&&c.t==='i'){if(!firstAt.has(c.id))firstAt.set(c.id,p);else copies.push([p,i,c])}}));
+  const newOnes=(P.added||[]).filter(id=>it[id]);
+  const scr=i=>'Row '+(Math.floor(i/s.cols)+1)+', column '+(i%s.cols+1);
+  const bos=i=>{const b=boPos(i,ar);return 'Page '+b.pg+', row '+b.r+', column '+b.c};
+  const pageTab=p=>colName(pageColour(p));
+  const parentSpot=p=>{const q=p.parent&&byId(p.parent);if(!q)return '';const i=q.cells.findIndex(c=>c&&c.t==='l'&&c.to===p.id);return i>=0?' (its button is at '+scr(i).toLowerCase()+')':''};
+  const nBtn=p=>p.cells.filter(c=>c&&c.t==='i').length;
+  const T={title:xS({fill:XC.ink,c:XC.white,b:true,sz:22}),sub:xS({fill:XC.ink,c:XC.sub,sz:11}),acc:xS({fill:XC.acc}),
+    h:xS({c:XC.acc,b:true,sz:12}),kl:xS({fill:XC.soft,c:XC.mute,sz:9,b:true,h:'center',v:'bottom'}),kv:xS({fill:XC.soft,c:XC.ink,sz:24,b:true,h:'center',v:'top'}),
+    body:xS({v:'top'}),mute:xS({c:XC.mute,sz:10,v:'top'}),link:xS({c:'1D4ED8',u:true}),
+    th:xS({fill:XC.ink,c:XC.white,b:true,sz:10,border:xB(XC.ink)}),td:xS({v:'top',border:xB(XC.line)}),tdc:xS({v:'top',h:'center',border:xB(XC.line)}),
+    num:xS({fill:XC.acc,c:XC.white,b:true,sz:16,h:'center'}),sec:xS({fill:XC.accS,c:XC.acc,b:true,sz:12}),
+    done:xS({h:'center',sz:16,c:XC.mute,border:xB(XC.line)}),warn:xS({fill:XC.warnS,c:XC.warn,b:true,v:'top'})};
+
+  /* ---- Start here ---- */
+  {const W=xlSheet(X),L=1,R=10;let r=0;W.h(r++,10);
+    W.band(r,L,R,plan,T.title);W.h(r++,44);
+    W.band(r,L,R,'POS page layout  ·  made with Menu Hauler Page Planner  ·  '+today,T.sub);W.h(r++,22);
+    W.band(r,L,R,'',T.acc);W.h(r++,5);r++;
+    const k=[['TOOLBAR PAGES',tops.length+(tops.length>s.slots?' !':'')],['SUB-PAGES',P.pages.length-tops.length],['BUTTONS',[...firstAt.keys()].length],['COPIES',copies.length],['NEW PRODUCTS',newOnes.length]];
+    k.forEach(([l,v],j)=>{W.band(r,L+j*2,L+j*2+1,l,T.kl);W.band(r+1,L+j*2,L+j*2+1,v,T.kv)});W.h(r,20);W.h(r+1,40);r+=3;
+    W.band(r,L,R,'THE TOOLBAR, LEFT TO RIGHT, AS STAFF SEE IT',T.h);W.h(r++,22);
+    for(let j=0;j<Math.max(tops.length,1);j+=10){tops.slice(j,j+10).forEach((p,m)=>{const col=pageColour(p);
+        W.put(r,L+m,(j+m+1)+'\n'+p.name.toUpperCase(),xS({fill:RGB(col),c:light(toHex(col))?XC.ink:XC.white,b:true,sz:10,h:'center',border:xB(j+m>=s.slots?'D32F2F':XC.white,j+m>=s.slots?'thick':'medium')}),go(sheetOf.get(p.id)))});W.h(r++,62)}
+    if(tops.length>s.slots){W.band(r,L,R,'Red edge: past the '+s.slots+' toolbar slots that fit, so staff will need to scroll to these.',T.mute);r++}
+    W.band(r,L,R,'Screen: '+s.cols+' columns × '+s.rows+' rows'+'   ·   Back office: 5 × 5 pages'+(ar?' (slot 25 is the ‹ › arrows)':'')+'   ·   Toolbar: '+s.slots+' slots before scrolling',T.mute);W.h(r,18);r+=2;
+    W.band(r,L,R,'HOW TO BUILD THIS IN OOLIO ONE: DO THESE IN ORDER',T.h);W.h(r++,22);
+    const how=[
+      newOnes.length?'Products first. '+newOnes.length+' button'+(newOnes.length>1?'s were':' was')+' made in Menu Hauler and '+(newOnes.length>1?'are':'is')+' not in Oolio One yet. Create '+(newOnes.length>1?'them':'it')+' in the Product Library before anything else (Build checklist, part A). Every other button must already be in the Product Library: import the products file first if it isn’t.'
+        :'Products first. Every button here must already be in the Product Library (Back Office › Items › Products). Import the products file before you build pages.',
+      'Open Back Office › Items › Menus & Pricing › Menus. Open the menu with the › beside it (or Create one), go to the Layouts tab, select Create, choose POS and give it a name such as “Dining Room POS”.',
+      'Set the layout size with the drop-downs above the layout: Columns = '+s.cols+', Rows = '+s.rows+'. Select Save.',
+      'Go to the “Build checklist” sheet and do every row in order, top to bottom. Pick '+TICK+' in its Done box when a row is finished (the row greys out), so you always know where you’re up to.',
+      'Each page has its own sheet (numbered tabs at the bottom). It shows exactly how the page must look, then lists every button one by one: find the product in the Product Tree on the left (or the search field) and drag it onto the tile shown.',
+      'Select Save. Then open every page on a real POS and check it against its picture: toolbar order, colours, names, and every page button and Back button.'];
+    how.forEach((t,j)=>{W.put(r,L,j+1,T.num);W.band(r,L+1,R,t,xS({v:'center',border:{bottom:{style:'thin',color:{rgb:XC.line}}}}));W.h(r++,j===0||j===4?50:36)});r++;
+    W.band(r,L,R,'COLOUR KEY',T.h);W.h(r++,22);
+    if(S().colour==='veg')[['#4caf50','Veg'],['#ff5722','Non-veg'],['#2196f3','Drinks and other']].forEach(([h,n])=>{W.put(r,L,'',xS({fill:RGB(h)}));W.band(r,L+1,L+4,n,T.body);W.band(r,L+5,L+6,colName(h),T.mute);W.h(r++,20)});
+    else catsInOrder().forEach(c=>{const h=PAL[catIdx(c)];W.put(r,L,'',xS({fill:RGB(h),border:xB(XC.white,'medium')}));W.band(r,L+1,L+4,c,T.body);W.band(r,L+5,L+6,colName(h),T.mute);W.h(r++,20)});
+    [[XC.link,'Black tile with ›','Opens another page (the coloured line underneath is that page’s colour)'],[XC.back,'‹ BACK','Goes back to the page it was opened from'],[null,'★ NEW','A product made in Menu Hauler: create it in Oolio One first'],[null,'Copy','The same product on a second page: drag it onto both']].forEach(([f,a,b])=>{
+      W.put(r,L,f?(a==='‹ BACK'?'‹':'›'):a==='★ NEW'?'★':'2×',xS({fill:f||XC.soft,c:f?XC.white:XC.ink,b:true,h:'center'}));W.band(r,L+1,L+4,a,xS({b:true}));W.band(r,L+5,R,b,T.mute);W.h(r++,20)});r++;
+    W.band(r,L,R,'PAGES IN THIS WORKBOOK: CLICK A NAME TO JUMP TO IT',T.h);W.h(r++,22);
+    W.put(r,L,'#',T.th);W.band(r,L+1,L+3,'Page',T.th);W.band(r,L+4,L+6,'Opens from',T.th);W.put(r,L+7,'Buttons',T.th);W.band(r,L+8,R,'Tab colour',T.th);W.h(r++,20);
+    ord.forEach(([p,d],k)=>{const col=pageColour(p);W.put(r,L,k+1,T.tdc);W.band(r,L+1,L+3,' '.repeat(d)+p.name+'  ›',Object.assign(xS({c:'1D4ED8',u:true,border:xB(XC.line)})),go(sheetOf.get(p.id)));
+      W.band(r,L+4,L+6,p.parent?byId(p.parent).name:'Toolbar slot '+(tops.indexOf(p)+1),T.td);W.put(r,L+7,nBtn(p),T.tdc);
+      W.band(r,L+8,R,pageTab(p),xS({fill:RGB(col),c:light(toHex(col))?XC.ink:XC.white,b:true,border:xB(XC.white)}));W.h(r++,20)});
+    r++;W.band(r,L+1,L+3,'Build checklist  ›',T.link,go('Build checklist'));W.band(r,L+4,L+6,'All buttons  ›',T.link,go('All buttons'));
+    X.utils.book_append_sheet(wb,W.done([2,13,13,13,13,13,13,13,13,13,13,2]),'Start here');specs.push({grid:false,fit:true,tab:XC.acc})}
+
+  /* ---- Build checklist ---- */
+  {const W=xlSheet(X),C=6;let r=0,step=0;const ticks=[];
+    W.band(r,0,C-1,'Build checklist  ·  '+plan,T.title);W.h(r++,36);
+    W.band(r,0,C-1,'Do every row in order. Pick '+TICK+' in the Done box when it’s finished and the row greys out. Blue “Go to” links open the sheet for that page.',T.sub);W.h(r++,30);
+    ['Done','Step','What to do in Oolio One','Where','Details','Go to'].forEach((h,c)=>W.put(r,c,h,T.th));W.h(r++,22);
+    const sec=(t)=>{W.band(r,0,C-1,t,T.sec);W.h(r++,24)};
+    const row=(what,where,det,link,warn)=>{step++;W.put(r,0,BOX,T.done);W.put(r,1,step,T.tdc);W.put(r,2,what,warn?Object.assign(T.warn,{border:xB(XC.line)}):Object.assign(xS({v:'top',b:true}),{border:xB(XC.line)}));W.put(r,3,where||'',T.td);W.put(r,4,det||'',Object.assign(xS({v:'top',c:XC.mute,sz:10}),{border:xB(XC.line)}));
+      if(link)W.put(r,5,'Open  ›',Object.assign(xS({c:'1D4ED8',u:true,v:'top'}),{border:xB(XC.line)}),go(link));else W.put(r,5,'',T.td);
+      const len=Math.max(String(what).length/48,String(det||'').length/40,String(where||'').length/26);W.h(r,Math.max(22,Math.ceil(len)*15+6));ticks.push(r+1);r++};
+    sec('A   BEFORE YOU START');
+    row('Check every product on these pages is in the Product Library. Import the products file first if it isn’t.','Back Office › Items › Products','Anything missing can’t be dragged onto a page.');
+    newOnes.forEach(id=>{const x=it[id];row('Create the product “'+x.name+'”','Product Library','Category: '+x.cat+'  ·  Group: '+x.grp+'  ·  Price: '+money(x)+'. Made in Menu Hauler, so it isn’t in the import yet.',sheetOf.get((firstAt.get(id)||{}).id),true)});
+    row('Open the menu: Back Office › Items › Menus & Pricing › Menus, then the › beside the menu (or Create a new menu).','Menus','Name, Locations and Ordering Types if it’s new. Save.');
+    row('Create the POS layout: Layouts tab › Create › POS. Name it, e.g. “Dining Room POS”. Select Create.','Menus › Layouts','A new layout starts with one page called Page1.');
+    row('Set the layout size: Columns = '+s.cols+', Rows = '+s.rows+'. Select Save.','Layout size drop-downs','This is the front-of-house screen size every page below is drawn at.');
+    sec('B   CREATE THE PAGES ('+P.pages.length+')');
+    ord.forEach(([p],k)=>{const sub=!!p.parent;
+      row((k===0?'Rename Page1 to':'Create the page')+' “'+p.name+'”'+' · colour '+pageTab(p),k===0?'Hover Page1 › Options (…) › Edit':'A blank Page tile › Create Page',
+        sub?'Sub-page: staff open it from a button on “'+byId(p.parent).name+'”'+parentSpot(p)+', not from the toolbar.':'Toolbar page '+(tops.indexOf(p)+1)+' of '+tops.length+'.',sheetOf.get(p.id))});
+    if(tops.length>1)row('Put the toolbar pages in this order: '+tops.map((p,i)=>(i+1)+' '+p.name).join(',  '),'Drag handle on the right of each page tile','Drag up or down, then release.');
+    sec('C   PUT THE BUTTONS ON EACH PAGE');
+    ord.forEach(([p])=>{const n=nBtn(p);if(!n)return;row('Fill “'+p.name+'”: '+n+' button'+(n>1?'s':''),'Sheet “'+sheetOf.get(p.id)+'”','Open the sheet, then drag each product from the Product Tree onto the tile it shows. Tick each one off on that sheet. Select Save when the page is done.',sheetOf.get(p.id))});
+    const links=[];ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(c&&(c.t==='l'||c.t==='b'))links.push([p,i,c])}));
+    if(links.length){sec('D   BUTTONS THAT OPEN PAGES, AND BACK BUTTONS');
+      links.forEach(([p,i,c])=>row(c.t==='l'?'On “'+p.name+'”, add a button that opens the page “'+((byId(c.to)||{}).name||'')+'”':'On “'+p.name+'”, add a Back button',scr(i)+' (back office: '+bos(i).toLowerCase()+')',c.t==='l'?'Black tile on the picture. If “'+((byId(c.to)||{}).name||'')+'” is all one category you can drag that category onto the tile and pick “As a Page”.':'Takes staff back to the page this one opens from.',sheetOf.get(p.id)))}
+    if(copies.length){sec('E   COPIES (THE SAME PRODUCT ON A SECOND PAGE)');
+      copies.forEach(([p,i,c])=>row('On “'+p.name+'”, drag “'+it[c.id].name+'” onto '+scr(i).toLowerCase(),'Product Tree › '+it[c.id].cat,'It’s also on “'+firstAt.get(c.id).name+'”. Dragging it again adds a second tile; it’s the same product.',sheetOf.get(p.id)))}
+    const ren=Object.keys(P.labels||{}).filter(id=>it[id]&&firstAt.has(id)),own=[];ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(c&&c.t==='i'&&c.c)own.push([p,i,c])}));
+    sec('F   TILE COLOURS AND NAMES');
+    if(S().colour==='veg')row('Colour the tiles: veg Green, non-veg Deep orange, drinks and other Blue','Colour bucket above the pages column','Pick the colour, select each tile, then deselect the bucket. Save.');
+    else catsInOrder().filter(cat=>[...firstAt.keys()].some(id=>it[id].cat===cat)).forEach(cat=>{const pgs=[...new Set(ord.filter(([p])=>p.cells.some(c=>c&&c.t==='i'&&it[c.id]&&it[c.id].cat===cat&&!c.c)).map(([p])=>p.name))];if(!pgs.length)return;
+      row('Colour every “'+cat+'” tile '+colName(PAL[catIdx(cat)]),'Colour bucket above the pages column','On: '+pgs.join(', ')+'. Pick the colour, select each tile, then deselect the bucket. Save.')});
+    own.forEach(([p,i,c])=>row('On “'+p.name+'”, colour the “'+(it[c.id].label||it[c.id].name)+'” tile '+colName(c.c),scr(i),'Select the tile › Colour. This one is different from the rest of its category.',sheetOf.get(p.id)));
+    ren.forEach(id=>row('Rename the “'+it[id].name+'” tile to “'+it[id].label+'”','Select the tile › Name','This renames the product everywhere it’s used, including other menus and online ordering.',sheetOf.get(firstAt.get(id).id),true));
+    if(!own.length&&!ren.length&&S().colour!=='veg'&&!catsInOrder().length)row('Nothing to change.','','');
+    sec('G   FINISH AND CHECK');
+    row('Select Save.','Layout builder','');
+    row('Schedule the layout: Schedule tab › Add Schedule › Locations › Devices › Dates and Times › Schedule.','Menus › Schedule','Pick the POS devices that should show this layout.');
+    row('Use the orange (i) icon at the top right of the layout to see products that aren’t on it. Check nothing important is missing.','Layout builder','');
+    row('On a real POS, open every page and compare it with its sheet: toolbar order, every button’s place, colours and names.','Front of house','Then tap every page button and every Back button to check where it goes.');
+    X.utils.book_append_sheet(wb,W.done([7,6,58,30,46,10]),'Build checklist');specs.push({grid:false,fit:true,freeze:{y:3},ticks:ticks.length?[{col:'A',rows:ticks,to:'F'}]:[],tab:'2E7D32'})}
+
+  /* ---- one sheet per page ---- */
+  ord.forEach(([p],k)=>{const W=xlSheet(X),gc=Math.max(s.cols,BO,8),col=pageColour(p),txt=light(toHex(col))?XC.ink:XC.white;let r=0;const ticks=[];
+    W.band(r,0,gc,(k+1)+'  ·  '+p.name.toUpperCase(),xS({fill:RGB(col),c:txt,b:true,sz:20}));W.h(r++,40);
+    W.band(r,0,gc,(p.parent?'Sub-page: opens from “'+byId(p.parent).name+'”'+parentSpot(p):'Toolbar page '+(tops.indexOf(p)+1)+' of '+tops.length)+'   ·   '+nBtn(p)+' buttons   ·   Page colour: '+pageTab(p),xS({fill:XC.soft,c:XC.ink,sz:11}));W.h(r++,24);
+    W.band(r,0,2,'‹ Start here',T.link,go('Start here'));W.band(r,3,5,'Build checklist ›',T.link,go('Build checklist'));r+=2;
+    W.band(r,0,gc,'1   HOW IT LOOKS ON THE POS SCREEN ('+s.cols+' columns × '+s.rows+' rows)',T.h);W.h(r++,24);
+    W.put(r,0,'',T.body);for(let c=0;c<s.cols;c++)W.put(r,c+1,'COLUMN '+(c+1),xS({c:XC.mute,sz:8,b:true,h:'center'}));W.h(r++,14);
+    for(let y=0;y<s.rows;y++){W.put(r,0,'ROW '+(y+1),xS({c:XC.mute,sz:8,b:true,h:'right'}));for(let c=0;c<s.cols;c++){const t=xlTile(p.cells[y*s.cols+c]);W.put(r,c+1,t.v,t.s)}W.h(r++,50)}
+    r++;
+    // the back office builds every page as 5x5 pages: show them unless they're the same as the screen
     const lu=lastUsed(p.cells),nb=lu==null?0:boCount(p.cells.length,ar,lu);
-    for(let b=0;b<nb;b++){g.push([]);g.push(['Back-office page '+(b+1)+' (5 × 5)']);
-      for(let r=0;r<BO;r++){const row=[];for(let c=0;c<BO;c++){const k=boSlot(b,r*BO+c,ar,p.cells.length);row.push(k==='arrow'?'‹ › arrows':k==='off'?'':lab(p.cells[k]))}g.push(row)}}
-    const w=XLSX.utils.aoa_to_sheet(g);w['!cols']=Array.from({length:Math.max(s.cols,BO)},()=>({wch:24}));XLSX.utils.book_append_sheet(wb,w,safeSheet(p.name,used))});
-  XLSX.writeFile(wb,fname('POS page layout.xlsx'))};
+    if(nb&&!(s.cols===BO&&!ar&&nb===1)){
+      W.band(r,0,gc,'2   HOW TO TYPE IT INTO THE BACK OFFICE ('+nb+' × 5 × 5 page'+(nb>1?'s':'')+(ar?', slot 25 is the ‹ › arrows: leave it':'')+')',T.h);W.h(r++,24);
+      W.band(r,0,gc,'The back office fills 5 across, then the next row, then the next 5 × 5 page. The screen shows the same order wrapped to '+s.cols+' across.',T.mute);W.h(r++,18);
+      for(let b=0;b<nb;b++){W.band(r,1,5,'Back-office page '+(b+1),xS({b:true,c:XC.ink}));W.h(r++,18);
+        for(let y=0;y<BO;y++){W.put(r,0,'ROW '+(y+1),xS({c:XC.mute,sz:8,b:true,h:'right'}));
+          for(let c=0;c<BO;c++){const kk=boSlot(b,y*BO+c,ar,p.cells.length);
+            if(kk==='arrow')W.put(r,c+1,'‹  ›',xS({fill:XC.white,b:true,h:'center',sz:14,border:xB(XC.line,'medium')}));
+            else if(kk==='off')W.put(r,c+1,'',xS({fill:'FAFAFA',border:xB(XC.line)}));
+            else{const t=xlTile(p.cells[kk]);W.put(r,c+1,t.v,t.s)}}
+          W.h(r++,40)}r++}}
+    W.band(r,0,gc,(nb&&!(s.cols===BO&&!ar&&nb===1)?'3':'2')+'   BUTTON BY BUTTON: DRAG EACH PRODUCT ONTO ITS TILE, THEN TICK IT',T.h);W.h(r++,24);
+    const hd=['Done','On the screen','In the back office','Button says','Product to drag (Product Tree)','Price / sizes','Tile colour','What it is'];
+    hd.forEach((h,c)=>W.put(r,c,h,T.th));W.h(r++,30);let n=0;
+    p.cells.forEach((c,i)=>{if(!c)return;n++;const t=xlTile(c),x=c.t==='i'?it[c.id]:null;
+      const what=c.t==='b'?'Back button':c.t==='l'?'Button that opens “'+((byId(c.to)||{}).name||'')+'”':isNew(c.id)?'★ NEW product: create it first':firstAt.get(c.id)!==p?'Copy (also on “'+firstAt.get(c.id).name+'”)':'Product';
+      W.put(r,0,BOX,T.done);W.put(r,1,scr(i),T.td);W.put(r,2,bos(i),T.td);
+      W.put(r,3,x?x.label:c.t==='b'?'‹ Back':((byId(c.to)||{}).name||'')+' ›',Object.assign(xS({b:true,v:'top'}),{border:xB(XC.line)}));
+      W.put(r,4,x?x.name+'  ·  '+x.cat:'—',T.td);W.put(r,5,x?money(x):'',T.td);
+      const tc=c.t==='b'?'#757575':t.col||'#607d8b';W.put(r,6,c.t==='l'?'Black (line: '+colName(tc)+')':colName(tc),xS({fill:c.t==='l'?XC.link:RGB(tc),c:c.t==='l'||!light(toHex(tc))?XC.white:XC.ink,b:true,sz:10,border:xB(XC.white)}));
+      W.put(r,7,what,isNew(c.id||'')&&x?Object.assign(T.warn,{border:xB(XC.line)}):T.td);ticks.push(r+1);
+      const lines=Math.max(1,...[x?x.label:'',x?x.name+'  ·  '+x.cat:'',what].map(t=>Math.ceil(String(t).length/18)));W.h(r++,lines*15+8)});
+    if(!n){W.band(r,0,gc,'This page has no buttons yet.',T.mute);r++}
+    const widths=[8].concat(Array.from({length:gc},()=>21));
+    X.utils.book_append_sheet(wb,W.done(widths),sheetOf.get(p.id));specs.push({grid:false,fit:true,ticks:ticks.length?[{col:'A',rows:ticks,to:'H'}]:[],tab:RGB(col)})});
+
+  /* ---- All buttons ---- */
+  {const W=xlSheet(X),hd=['Page','Opens from','Toolbar slot','Screen row','Screen column','Back-office page','Back-office row','Back-office column','Button says','Product','Category','Price / sizes','Tile colour','What it is'];let r=0;
+    hd.forEach((h,c)=>W.put(r,c,h,T.th));W.h(r++,30);
+    ord.forEach(([p])=>p.cells.forEach((c,i)=>{if(!c)return;const b=boPos(i,ar),x=c.t==='i'?it[c.id]:null,t=xlTile(c),tc=c.t==='b'?'#757575':t.col||'#607d8b';
+      [p.name,p.parent?byId(p.parent).name:'Toolbar',p.parent?'':tops.indexOf(p)+1,Math.floor(i/s.cols)+1,i%s.cols+1,b.pg,b.r,b.c,x?x.label:c.t==='b'?'‹ Back':((byId(c.to)||{}).name||'')+' ›',x?x.name:'',x?x.cat:'',x?money(x):''].forEach((v,j)=>W.put(r,j,v,j>=2&&j<=7?T.tdc:T.td));
+      W.put(r,12,c.t==='l'?'Black':colName(tc),xS({fill:c.t==='l'?XC.link:RGB(tc),c:c.t==='l'||!light(toHex(tc))?XC.white:XC.ink,b:true,sz:10,border:xB(XC.white)}));
+      W.put(r,13,c.t==='b'?'Back button':c.t==='l'?'Opens a page':isNew(c.id)?'NEW product':firstAt.get(c.id)!==p?'Copy':'Product',T.td);W.h(r++,18)}));
+    const ws=W.done([24,20,8,8,8,10,10,10,26,30,20,14,14,14]);ws['!autofilter']={ref:'A1:N'+Math.max(1,r)};
+    X.utils.book_append_sheet(wb,ws,'All buttons');specs.push({freeze:{y:1},tab:'455A64'})}
+  return {wb,specs}}
+// finish the saved file: frozen rows, no gridlines, tab colours, landscape fit-to-width, and ☐/☑ tick boxes that grey out a done row
+async function xlFinish(buf,specs){
+  try{if(!window.JSZip)await loadScript(JSZIPU)}catch(e){return buf}if(!window.JSZip)return buf;
+  const zip=await JSZip.loadAsync(buf);let st=await zip.file('xl/styles.xml').async('string');
+  const dxf='<dxf><font><strike val="1"/><color rgb="FF9AA0A6"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFEEF7EE"/></patternFill></fill></dxf>';let dxfId;
+  if(/<dxfs count="(\d+)">/.test(st)){const m=st.match(/<dxfs count="(\d+)">/);dxfId=+m[1];st=st.replace(m[0],'<dxfs count="'+(dxfId+1)+'">').replace('</dxfs>',dxf+'</dxfs>')}
+  else if(/<dxfs[^>]*\/>/.test(st)){dxfId=0;st=st.replace(/<dxfs[^>]*\/>/,'<dxfs count="1">'+dxf+'</dxfs>')}
+  else{dxfId=0;const at=['<tableStyles','<colors','<extLst','</styleSheet>'].map(t=>st.indexOf(t)).filter(i=>i>=0).sort((a,b)=>a-b)[0];st=st.slice(0,at)+'<dxfs count="1">'+dxf+'</dxfs>'+st.slice(at)}
+  zip.file('xl/styles.xml',st);
+  for(let i=0;i<specs.length;i++){const sp=specs[i],path='xl/worksheets/sheet'+(i+1)+'.xml',f=zip.file(path);if(!sp||!f)continue;let sh=await f.async('string');
+    // sheetPr (tab colour, fit to page) is the first thing in a sheet
+    const pr='<sheetPr>'+(sp.tab?'<tabColor rgb="FF'+sp.tab+'"/>':'')+(sp.fit?'<pageSetUpPr fitToPage="1"/>':'')+'</sheetPr>';
+    if(!/<sheetPr[\s>\/]/.test(sh))sh=sh.replace(/(<worksheet[^>]*>)/,'$1'+pr);
+    const pane=sp.freeze?'<pane ySplit="'+sp.freeze.y+'" topLeftCell="A'+(sp.freeze.y+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(sp.freeze.y+1)+'" sqref="A'+(sp.freeze.y+1)+'"/>':'';
+    const view='<sheetViews><sheetView workbookViewId="0"'+(sp.grid===false?' showGridLines="0"':'')+(i===0?' tabSelected="1"':'')+'>'+pane+'</sheetView></sheetViews>';
+    if(/<sheetViews>[\s\S]*?<\/sheetViews>/.test(sh))sh=sh.replace(/<sheetViews>[\s\S]*?<\/sheetViews>/,view);else sh=sh.replace(/(<dimension[^>]*\/>)/,'$1'+view);
+    if(sp.ticks&&sp.ticks.length){
+      // the rows to tick, as runs (so the section headings between them don't get a drop-down)
+      sp.ticks.forEach(t=>{const runs=[];t.rows.forEach(n=>{const l=runs[runs.length-1];if(l&&l[1]===n-1)l[1]=n;else runs.push([n,n])});t.r1=t.rows[0];t.r2=t.rows[t.rows.length-1];t.sq=runs.map(([a,b])=>t.col+a+':'+t.col+b).join(' ')});
+      const cf=sp.ticks.map((t,k)=>'<conditionalFormatting sqref="'+t.col+t.r1+':'+t.to+t.r2+'"><cfRule type="expression" dxfId="'+dxfId+'" priority="'+(k+1)+'" stopIfTrue="1"><formula>$'+t.col+t.r1+'="'+TICK+'"</formula></cfRule></conditionalFormatting>').join('');
+      const dv='<dataValidations count="'+sp.ticks.length+'">'+sp.ticks.map(t=>'<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" promptTitle="Done?" prompt="Pick '+TICK+' when this row is done" sqref="'+t.sq+'"><formula1>"'+BOX+','+TICK+'"</formula1></dataValidation>').join('')+'</dataValidations>';
+      // Excel wants these after sheetData / autoFilter / mergeCells and before hyperlinks, printOptions, pageMargins …
+      const end=sh.indexOf('</sheetData>')+'</sheetData>'.length;
+      const after=['<hyperlinks','<printOptions','<pageMargins','<pageSetup','<headerFooter','<rowBreaks','<colBreaks','<drawing','<legacyDrawing','<tableParts','<extLst','</worksheet>'].map(t=>sh.indexOf(t,end)).filter(x=>x>=0).sort((a,b)=>a-b)[0];
+      sh=sh.slice(0,after)+cf+dv+sh.slice(after)}
+    if(sp.fit&&!/<pageSetup/.test(sh)){const pm=sh.match(/<pageMargins[^>]*\/>/);if(pm)sh=sh.replace(pm[0],pm[0]+'<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>')}
+    zip.file(path,sh)}
+  return zip.generateAsync({type:'uint8array',compression:'DEFLATE'})}
+function saveFile(data,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('pp-dl1').onclick=async()=>{if(!P||!P.pages)return;const b=$('pp-dl1'),was=b.textContent;b.disabled=true;b.textContent='Making the workbook…';
+  try{const X=await styledXLSX()||window.XLSX,{wb,specs}=xlBook(X);let buf=X.write(wb,{bookType:'xlsx',type:'array'});
+    try{buf=await xlFinish(buf,specs)}catch(e){console.warn('workbook finish',e)}
+    const name=fname('POS page layout.xlsx');saveFile(buf,name);msg1('Saved “'+name+'”'+(X===window.XLSX?' (plain: the styling library didn’t load)':'')+'.')}
+  catch(e){msg1('The workbook couldn’t be made: '+(e.message||e),1)}finally{b.disabled=false;b.textContent=was}};
+
 $('pp-dl2').onclick=()=>{
   const src=P.source,h=src.head,ci=col(h,'Category'),ord=order(),done=new Set(),out=[];
   if(!confirm('This file sets each product’s Category to the page it sits on (e.g. “Snacks and Starter From South”). Reports by category will use those names. Download it?'))return;
-  ord.forEach(([p])=>p.cells.forEach(c=>{if(c&&c.t==='i'&&!done.has(c.id)){done.add(c.id);P.items[c.id].rows.forEach(ri=>{const r=src.rows[ri].slice();r[ci]=p.name;out.push(r);done.add('r'+ri)})}}));
+  // a renamed button goes in the POS Name column (on the product's own row), if the file has one
+  const pn=col(h,'POS Name'),ty=col(h,'Product Type');
+  ord.forEach(([p])=>p.cells.forEach(c=>{if(c&&c.t==='i'&&!done.has(c.id)){done.add(c.id);const x=P.items[c.id];x.rows.forEach((ri,k)=>{const r=src.rows[ri].slice();r[ci]=p.name;
+    if(pn>=0&&P.labels&&P.labels[c.id]&&(k===0||ty<0||String(r[ty]).trim().toLowerCase()!=='variant'))r[pn]=P.labels[c.id];out.push(r);done.add('r'+ri)})}}));
   // modifiers and anything not on a page keep their place at the end, unchanged
   src.rows.forEach((r,ri)=>{if(!done.has('r'+ri))out.push(r)});
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([h].concat(out));XLSX.utils.book_append_sheet(wb,ws,src.sheet.slice(0,31));
