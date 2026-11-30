@@ -944,11 +944,13 @@ $('ap-all').onclick=()=>{const q=$('ap-q').value.trim(),skip=$('ap-skip').checke
 function apCats(){const skip=$('ap-skip').checked,tgt=apTarget();
   $('ap-cats').innerHTML=catsInOrder().map(c=>{const ids=P.order.filter(id=>P.items[id].cat===c),off=ids.filter(id=>!whereOn(id).length).length;
     return '<li data-cat="'+esc(c)+'"><i class="dot" style="--c:'+PAL[catIdx(c)]+'"></i><span><b>'+esc(c)+'</b><br><small>'+ids.length+' product'+(ids.length>1?'s':'')+(off?' · '+off+' on no page':' · all on a page')+'</small></span>'+
-      '<button type="button" class="sec sm" data-as="products" title="A button for each product, on '+esc(tgt?tgt.name:'a new toolbar page')+'"'+(skip&&!off?' disabled':'')+'>As products</button>'+
+      '<button type="button" class="sec sm" data-as="products" title="A button for each product, on '+esc(tgt?tgt.name:'a new toolbar page')+'">As products</button>'+
       '<button type="button" class="sec sm" data-as="page" title="A new page of these, opening from '+esc(tgt?tgt.name:'the toolbar')+'">As a page</button></li>'}).join('')||'<li class="muted"><span>No categories yet. Make a product under New button first.</span></li>'}
 $('ap-cats').addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(!b)return;const cat=b.closest('li').dataset.cat,skip=$('ap-skip').checked;
   const ids=P.order.filter(id=>P.items[id].cat===cat&&(!skip||!whereOn(id).length));
-  if(b.dataset.as==='products')return apAdd(ids,$('ap-row').checked,cat);
+  // every one is already on a page: add them anyway, as copies (the page it's going on never gets the same product twice)
+  if(b.dataset.as==='products'){const all=P.order.filter(id=>P.items[id].cat===cat);apAdd(ids.length?ids:all,$('ap-row').checked,cat);
+    if(!ids.length&&!$('ap-msg').classList.contains('err'))$('ap-msg').textContent+=' They were all on a page already, so these are copies.';return}
   // as a page: lay it out like Build pages, under the chosen page (with a link button there) or on the toolbar
   const all=P.order.filter(id=>P.items[id].cat===cat),use=ids.length?ids:all,par=apTarget();
   if(par&&S().link&&free(par)<1)return apMsg(par.name+' has no empty slot for the button that opens the new page. Free one, or pick the toolbar.',1);
