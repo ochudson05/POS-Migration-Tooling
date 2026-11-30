@@ -543,6 +543,7 @@ window.OolioVenues={
   group(id){return id&&GROUPS[id]?Object.assign({id},GROUPS[id],{venues:venuesOf(id).map(([v])=>v)}):null},
   groupOf(vid){const o=ORGS[vid];return o&&o.group&&GROUPS[o.group]?this.group(o.group):null},
   async createGroup(o){return createGroup(o)},
+  saveGroup(gid,patch){saveG(gid,patch)},
   openGroup(gid){VIEW.org=null;VIEW.tab='list';VIEW.grp=gid&&GROUPS[gid]?gid:null;render()},
   attachLookup(id,P){const o=ORGS[id];if(!o||!P||!P.place)return;const pt=fillPatch(o,venueOf(P));pt.lookup=slimLookup(P);save(id,pt);pushShared(id)},
   lookup(id){return lookupOf(ORGS[id])},
@@ -1085,7 +1086,7 @@ function orgHtml(o,id){const p=progress(o),pp=progress(o,'pre'),tp=progress(o,'t
     '<label class="st-f">Owner (who’s setting it up)<span class="st-row" style="flex-wrap:nowrap;gap:6px"><input id="st-owner" list="st-people" value="'+esc(o.owner||'')+'" placeholder="Name"'+dis+'>'+(READONLY||!ME||isMine(o)?'':'<button type="button" class="st-sec st-sm" data-a="mine" style="white-space:nowrap">Me</button>')+'</span></label>'+
     '<label class="st-f">Venue type<span class="st-row" style="flex-wrap:nowrap;gap:6px"><select id="st-vtype"'+dis+'><option value="">Choose…</option>'+VTYPES.map(([k,t])=>'<option value="'+k+'"'+(o.vtype===k?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+(READONLY||!o.vtype?'':'<button type="button" class="st-sec st-sm" data-a="tpl" title="Fill printers, workflow and profiles for this type of venue" style="white-space:nowrap">Use template</button>')+'</span></label></div>'+peopleList()+
     '<div><div class="st-small st-muted" style="margin-bottom:6px">What was sold</div><div class="st-flags">'+FLAGS.map(([k,t])=>'<label class="st-flag"><input type="checkbox" data-flag="'+k+'"'+(fl[k]?' checked':'')+dis+'> '+esc(t)+'</label>').join('')+'</div></div>'+
-    '<div class="st-tools">'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="fill">Fill from a lookup</button>')+'<button type="button" class="st-sm" data-a="recap">Recap</button><button type="button" class="st-sec st-sm" data-a="pack">Go-live pack</button>'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="brand">'+(o.brand?'Refresh logo and colours':'Get logo and colours')+'</button>')+(window.OOLIO_HOSTED&&!READONLY?'<button type="button" class="st-sec st-sm" data-a="intake">Customer intake link</button>':'')+
+    '<div class="st-tools">'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="fill">Fill from a lookup</button>')+'<button type="button" class="st-sm" data-a="recap">Recap</button><button type="button" class="st-sec st-sm" data-a="pack">Go-live pack</button>'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="guide" title="Fill this venue from a HubSpot setup and training guide (.html)">Import setup guide</button>')+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="brand">'+(o.brand?'Refresh logo and colours':'Get logo and colours')+'</button>')+(window.OOLIO_HOSTED&&!READONLY?'<button type="button" class="st-sec st-sm" data-a="intake">Customer intake link</button>':'')+
     '<button type="button" class="st-sec st-sm" data-a="expand">Open next steps</button><button type="button" class="st-sec st-sm" data-a="collapse">Close all</button>'+
     (READONLY?'':'<button type="button" class="st-sec st-sm" data-a="delete">Delete</button>')+'</div><div id="st-flash" class="st-msg" style="margin:0"></div>'+lookupPanel(o)+brandPanel(o)+(window.intakePanel?window.intakePanel(o,id):'')+'</div>';
   h+='<div class="st-layout"><nav class="st-nav" aria-label="Sections">';let ph='';
@@ -1547,6 +1548,7 @@ root.addEventListener('click',e=>{const t=e.target;
   else if(act==='recap')showRecap(o);
   else if(act==='board'){VIEW.org=null;VIEW.grp=null;VIEW.tab='board';render();window.scrollTo(0,0)}
   else if(act==='pack')goLivePack(VIEW.org);
+  else if(act==='guide'){if(window.mhGuideImport)window.mhGuideImport(VIEW.org)}
   else if(act==='brand')fetchBrand(VIEW.org);
   else if(act==='intake'){if(window.intakeDialog)window.intakeDialog(VIEW.org)}
   else if(act==='tpl')applyTemplate(VIEW.org);

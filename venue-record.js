@@ -57,6 +57,9 @@ function draw(){const a=OV.active();if(!a||view()!==''){rec.hidden=true;return}r
   if(window.OOLIO_HOSTED){const ap=(PORTAL&&PORTAL.approvals)||{},n=['menu','plan','golive'].filter(k=>ap[k]&&ap[k].decision==='approve').length;
     L.push(card('t-venues','send','Venue portal',PORTAL?'<p>'+(PORTAL.live?tag('Link live','ok'):tag(PORTAL.revoked?'Turned off':'Expired','warn'))+' '+(PORTAL.submittedAt?'Answers sent '+esc(day(PORTAL.submittedAt))+'.':'')+(PORTAL.files&&PORTAL.files.length?' '+plural(PORTAL.files.length,'file')+'.':'')+'</p><p>'+n+' of 3 sign-offs'+(['menu','plan','golive'].some(k=>ap[k]&&ap[k].decision==='changes')?' · '+tag('changes asked for','warn'):'')+'</p>':
       '<p class="lx-muted">No portal link yet. The venue tracks progress, uploads files and signs off through it.</p>',btn('portal',PORTAL?'Open portal page':'Make a portal link',1)));}
+  const gd=o.guide;
+  L.push(card('t-setup','file-check','Setup guide',gd?'<p>'+esc(gd.title||'Guide')+'</p><p class="lx-muted">Imported '+esc(day(gd.at))+(gd.sources&&gd.sources.length?' · <details class="vr-src"><summary>'+gd.sources.length+' HubSpot links</summary>'+gd.sources.map(([t,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>').join('')+'</details>':'')+'</p>':
+      '<p class="lx-muted">Drop the HubSpot “Oolio Setup and Training Guide” (.html) here to fill in the checklist, hardware, staff and training prep.</p>',OV.readOnly?'':btn('guide',gd?'Import a newer guide':'Import setup guide',!!gd)));
   L.push(card('t-venue','mail','Emails','<p class="lx-muted">Welcome, data request, go-live reminder and handover, filled in from this venue.</p>',btn('emails','Write an email',1)));
   rec.innerHTML='<h2 class="lx-toolsh">'+IC('book-open')+'Venue record</h2><div class="vr-grid">'+L.join('')+'</div>'+
     '<div class="vr-tl"><div class="vr-tlh"><h2 class="lx-toolsh">'+IC('history')+'Timeline</h2><span class="lx-muted lx-small">Every change to this venue, newest first. Undo puts the old values back.</span></div><ol id="vr-tl" class="vr-tlist" aria-live="polite"><li class="lx-muted">Loading…</li></ol></div>';
@@ -78,6 +81,7 @@ rec.addEventListener('click',e=>{const u=e.target.closest('[data-undo]');if(u){c
   else if(k==='hw'){go('setup');OV.open(a.id);setTimeout(()=>{const s=g('st-prep-hw')||document.querySelector('[id^="st-prep-hw"]');if(s)s.scrollIntoView({behavior:'smooth'})},300)}
   else if(k==='routing')go('routing');
   else if(k==='emails')emails(a);
+  else if(k==='guide'){if(window.mhGuideImport)window.mhGuideImport(a.id)}
   else if(k==='cheat'){go('training');setTimeout(()=>{if(window.OolioTraining&&window.OolioTraining.cheatSheet)window.OolioTraining.cheatSheet()},100)}
   else if(k==='portal'){go('setup');OV.open(a.id);setTimeout(()=>{if(window.OolioIntakeOpen)window.OolioIntakeOpen(a.id)},200)}});
 window.addEventListener('oolio:log',e=>{const a=OV.active();if(a&&e.detail&&e.detail.id===a.id&&view()===''){clearTimeout(drawTimeline.t);drawTimeline.t=setTimeout(()=>drawTimeline(a.id),700)}});

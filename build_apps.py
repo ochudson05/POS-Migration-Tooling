@@ -534,7 +534,7 @@ page = (
     + "<script>\nconst PF_HTML=" + pf_js + ";\nconst MAP_HTML=" + map_js + ";\n" + LAUNCHER_JS + "</script>\n"
     + "<script>" + (HERE / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
     + "<script>" + (HERE / "venue-search.js").read_text(encoding="utf-8") + "</script>\n"
-    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("venue-record.js", "hypercare.js", "team-views.js", "global-search.js"))
+    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("venue-record.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
 )
 
 full = (
