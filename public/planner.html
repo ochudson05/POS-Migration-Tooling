@@ -865,6 +865,7 @@ function drawBar(){
       (CUSTOM_COLOURS?'<input type="color" id="pp-tcol" value="'+toHex(c.c||(c.t==='i'?colourOf(P.items[c.id]):pageColour(byId(c.to)||{cells:[]})))+'" aria-label="Any colour" title="Any colour">':'')+(c.c?'<button type="button" class="sec sm" id="pp-tcat">'+(c.t==='i'?'Category colour':'Page colour')+'</button>':'')+'</span>':'')+
     (sel.p!=='tray'?'<button type="button" class="sec sm" id="pp-ins" title="Pushes this button and the ones after it along one slot">Gap before</button>':'')+
     (c.t==='i'&&sel.p!=='tray'?'<button type="button" class="bad sm" id="pp-rm" title="Delete key">Take off this page</button>':'')+
+    (c.t==='l'&&byId(c.to)?'<button type="button" class="bad sm" id="pp-unlink" title="Delete key">Remove this button: put '+esc(byId(c.to).name)+' on the toolbar</button><button type="button" class="bad sm" id="pp-unlinkdel">Remove it and delete '+esc(byId(c.to).name)+'</button>':'')+
     (x&&isNew(c.id)?'<button type="button" class="bad sm" id="pp-delnew" title="Removes this made-up product from the plan">Delete new product</button>':'')+
     '<button type="button" class="sec sm" id="pp-cancel">Cancel</button>'+
     '<span class="small muted" style="flex-basis:100%">'+(c.t==='i'?'Click an empty slot to move it, or a button to swap. You can also drag buttons.':'Links and Back buttons move within their own page.')+'</span>';
@@ -877,9 +878,17 @@ function drawBar(){
     if(p.cells.some(x=>x&&x.t==='i'&&x.id===c.id)){msg1('It’s already on that page.',1);return}snap();p.cells[i]=c.c?{t:'i',id:c.id,c:c.c}:{t:'i',id:c.id};sel=null;changed()};
   if($('pp-rm'))$('pp-rm').onclick=()=>{snap();byId(sel.p).cells[sel.i]=null;sel=null;changed()};
   if($('pp-ins'))$('pp-ins').onclick=()=>{const p=byId(sel.p);if(!shiftFrom(p,sel.i,1,true))return msg1('There’s no empty slot after it on '+p.name+' to push into.',1);snap();shiftFrom(p,sel.i,1);sel={p:p.id,i:nextMovable(p,sel.i)};changed()};
+  if($('pp-unlink'))$('pp-unlink').onclick=()=>unlinkPage(c.to,false);
+  if($('pp-unlinkdel'))$('pp-unlinkdel').onclick=()=>unlinkPage(c.to,true);
   if($('pp-delnew'))$('pp-delnew').onclick=()=>{if(!confirm('Delete '+x.name+'? It comes off every page and out of the import download.'))return;snap();dropNew(c.id);sel=null;changed()};
   $('pp-cancel').onclick=()=>{sel=null;draw()};
 }
+// a page-jump button only exists while its page opens from this one: removing it moves that page to the toolbar,
+// or deletes the page (its own sub-pages move up a level; its buttons go to "Not on any page" unless also elsewhere)
+function unlinkPage(id,del){const q=byId(id);if(!q)return;
+  if(del){const n=q.cells.filter(c=>c&&c.t==='i').length;if(!confirm('Delete the page '+q.name+'?'+(n?' Its '+n+' button'+(n>1?'s go':' goes')+' to “Not on any page” (unless also on another page).':'')+' Undo brings it back.'))return}
+  snap();if(del){kids(q).forEach(k=>k.parent=q.parent);P.pages.splice(P.pages.indexOf(q),1)}else q.parent=null;
+  sel=null;changed();msg1(del?'Deleted '+q.name+' and its button.':'Removed the button. '+q.name+' is now on the toolbar.')}
 const focusQ=()=>setTimeout(()=>{const q=$('pp-q');if(q)q.focus()},0);
 const cellAt=s=>s.p==='tray'?{t:'i',id:s.i}:(byId(s.p)||{cells:[]}).cells[s.i]||null;
 // slots that hold a product or nothing (links and Back buttons stay where they are when buttons shift)
@@ -1045,7 +1054,7 @@ $('pp-add').onclick=()=>{apTab('page');$('pp-ap').open=true;$('pp-ap').scrollInt
 // Delete or Backspace takes the picked button off its page (not while typing in a box)
 document.addEventListener('keydown',e=>{if(!sel||sel.p==='tray'||!P||!P.pages)return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
   if(e.key==='Escape'){sel=null;draw();return}
-  if(e.key!=='Delete'&&e.key!=='Backspace')return;const c=cellAt(sel);if(!c||c.t!=='i')return;e.preventDefault();snap();byId(sel.p).cells[sel.i]=null;changed()});
+  if(e.key!=='Delete'&&e.key!=='Backspace')return;const c=cellAt(sel);if(c&&c.t==='l'){e.preventDefault();unlinkPage(c.to,false);return}if(!c||c.t!=='i')return;e.preventDefault();snap();byId(sel.p).cells[sel.i]=null;changed()});
 
 /* ---------------- the "Add buttons and pages" panel ----------------
    Add to: a page (or a new toolbar page). Find a product: search, then Add (into the picked empty slot, else the first
