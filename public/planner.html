@@ -576,7 +576,10 @@ const NV=/\b(chicken|goat|lamb|beef|pork|fish|prawns?|shrimp|egg|eggs|gosht|murg
 const VEGNEG=/\b(veg|vegetarian|vegan|paneer|eggplant|egg ?free|no egg|eggless|plant)\b/i;
 function col(head,...names){for(const n of names){const i=head.findIndex(h=>String(h||'').replace(/\*/g,'').trim().toLowerCase()===n.toLowerCase());if(i>=0)return i}return -1}
 function readBook(buf,file){
-  const wb=XLSX.read(buf,{type:'array'});
+  // a CSV without a BOM (the Products-app export) is read by SheetJS as Latin-1, so "Rosé" became "RosÃ©": decode it as
+  // UTF-8 first, falling back to Windows-1252 if that doesn't look like UTF-8
+  let wb;if(/\.csv$/i.test(file||'')){let t=new TextDecoder('utf-8').decode(buf);if((t.match(/�/g)||[]).length>2)t=new TextDecoder('windows-1252').decode(buf);wb=XLSX.read(t.replace(/^﻿/,''),{type:'string'})}
+  else wb=XLSX.read(buf,{type:'array'});
   for(const sn of wb.SheetNames){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true});
     const hr=rows.findIndex(r=>r.some(c=>/^product name\*?$/i.test(String(c).trim())));
@@ -593,7 +596,11 @@ function itemsFrom(src){
     const name=String(r[c.name]||'').trim(),type=String(c.type>=0?r[c.type]:'Product').trim().toLowerCase(),cat=String(r[c.cat]||'').trim();
     if(!name)return;
     if(type==='modifier'){mods++;return}
-    if(type==='variant'){if(last&&items[last].name===name){items[last].rows.push(ri);const vn=String(c.vn>=0?r[c.vn]:'').trim();if(vn)items[last].sizes.push(vn)}return}
+    const vn=String(c.vn>=0?r[c.vn]:'').trim();
+    // a size row of the product above. Menu Converter imports: parent "Product", sizes "variant". The Products-app export
+    // is the other way round: parent "variant" (blank Variant Name), sizes "product" with a blank Category. Both attach here;
+    // the export's sizes used to be counted as modifiers and its parent dropped, so every wine and ribs/wings size went missing.
+    if(last&&items[last].name===name&&(type==='variant'||(vn&&!cat))){items[last].rows.push(ri);if(vn)items[last].sizes.push(vn);return}
     if(!cat){mods++;return}
     const key=name.toLowerCase()+'|'+cat.toLowerCase();
     if(items[key]){items[key].rows.push(ri);last=key;return}
@@ -602,6 +609,7 @@ function itemsFrom(src){
     const pos=c.pos>=0?String(r[c.pos]||'').trim():'',vp=c.vp>=0&&/^(y|yes|true|1)$/i.test(String(r[c.vp]).trim());
     items[key]={id:key,name,label:pos||name,lab0:pos||name,mkt:vp,cat,grp:String(c.grp>=0?r[c.grp]:'').trim()||'Other',price:c.price>=0?+r[c.price]||0:0,sizes:[],rows:[ri],
       nv:NV.test(name)||(!VEGNEG.test(name)&&NV.test(desc)),ord:order.length};
+    if(vn)items[key].sizes.push(vn);
     order.push(key);last=key;
   });
   // a sized product's own row is often $0 with the prices on the size rows
