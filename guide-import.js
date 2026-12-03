@@ -50,7 +50,7 @@ const SECTIONS_=[
 // what each row is about, by section (matched against the row's first cell)
 const ROWS={
  glance:{products:/oolio products|which oolio|products/i,service:/service model|ordering channels|order types|channels|dine-in/i,online:/online store|\bqr\b/i,delivery:/^delivery/i,pos:/fixed pos|tablets/i,pay:/payments|mpos/i,expect:/expectation/i,stage:/stage/i,dates:/dates/i,block:/blockers/i},
- identity:{site:/trading name|^trading|site address|^address/i,legal:/legal/i,abnr:/\babn\b/i,phone:/phone/i,owner:/^owner|decision/i,manager:/manager|champion/i,consultant:/consultant/i,oolio:/oolio responsib/i,opening:/opening|record dates/i,hours:/hours/i,logistics:/install|logistics/i,network:/network/i,access:/access|parking/i},
+ identity:{site:/trading name|^trading|site address|^address/i,legal:/legal/i,abnr:/\babn\b/i,phone:/phone/i,owner:/^owner|decision|venue contact|main contact|primary contact/i,email:/e-?mail/i,manager:/manager|champion/i,consultant:/consultant/i,oolio:/oolio responsib/i,opening:/opening|record dates/i,hours:/hours/i,logistics:/install|logistics/i,network:/network/i,access:/access|parking/i},
  scope:{launch:/^launch/i,promises:/promise|reliability/i,future:/future|optional/i,migration:/migration/i},
  hardware:{posp:/pos-initiated/i,tip:/tipping|moto/i,rates:/rates/i,kyc:/kyc/i,xero:/xero/i,online:/online|\bqr\b|delivery/i,res:/reservation|inventory/i,surcharge:/surcharge/i},
  menu:{blank:/blank/i,profile:/profile|routing/i,courses:/course/i,users:/users|permission/i,hygiene:/hygiene|import risk/i,limits:/spreadsheet|limits/i,dupes:/duplicate|spelling/i}};
@@ -76,7 +76,34 @@ const SPEC={SECTIONS:SECTIONS_,ROWS,KEYS:KEYS.map(k=>k[0])};
 async function textOf(file){const buf=await file.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);
   // Breeze's download is sometimes Windows-1252 (bullets and curly quotes turn into U+FFFD as UTF-8)
   if((t.match(/\uFFFD/g)||[]).length>3){try{t=new TextDecoder('windows-1252').decode(buf)}catch(e){}}
-  return t.replace(/\uFFFD/g,'').replace(/<br\s*\/?>/gi,' <br>')}
+  t=t.replace(/\uFFFD/g,'');
+  // Breeze sometimes downloads the guide as Markdown (.md, Coolangatta Pizzeria 3 Dec 2026): turn it into the same HTML shape
+  if(/\.(md|markdown|txt)$/i.test(file.name||'')||(!/<(html|body|h1|table)\b/i.test(t)&&/^\s*#\s+\S/.test(t)))t=mdToHtml(t);
+  return t.replace(/<br\s*\/?>/gi,' <br>')}
+/* Markdown -> HTML, enough for the guide: headings, pipe tables, lists (incl. "- [ ]" checklists), quotes, code fences
+   (mermaid diagrams kept as <pre>), paragraphs, links, bold and italics. Raw text is escaped first. */
+function mdToHtml(md){const L=md.replace(/\r\n?/g,'\n').split('\n'),out=[];let i=0;
+  const inl=s=>{const keep=[];s=esc(s).replace(/`([^`]+)`/g,(m,c)=>{keep.push('<code>'+c+'</code>');return'\u0000'+(keep.length-1)+'\u0000'});
+    s=s.replace(/\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,(m,tx,u)=>'<a href="'+u.replace(/&amp;/g,'&').replace(/"/g,'%22')+'">'+tx+'</a>')
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2">$2</a>')
+      .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g,(m,a,b)=>'<strong>'+(a||b)+'</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<em>$2</em>');
+    return s.replace(/\u0000(\d+)\u0000/g,(m,k)=>keep[+k])};
+  const cells=s=>{s=s.trim().replace(/^\|/,'').replace(/\|$/,'');const c=[];let cur='',lk=0;for(const ch of s){if(ch==='['||ch==='(')lk++;if(ch===']'||ch===')')lk=Math.max(0,lk-1);
+    if(ch==='|'&&!lk&&!/\\$/.test(cur)){c.push(cur.trim());cur=''}else cur+=ch}c.push(cur.trim());return c.map(x=>x.replace(/\\\|/g,'|'))};
+  const isSep=s=>/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(s);
+  while(i<L.length){const l=L[i];
+    if(/^\s*```/.test(l)){const buf=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))buf.push(L[i++]);i++;out.push('<pre>'+esc(buf.join('\n'))+'</pre>');continue}
+    let m=l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);if(m){out.push('<h'+m[1].length+'>'+inl(m[2])+'</h'+m[1].length+'>');i++;continue}
+    if(/^\s*\|/.test(l)&&i+1<L.length&&isSep(L[i+1])){const head=cells(l);i+=2;const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(cells(L[i++]));
+      out.push('<table><thead><tr>'+head.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');continue}
+    if(/^\s*>/.test(l)){const buf=[];while(i<L.length&&/^\s*>/.test(L[i]))buf.push(L[i++].replace(/^\s*>\s?/,''));out.push('<blockquote><p>'+inl(buf.join(' '))+'</p></blockquote>');continue}
+    if(/^\s*(?:[-*+]|\d+[.)])\s+/.test(l)){const ol=/^\s*\d/.test(l),buf=[];while(i<L.length&&/^\s*(?:[-*+]|\d+[.)])\s+/.test(L[i])){let s=L[i++].replace(/^\s*(?:[-*+]|\d+[.)])\s+/,'');
+        while(i<L.length&&/^\s{2,}\S/.test(L[i])&&!/^\s*(?:[-*+]|\d+[.)])\s+/.test(L[i]))s+=' '+L[i++].trim();buf.push(inl(s.replace(/^\[[ xX]\]\s*/,'')))}
+      out.push('<'+(ol?'ol':'ul')+'>'+buf.map(x=>'<li>'+x+'</li>').join('')+'</'+(ol?'ol':'ul')+'>');continue}
+    if(!l.trim()||/^\s*(?:-{3,}|\*{3,})\s*$/.test(l)){i++;continue}
+    const buf=[];while(i<L.length&&L[i].trim()&&!/^\s*(#|```|>|\||(?:[-*+]|\d+[.)])\s)/.test(L[i]))buf.push(L[i++].trim());out.push('<p>'+inl(buf.join(' '))+'</p>')}
+  const h1=(md.match(/^#\s+(.+)$/m)||[])[1]||'';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(h1.trim())+'</title></head><body>'+out.join('\n')+'</body></html>'}
 const T=el=>el?clean(el.textContent):'';
 function tablesOf(sec){return[...sec.querySelectorAll('table')].map(tb=>{const rows=[...tb.querySelectorAll('tr')];
   const head=rows.length&&rows[0].querySelector('th')?[...rows[0].children].map(T):[];
@@ -142,6 +169,8 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
   const legal=val(R,'identity','legal'),abnRow=row(R,'identity','abnr');note('biz-abn','',legal||(abnRow?abnRow.val:''));
   const ph=row(R,'identity','phone');if(ph){const L=ph.el.slice(1).flatMap(linksIn);V.phone=(L.find(([,u])=>/^tel:/.test(u))||[])[0]||(ph.val.match(PHONE)||[])[0]||'';
     const web=L.find(([,u])=>/^https?:/.test(u)&&!/hubspot\.com/.test(u));if(web)V.website=web[1];const em=L.find(([,u])=>/^mailto:/.test(u));if(em)V.email=em[0];note('biz-contact','Phone, email and website',ph.val)}
+  // a separate email row (Coolangatta: "Venue / shared email")
+  const emr=row(R,'identity','email');if(emr){if(!V.email){const L=emr.el.slice(1).flatMap(linksIn);V.email=(L.find(([,u])=>/^mailto:/.test(u))||[])[0]||(emr.val.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[])[0]||''}if(!ph||!ph.val.includes(emr.val))note('biz-contact','Email',emr.val)}
   const P=peopleOf(R);V.owner=P.find(p=>p.owner)||null;V.manager=P.find(p=>p.manager&&p!==V.owner&&p.customer)||null;
   if(V.owner){V.owner.role='Owner';if(!V.owner.phone)V.owner.phone=V.phone}
   if(V.manager)V.manager.role=/champion/i.test(V.manager.resp)?'Manager / POS champion':'Manager';
@@ -155,10 +184,13 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
   note('prep-csp','Products',gl('products'));note('prep-csp','Stage',gl('stage'));note('prep-csp','Blockers',gl('block'));note('prep-csp','Key expectation',gl('expect'));
   (R.rows.scope||[]).forEach(r=>note('prep-csp',r.label,r.val));
   note('pos-orders','',gl('service'));note('ecom-confirm','Online / QR',gl('online'));note('ecom-confirm','Delivery',gl('delivery'));
-  const payTxt=gl('pay')+' '+val(R,'hardware','posp'),tipTxt=val(R,'hardware','tip')+' '+gl('pay');
+  const payTxt=gl('pay')+' '+val(R,'hardware','posp'),tipTxt=(R.rows.hardware||[]).filter(r=>/tipping|moto/i.test(r.label)).map(r=>(/^\W*moto\W*$/i.test(r.label)?'MOTO ':'')+r.val).join('. ')+' '+gl('pay');
   if(/loyalty/i.test(gl('products')))V.flags.loyalty=true;
   const onl=strip(gl('online'));if(onl&&/oolio online|online (?:store|ordering)\b[^.]*\b(?:ticket|sold|quoted|included|signed)/i.test(onl)&&!/^no\b/i.test(onl))V.flags.ecom=true;
-  const mpos=payTxt.match(/MPOS[^.;]{0,40}/i);if(mpos)V.flags.mpos=!/=\s*0|\bzero\b|n\/a|\bno\b|not|none/i.test(mpos[0]);
+  if(/(?:requirement|quoted inclusion|sold|included)[^.]{0,40}\boolio online (?:ordering|store)/i.test(strip(gl('products'))))V.flags.ecom=true;
+  // an MPOS row that says it's in conflict / unverified leaves the box for a person to decide
+  const mrow=(R.rows.glance||[]).find(r=>/mpos/i.test(r.label)),mposOpen=mrow&&/conflict|not verified|unverified/i.test(mrow.val);
+  const mpos=!mposOpen&&payTxt.match(/MPOS[^.;]{0,40}/i);if(mpos)V.flags.mpos=!/=\s*0|\bzero\b|n\/a|\bno\b|not|none/i.test(mpos[0]);
   const moto=tipTxt.match(/MOTO[^.;]{0,14}/i);if(moto)V.flags.moto=!/\bno\b|n\/a|not\b/i.test(moto[0]);
   if(row(R,'hardware','xero')||/xero|sevenrooms|nowbookit|deputy/i.test(gl('products')))V.flags.integ=true;
   /* 4. hardware */
@@ -170,13 +202,15 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
   const dockets=dk?dk[1].split(/\s*\/\s*/).map(clean).filter(Boolean):[];
   (R.tab.hw?R.tab.hw.rows:[]).forEach(r=>{const lab=r.cells[0]||'',qty=strip(r.cells[1]||''),ev=r.cells.slice(2).join(' '),txt=lab+' '+qty,n=Math.max(1,parseInt((qty.match(/^\s*(\d+)/)||[])[1]||'1',10));
     const none=/^(?:no|none|not)\b|not established|^0\b|not (?:purchased|quoted|included)/i.test(qty);
-    if(/printer/i.test(lab)){note('prn-list',lab,qty+(ev?'. '+ev:''));if(none)return;
+    if(/printer/i.test(lab)||(/\bprinters?\b/i.test(qty)&&!/kds|display/i.test(lab))){note('prn-list',lab,qty+(ev?'. '+ev:''));if(none)return;const n0=prn.length;
       const re=/(\d+)\s+(?:existing\s+|new\s+|physical\s+)*(?:(thermal|impact)\s+)?(?:([a-z]+)\s+)?printers?(?:\s+(?:at|in|near)\s+(?:the\s+)?([a-z ]+?))?(?=[;,.]|$|\s+and\b)/gi;let m;
       while((m=re.exec(qty))){const k=+m[1],kind=/impact/i.test(m[2]||'')?'Impact':'Thermal',what=(m[3]||'').toLowerCase(),where=clean(m[4]||'');
         for(let i=0;i<k;i++)prn.push({kind,what,where,phys:what==='physical'||!what})}
-      if(!prn.length&&/(\d+)\s+physical/i.test(qty))prn.push({kind:'Thermal',what:'',where:'',phys:true});return}
+      if(!prn.length&&/(\d+)\s+physical/i.test(qty))prn.push({kind:'Thermal',what:'',where:'',phys:true});
+      // "1 customer-owned Epson thermal printer" under an area label (Coolangatta)
+      const pm=prn.length===n0&&qty.match(/^\s*(\d+)\b[^.;]*?\bprinters?\b/i);if(pm){const wh=clean(lab.split(/\s*\/\s*/)[0]);for(let i=0;i<+pm[1];i++)prn.push({kind:/impact/i.test(qty)?'Impact':'Thermal',what:/receipt/i.test(qty)?'receipt':'',where:/printer/i.test(wh)?'':wh,phys:true})}return}
     if(/network|switch|access point|\bwap/i.test(lab)){note('prep-hw',lab,qty+(ev?'. '+ev:''));return}
-    if(/eftpos|payment (?:term|dev)|terminal|pin ?pad/i.test(lab)){note('dev-term',lab,qty+(ev?'. '+ev:''));return}
+    if(/eftpos|payment|terminal|pin ?pad/i.test(lab)||/^\s*\d+\s+(?:[\w-]+\s+){0,2}(?:s1f2|eftpos|payment terminal|pin ?pad)/i.test(qty)){note('dev-term',lab,qty+(ev?'. '+ev:''));return}
     if(/scanner|drawer|cash/i.test(lab)&&!/pos|ipad|tablet/i.test(lab)){note('dev-list',lab,qty+(ev?'. '+ev:''));return}
     note('dev-list',lab,qty+(ev?'. '+ev:''));if(none)return;
     if(/customer display|cfd|display tablet|customer-facing/i.test(txt)){devs.push({num:'',name:'Customer Display'+(/8\.7/.test(txt)?' - 8.7in':''),loc:clean(lab.replace(/customer displays?/i,''))||'Counter',hw:hwOf(txt),role:'Customer display',profile:'Customer display',prefix:'',serial:''});return}
@@ -226,10 +260,10 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
   V.golive=V.golivePlan&&!/original/i.test(V.golivePlan.state)?V.golivePlan:V.install||V.golivePlan||null;
   const cust=[...P.filter(p=>p.customer).flatMap(p=>[p.name,...(p.name.match(/[“"]([^”"]+)[”"]/)||[]).slice(1)]),...(cons.match(/^([A-Z][a-z]+)/)||[]).slice(1)].map(n=>clean(n).split(/[\s“"]/)[0].toLowerCase()).filter(n=>n&&n.length>2);
   const AMAP=[[/price|menu|choice|barcode|product/i,'trb-menu'],[/printer|routing|docket|kds/i,'trw-print'],[/kyc|legal|abn|settlement|payment|moto/i,'trp-pay'],[/permission|role|refund|staff rights/i,'tro-users'],[/loyalty|gift|xero|tax|reporting/i,'tro-loyalty'],[/booking|\bbook|trainer|installer|\bdates?\b|allocation/i,'trc-install'],[/internet|network|router|coverage|wap|modem/i,'trc-install'],[/hardware|dispatch|staging|ipad|model|licence|entitlement/i,'trw-modules'],[/online|delivery|\bqr\b|integration/i,'tro-integ'],[/commercial|total|travel|billing|commencement/i,'trc-qs']];
-  if(R.tab.gates){const tb=R.tab.gates,gi=Math.max(0,col(tb,/issue|decision|gate|blocker/i)),oi=col(tb,/owner/i),bi=col(tb,/before|needed/i);
+  if(R.tab.gates){const tb=R.tab.gates,ci=col(tb,/issue|decision|blocker/i),gi=ci>=0?ci:Math.max(0,col(tb,/gate/i)),oi=col(tb,/owner/i),bi=tb.head.findIndex((h,k)=>k!==gi&&/^(?:before|gate|when|needed by)/i.test(h));
     tb.rows.forEach(r=>{const gate=r.cells[gi]||'',own=oi>=0?r.cells[oi]||'':'',before=bi>=0?r.cells[bi]||'':'';if(!gate)return;const lo=own.toLowerCase();
       const who=cust.some(n=>lo.includes(n))?'Customer':/internet|network|router|install|wap|modem|coverage|hardware|dispatch/i.test(gate)&&/to confirm|technical|install/i.test(own)?'Install team':'Oolio';
-      const m=AMAP.find(([re])=>re.test(gate));V.actions.push({t:cut(gate,180)+(own&&!/^owner to confirm\.?$/i.test(own)?' ('+cut(own,90)+')':'')+(before?' · before '+cut(before,60):''),who,step:m?m[1]:'trc-qs'})})}
+      const m=AMAP.find(([re])=>re.test(gate));V.actions.push({t:cut(gate,180)+(own&&!/^owner to confirm\.?$/i.test(own)?' ('+cut(own,90)+')':'')+(before?' · before '+cut(before.replace(/^before\s+/i,''),60):''),who,step:m?m[1]:'trc-qs'})})}
   const tests=R.sec.launch?[...R.sec.launch.querySelectorAll('ul li, ol li')].map(T).filter(Boolean):[];if(tests.length)note('trn-ready','Test and sign-off checklist',tests.map(x=>cut(x,160)).join(' / '));
   const def=R.sec.launch?[...R.sec.launch.querySelectorAll('p')].map(T).find(p=>/^deferred|follow-up/i.test(p)):'';if(def)note('fu-recap','',def);
   /* 9. sources */
@@ -287,7 +321,7 @@ function plan(o,V,G){const items=[],D=V.date?new Date(V.date+'T00:00').toLocaleD
 
 /* ---------- the dialog ---------- */
 function dlg(){return g('lx-dlg')}
-function pick(){const i=document.createElement('input');i.type='file';i.accept='.html,.htm,text/html';i.onchange=()=>{if(i.files[0])start(i.files[0],PICKFOR)};i.click()}
+function pick(){const i=document.createElement('input');i.type='file';i.accept='.html,.htm,.md,.markdown,text/html,text/markdown';i.onchange=()=>{if(i.files[0])start(i.files[0],PICKFOR)};i.click()}
 let PICKFOR='';
 async function start(file,venueId){const d=dlg();if(!d||!OV)return;let html='';
   try{html=await textOf(file)}catch(e){return show('<p class="lx-bad">That file couldn’t be read.</p>')}
@@ -342,6 +376,6 @@ const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('File
 document.addEventListener('dragover',e=>{if(!OV||!DROPVIEWS.has(location.hash.slice(1))||!hasFiles(e))return;e.preventDefault();document.body.classList.add('gi-drag')});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('gi-drag')});
 document.addEventListener('drop',e=>{document.body.classList.remove('gi-drag');if(!OV||!DROPVIEWS.has(location.hash.slice(1))||!hasFiles(e))return;
-  const f=[...e.dataTransfer.files].find(x=>/\.html?$/i.test(x.name)||x.type==='text/html');if(!f)return;e.preventDefault();if(OV.readOnly)return;
+  const f=[...e.dataTransfer.files].find(x=>/\.(html?|md|markdown)$/i.test(x.name)||x.type==='text/html'||x.type==='text/markdown');if(!f)return;e.preventDefault();if(OV.readOnly)return;
   const tracker=location.hash.slice(1)==='setup'&&document.querySelector('#st-name');start(f,tracker&&OV.activeId?OV.activeId:'')});
 })();
