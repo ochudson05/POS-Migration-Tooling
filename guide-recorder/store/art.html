@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Guide Recorder artwork</title>
+<!-- Draws the extension icons and the store promo tile. make_assets.py reads them out as PNGs. -->
+<style>
+  body { margin: 0; background: #ddd; font-family: "Segoe UI", system-ui, sans-serif; }
+  #promo { width: 440px; height: 280px; background: linear-gradient(135deg, #1b2a3a, #2b3f55); color: #fff; position: relative; overflow: hidden; }
+  #promo .t { position: absolute; left: 26px; top: 30px; width: 200px; }
+  #promo h1 { font-size: 27px; line-height: 1.1; margin: 12px 0 10px; }
+  #promo p { margin: 0; font-size: 14.5px; line-height: 1.4; opacity: .85; }
+  #promo canvas { display: block; }
+  #promo .shot { position: absolute; right: -14px; top: 40px; width: 200px; background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 12px 30px #0006; color: #1f2430; }
+  #promo .bar { height: 10px; border-radius: 5px; background: #e6e9ee; margin-bottom: 8px; }
+  #promo .btnrow { display: flex; justify-content: flex-end; margin: 14px 0 12px; }
+  #promo .save { position: relative; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; padding: 6px 16px; border-radius: 6px; }
+  #promo .save::after { content: ""; position: absolute; inset: -6px; border: 3px solid #e11d2e; border-radius: 8px; }
+  #promo .step { font-size: 13px; border-top: 1px solid #eee; padding-top: 9px; display: flex; gap: 7px; align-items: center; }
+  #promo .step i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: #e11d2e; color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  #promo .step2 { opacity: .45; margin-top: 8px; }
+</style></head>
+<body>
+<div id="promo">
+  <div class="t"><canvas id="pi" width="44" height="44"></canvas><h1>Guide Recorder</h1><p>Click through a task once. Get a step-by-step guide with screenshots.</p></div>
+  <div class="shot">
+    <div class="bar" style="width:60%"></div><div class="bar"></div><div class="bar" style="width:80%"></div>
+    <div class="btnrow"><span class="save">Save</span></div>
+    <div class="step"><i>3</i><span>Click <b>Save</b></span></div>
+    <div class="step step2"><i>4</i><span>Open the <b>Products</b> tab</span></div>
+  </div>
+</div>
+<script>
+  const RED = '#e11d2e';
+  // n: pixel size. The 128 icon keeps 16px of clear space, as the store asks; small toolbar sizes fill the square.
+  window.icon = n => {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const x = c.getContext('2d');
+    const pad = n >= 128 ? n * 0.125 : n >= 48 ? n * 0.04 : 0, a = n - pad * 2;
+    const P = (u, v) => [pad + u * a, pad + v * a];
+    x.fillStyle = RED; x.beginPath(); x.roundRect(pad, pad, a, a, a * 0.22); x.fill();
+    // the "red box" round a button, drawn in white
+    const small = n < 32;
+    x.strokeStyle = '#fff'; x.lineWidth = a * (small ? 0.12 : 0.085);
+    const [bx, by] = P(small ? 0.2 : 0.16, small ? 0.3 : 0.24);
+    x.beginPath(); x.roundRect(bx, by, a * (small ? 0.6 : 0.6), a * (small ? 0.4 : 0.36), a * 0.08); x.stroke();
+    if (!small) {
+      // a mouse pointer clicking the bottom-right corner
+      const pts = [[0, 0], [0, .82], [.22, .62], [.36, .92], [.48, .86], [.34, .57], [.62, .57]], s = 0.44, [ox, oy] = P(0.5, 0.46);
+      x.beginPath(); pts.forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](ox + u * s * a, oy + v * s * a)); x.closePath();
+      x.fillStyle = '#fff'; x.fill(); x.lineJoin = 'round'; x.strokeStyle = '#1b2a3a'; x.lineWidth = Math.max(1, a * 0.035); x.stroke();
+    }
+    return c;
+  };
+  document.getElementById('pi').getContext('2d').drawImage(icon(48), -2, -2, 48, 48);
+</script>
+</body></html>

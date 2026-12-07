@@ -15,7 +15,7 @@
   .glist small { display: block; color: var(--mute); font-size: 12px; }
   .empty { color: var(--mute); font-size: 13px; }
   main { padding: 0 32px 80px; max-width: 1040px; width: 100%; }
-  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 16px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
   .bar .sp { flex: 1; }
   .bar label { font-size: 13px; color: var(--mute); display: flex; gap: 5px; align-items: center; }
   button, select { font: inherit; font-size: 13px; padding: 6px 11px; border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 7px; cursor: pointer; }
@@ -68,11 +68,11 @@
     </div>
     <div id="guide" hidden>
       <div class="bar">
-        <label>Box <input type="color" id="color"></label>
+        <label title="Box colour">Box <input type="color" id="color"></label>
         <label><select id="width"><option value="2">Thin</option><option value="3">Medium</option><option value="4">Thick</option><option value="6">Extra thick</option></select></label>
-        <label><input type="checkbox" id="crop"> Zoom in on the box</label>
-        <label><input type="checkbox" id="numbers"> Step number on the box</label>
-        <label title="What typed text and list choices look like in every step">Typed values <select id="vmode"><option value="exact">Exact</option><option value="example">As an example</option><option value="general">Hidden (general)</option></select></label>
+        <label><input type="checkbox" id="crop"> Zoom to box</label>
+        <label><input type="checkbox" id="numbers"> Numbers on box</label>
+        <label title="What typed text and list choices look like in every step">Typed values <select id="vmode"><option value="exact">Exact</option><option value="example">Example</option><option value="general">Hidden</option></select></label>
         <span class="sp"></span>
         <button id="xprint">Print / PDF</button>
         <button id="xhtml">Web page</button>

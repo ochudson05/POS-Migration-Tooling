@@ -30,3 +30,6 @@ training/corpus.json
 training/testset.json
 training/knowledge-train.json
 training/out.txt
+
+# Guide Recorder store upload zip (rebuild with guide-recorder/store/build_zip.py)
+guide-recorder/store/out/*.zip

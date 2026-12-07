@@ -52,6 +52,10 @@ async function ensureOffscreen() {
 async function start({ tabId, title, video }) {
   await load();
   if (st.rec) return { ok: false, error: 'Already recording' };
+  // all-sites access is asked for once, from the popup's Start button (Chrome needs it to take screenshots)
+  if (!(await chrome.permissions.contains({ origins: ['<all_urls>'] })))
+    return { ok: false, error: 'Guide Recorder needs permission to take screenshots. Press Start recording and choose Allow.' };
+  if (video && !chrome.tabCapture) return { ok: false, error: 'Video permission was not given. Untick the video box or press Start again and choose Allow.' };
   const tab = await chrome.tabs.get(tabId);
   if (!/^(https?|file):/.test(tab.url || '')) return { ok: false, error: 'Chrome does not allow recording on this page. Open the website you want to record first.' };
   let streamId = null;
@@ -135,7 +139,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     case 'pause': return done(pause(true).then(load));
     case 'resume': return done(pause(false).then(load));
     case 'step': case 'update': return done(onStep(m, sender));
-    case 'video-saved': chrome.offscreen.closeDocument().catch(() => {}); return;
+    case 'video-saved': chrome.offscreen?.closeDocument().catch(() => {}); return;
   }
 });
 
@@ -143,6 +147,8 @@ chrome.commands.onCommand.addListener(async cmd => {
   await load();
   if (cmd === 'toggle-record') {
     if (st.rec) return stop();
+    // first time: the permission prompt has to come from the popup
+    if (!(await chrome.permissions.contains({ origins: ['<all_urls>'] }))) { chrome.action.openPopup?.().catch(() => {}); return; }
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab) start({ tabId: tab.id, title: '', video: false });
   } else if (cmd === 'toggle-pause') pause(!st.paused);

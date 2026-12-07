@@ -19,6 +19,8 @@ Keyboard shortcuts (Alt+Shift+R start/stop, Alt+Shift+P pause) are only suggesti
 
 After you change any file in this folder, press the reload arrow on the extension's card in `chrome://extensions`.
 
+The first time you press **Start recording**, Chrome asks to let Guide Recorder "read and change data on websites". Choose **Allow**. Chrome needs this to take the screenshots, and it only asks once. Ticking the video box asks once more, for the tab video.
+
 ## Record
 1. Open the page where the guide starts (for example Oolio back office, already logged in).
 2. Click the Guide Recorder icon, give the guide a name and press **Start recording**. Tick **Also record a video of the tab** if you want a video too.
@@ -58,3 +60,19 @@ Notes:
 | db.js | Storage (IndexedDB) shared by all of the above |
 
 Tests: serve the project folder and open `_test-guide-recorder.html`. It checks the exports and the step wording. The clicks need real mouse events, so it is driven by a DevTools script (see the commit that added it).
+
+## Publishing to the Chrome Web Store
+Everything for the listing is in `store/`:
+- `LISTING.md`: the text for every box in the Developer Dashboard (description, single purpose, permission reasons, data usage answers).
+- `out/`: the icons, the promo tile, four 1280×800 screenshots and the upload zip.
+- `make_assets.py`: rebuilds the icons and images (run it after changing the editor's look). `build_zip.py` rebuilds the zip.
+- The privacy policy is `public/legal/guide-recorder-privacy.html` in this repo, served at `https://menuhauler.com/legal/guide-recorder-privacy.html` once deployed.
+
+Checklist:
+1. Get the OK to publish (it was built for work) and decide whose name it goes under.
+2. Deploy the site so the privacy policy is live. Check it opens in a private window without signing in (Cloudflare Access needs a Bypass rule for `/legal/*`).
+3. Register at https://chrome.google.com/webstore/devconsole (US$5 once, 2-step verification on, trader or non-trader declaration).
+4. New item → upload `store/out/guide-recorder-<version>.zip` → fill in the tabs from `LISTING.md` → Visibility **Unlisted** → Submit for review.
+5. For each update: bump `version` in manifest.json, run `python store/build_zip.py`, and upload the new zip.
+
+The same zip can also go to Microsoft Edge Add-ons (https://partner.microsoft.com/dashboard/microsoftedge, free).

@@ -17,8 +17,13 @@ $('video').checked = localStorage.getItem('video') === '1';
 
 $('start').onclick = async () => {
   fail('');
+  const video = $('video').checked;
+  // ask before anything else, while Chrome still counts this as the click (it remembers the answer)
+  let allowed = false;
+  try { allowed = await chrome.permissions.request({ origins: ['<all_urls>'], permissions: video ? ['tabCapture', 'offscreen'] : [] }); } catch (e) { return fail(e.message); }
+  if (!allowed) return fail('Guide Recorder can only record if you choose Allow. It needs this to take a screenshot of the page each time you click. Everything stays on this computer.');
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  localStorage.setItem('video', $('video').checked ? '1' : '0');
+  localStorage.setItem('video', video ? '1' : '0');
   const r = await ask({ type: 'start', tabId: tab.id, title: $('title').value.trim(), video: $('video').checked });
   if (!r || !r.ok) return fail((r && r.error) || 'Could not start recording.');
   localStorage.removeItem('lastTitle');
