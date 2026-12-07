@@ -5,7 +5,8 @@ const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hasChrome = !!(globalThis.chrome && chrome.runtime && chrome.runtime.id);
 
-const S = Object.assign({ color: '#e11d2e', width: 4, crop: false, numbers: false }, JSON.parse(localStorage.getItem('gr-settings') || '{}'));
+const W = globalThis.GuideWording;
+const S = Object.assign({ color: '#e11d2e', width: 4, crop: false, numbers: false, vmode: 'exact' }, JSON.parse(localStorage.getItem('gr-settings') || '{}'));
 let guide = null, steps = [], video = null, urls = [];
 
 // ---------- settings ----------
@@ -13,12 +14,26 @@ function applySettings() {
   localStorage.setItem('gr-settings', JSON.stringify(S));
   document.documentElement.style.setProperty('--box', S.color);
   document.documentElement.style.setProperty('--boxw', S.width + 'px');
-  $('#color').value = S.color; $('#width').value = String(S.width); $('#crop').checked = S.crop; $('#numbers').checked = S.numbers;
+  $('#color').value = S.color; $('#width').value = String(S.width); $('#crop').checked = S.crop; $('#numbers').checked = S.numbers; $('#vmode').value = S.vmode;
 }
 $('#color').oninput = e => { S.color = e.target.value; applySettings(); };
 $('#width').onchange = e => { S.width = +e.target.value; applySettings(); };
 $('#crop').onchange = e => { S.crop = e.target.checked; applySettings(); };
 $('#numbers').onchange = e => { S.numbers = e.target.checked; applySettings(); };
+$('#vmode').onchange = async e => {
+  S.vmode = e.target.value; applySettings();
+  for (const st of steps) if (hasValue(st) && st.vmode !== S.vmode) { setMode(st, S.vmode); await save(st); }
+  renderSteps();
+};
+
+// ---------- typed values: exact / example / general ----------
+const hasValue = st => (st.vkind === 'type' || st.vkind === 'choose') && st.value;
+// swap just the value part of the wording, so other edits to the sentence are kept
+function setMode(st, mode) {
+  const old = W.valueText(st, st.vmode || 'exact'), neu = W.valueText(st, mode);
+  st.text = st.text && st.text.includes(old) ? st.text.replace(old, neu) : neu;
+  st.vmode = mode;
+}
 
 // ---------- library ----------
 async function renderLibrary() {
@@ -49,6 +64,8 @@ async function openGuide() {
   $('#title').value = guide.title || '';
   $('#intro').value = guide.intro || '';
   steps = await db.steps(guide.id);
+  // newly recorded values arrive exact: switch them to the chosen default
+  for (const st of steps) if (hasValue(st) && !st.vmode) { setMode(st, S.vmode); await save(st); }
   video = await db.get('videos', guide.id);
   renderVideo();
   renderSteps();
@@ -118,6 +135,19 @@ function renderSteps() {
     text.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); text.blur(); } };
     text.onblur = () => { const v = tidy(htmlToMd(text)); if (v !== st.text) { st.text = v; save(st); } };
     card.appendChild(text);
+    if (hasValue(st)) {
+      const vm = document.createElement('div');
+      vm.className = 'vm';
+      vm.innerHTML = `<span>${st.vkind === 'choose' ? 'Choice' : 'Typed'} <code></code> shown as</span>` +
+        [['exact', 'Exact'], ['example', 'Example'], ['general', 'Hidden']].map(([m, t]) => `<button data-m="${m}" class="${(st.vmode || 'exact') === m ? 'on' : ''}">${t}</button>`).join('');
+      vm.querySelector('code').textContent = st.value;
+      vm.onclick = async e => {
+        const m = e.target.dataset.m;
+        if (!m || m === (st.vmode || 'exact')) return;
+        setMode(st, m); await save(st); renderSteps();
+      };
+      card.appendChild(vm);
+    }
     if (st.url) { const u = document.createElement('div'); u.className = 'url'; u.textContent = st.url; card.appendChild(u); }
     card.querySelector('header').onclick = e => { const a = e.target.dataset.a; if (a) act(a, i); };
     box.appendChild(card);

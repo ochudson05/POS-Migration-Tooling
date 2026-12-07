@@ -36,6 +36,12 @@ Notes:
 - **Box**: drag it to move, drag a corner to resize, or drag anywhere on the picture to draw a new one. **Remove box** takes it off.
 - **Text**: click to edit. Ctrl+B makes text bold (bold words show as bold in every export).
 - **↑ ↓** reorder, **Delete** removes a step (with Undo), **+ Add a text step** inserts a step with words only.
+- **Typed values**: a step where you typed or picked something shows **Exact / Example / Hidden** buttons:
+  - Exact: "Click the **Price** field and type **5**"
+  - Example: "…type what you need, for example **5**"
+  - Hidden: "…type what you need"
+  The **Typed values** menu in the toolbar sets all steps at once and becomes the default for new recordings. Only the value part of the sentence changes, so your other edits stay.
+- Button names are turned into plain English: code names like `bk-button` become "Back", icons (trash, pencil, ⋮, ×) become "Delete", "Edit", "More options", "Close", and SHOUTING becomes Sentence case. If a button has no name at all, the step says where it is ("Click the icon at the top right of the page"). The word lists are in `wording.js` if something new needs adding.
 - Toolbar: box colour and thickness, **Zoom in on the box** (crops each picture around the box), **Step number on the box**.
 - Everything saves automatically in Chrome on this computer. **My guides** on the left lists every guide you've recorded.
 

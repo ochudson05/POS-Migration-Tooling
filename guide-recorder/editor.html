@@ -42,6 +42,10 @@
   .hint { font-size: 12px; color: var(--mute); margin: 6px 0 0; }
   .text { margin-top: 10px; font-size: 17px; padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; outline: none; min-height: 1.5em; }
   .text:hover { border-color: var(--line); } .text:focus { border-color: var(--accent); }
+  .vm { display: flex; gap: 6px; align-items: center; margin: 6px 8px 0; font-size: 12px; color: var(--mute); flex-wrap: wrap; }
+  .vm button { padding: 2px 9px; font-size: 12px; border-radius: 20px; }
+  .vm button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .vm code { font: inherit; color: var(--ink); background: #8882; padding: 1px 6px; border-radius: 4px; }
   .url { font-size: 12px; color: var(--mute); margin: 4px 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .add { display: block; margin: -6px auto 8px; font-size: 12px; opacity: .55; border-style: dashed; }
   .add:hover { opacity: 1; }
@@ -68,6 +72,7 @@
         <label><select id="width"><option value="2">Thin</option><option value="3">Medium</option><option value="4">Thick</option><option value="6">Extra thick</option></select></label>
         <label><input type="checkbox" id="crop"> Zoom in on the box</label>
         <label><input type="checkbox" id="numbers"> Step number on the box</label>
+        <label title="What typed text and list choices look like in every step">Typed values <select id="vmode"><option value="exact">Exact</option><option value="example">As an example</option><option value="general">Hidden (general)</option></select></label>
         <span class="sp"></span>
         <button id="xprint">Print / PDF</button>
         <button id="xhtml">Web page</button>
@@ -81,5 +86,6 @@
       <button class="add" id="addEnd">+ Add a text step</button>
     </div>
   </main>
+  <script src="wording.js"></script>
   <script type="module" src="editor.js"></script>
 </body></html>

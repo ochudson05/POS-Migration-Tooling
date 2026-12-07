@@ -31,7 +31,7 @@ function capture(windowId) {
 }
 
 async function inject(tabId) {
-  try { await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] }); } catch { /* chrome:// pages, web store, etc. */ }
+  try { await chrome.scripting.executeScript({ target: { tabId }, files: ['wording.js', 'content.js'] }); } catch { /* chrome:// pages, web store, etc. */ }
 }
 const elapsed = () => Math.max(0, (Date.now() - st.startedAt - st.pausedMs - (st.paused ? Date.now() - st.pauseAt : 0)) / 1000);
 
@@ -103,6 +103,7 @@ async function onStep(m, sender) {
   if (!st.rec || st.paused || !sender.tab || sender.tab.windowId !== st.windowId) return { ok: false };
   const key = m.key + '@' + sender.tab.id + '@' + m.url;
   const data = { rect: m.rect, vw: m.vw, url: m.url, text: m.text };
+  if (m.type === 'update') Object.assign(data, { vkind: m.vkind || null, value: m.value ?? null, field: m.field || '', vmode: undefined });
   const recent = st.recent || (st.recent = []);
   const hit = m.type === 'update' && recent.find(r => r[0] === key);
   if (hit) {
