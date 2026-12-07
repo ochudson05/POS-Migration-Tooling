@@ -377,5 +377,8 @@ document.addEventListener('dragover',e=>{if(!OV||!DROPVIEWS.has(location.hash.sl
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('gi-drag')});
 document.addEventListener('drop',e=>{document.body.classList.remove('gi-drag');if(!OV||!DROPVIEWS.has(location.hash.slice(1))||!hasFiles(e))return;
   const f=[...e.dataTransfer.files].find(x=>/\.(html?|md|markdown)$/i.test(x.name)||x.type==='text/html'||x.type==='text/markdown');if(!f)return;e.preventDefault();if(OV.readOnly)return;
-  const tracker=location.hash.slice(1)==='setup'&&document.querySelector('#st-name');start(f,tracker&&OV.activeId?OV.activeId:'')});
+  const tracker=location.hash.slice(1)==='setup'&&document.querySelector('#st-name'),venue=tracker&&OV.activeId?OV.activeId:'';
+  // a Guide Recorder export (a recorded how-to guide, not a setup guide) goes to the Guides tab instead (guides.js)
+  const GD=window.OolioGuides;if(!GD||!window.OOLIO_HOSTED||!/\.html?$/i.test(f.name)){start(f,venue);return}
+  f.text().then(t=>{if(GD.isExport(t)){location.hash='guides';GD.importFiles([f])}else start(f,venue)},()=>start(f,venue))});
 })();

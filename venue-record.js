@@ -60,6 +60,7 @@ function draw(){const a=OV.active();if(!a||view()!==''){rec.hidden=true;return}r
   const gd=o.guide;
   L.push(card('t-setup','file-check','Setup guide',gd?'<p>'+esc(gd.title||'Guide')+'</p><p class="lx-muted">Imported '+esc(day(gd.at))+(gd.sources&&gd.sources.length?' · <details class="vr-src"><summary>'+gd.sources.length+' HubSpot links</summary>'+gd.sources.map(([t,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>').join('')+'</details>':'')+'</p>':
       '<p class="lx-muted">Drop the HubSpot “Oolio Setup and Training Guide” (.html) here to fill in the checklist, hardware, staff and training prep.</p>',OV.readOnly?'':btn('guide',gd?'Import a newer guide':'Import setup guide',!!gd)));
+  if(window.OOLIO_HOSTED&&window.OolioGuides)L.push(card('t-guides','book-open','Guides','<div class="gd-slot" data-gd-venue="'+esc(a.id)+'" data-gd-empty="No recorded guides attached to this venue yet."></div>',btn('guides','Open Guides',1)));
   L.push(card('t-venue','mail','Emails','<p class="lx-muted">Welcome, data request, go-live reminder and handover, filled in from this venue.</p>',btn('emails','Write an email',1)));
   rec.innerHTML='<h2 class="lx-toolsh">'+IC('book-open')+'Venue record</h2><div class="vr-grid">'+L.join('')+'</div>'+
     '<div class="vr-tl"><div class="vr-tlh"><h2 class="lx-toolsh">'+IC('history')+'Timeline</h2><span class="lx-muted lx-small">Every change to this venue, newest first. Undo puts the old values back.</span></div><ol id="vr-tl" class="vr-tlist" aria-live="polite"><li class="lx-muted">Loading…</li></ol></div>';
@@ -76,7 +77,7 @@ rec.addEventListener('click',e=>{const u=e.target.closest('[data-undo]');if(u){c
     if(!confirm('Undo “'+ev.text+'”?'+(newer?'\n\n'+newer+' later change'+(newer>1?'s':'')+' to the same thing will be overwritten too.':'')))return;
     if(OV.undo(a.id,ev))setTimeout(()=>drawTimeline(a.id),400);return}
   const b=e.target.closest('[data-vr]');if(!b)return;const a=OV.active();if(!a)return;const k=b.dataset.vr;
-  if(k==='converter'||k==='training'||k==='hypercare')go(k);
+  if(k==='converter'||k==='training'||k==='hypercare'||k==='guides')go(k);
   else if(k==='setup'){go('setup');OV.open(a.id)}
   else if(k==='hw'){go('setup');OV.open(a.id);setTimeout(()=>{const s=g('st-prep-hw')||document.querySelector('[id^="st-prep-hw"]');if(s)s.scrollIntoView({behavior:'smooth'})},300)}
   else if(k==='routing')go('routing');

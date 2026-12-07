@@ -13,7 +13,7 @@
 :root{
   --bg:#f5f3f9; --surface:#ffffff; --fg:#1d1729; --muted:#5f5872; --line:#ddd7ea; --soft:#ece7f6;
   --accent:#673ab6; --bar:#4a2a96; --bar-text:#ffffff;
-  --t-converter:#673ab6; --t-photos:#c2185b; --t-venue:#1e6fd9; --t-setup:#2e7d32; --t-word:#d35400; --t-venues:#00838f;
+  --t-converter:#673ab6; --t-photos:#c2185b; --t-venue:#1e6fd9; --t-setup:#2e7d32; --t-word:#d35400; --t-venues:#00838f; --t-guides:#3949ab;
   --cf:#e8710a; --gc:#1a73e8; --pc:#5f5872; --warn:#a15c00; --warn-soft:#fdf1dc;
   --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -22,12 +22,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141119; --surface:#1d1826; --fg:#ece8f4; --muted:#a69fb8; --line:#352d44; --soft:#262033;
   --accent:#b39ddb; --bar:#251b3d; --bar-text:#ece8f4;
-  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea;
+  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea; --t-guides:#9fa8da;
   --cf:#ffa95c; --gc:#8ab4f8; --pc:#a69fb8; --warn:#ffcc80; --warn-soft:#3a2c14; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141119; --surface:#1d1826; --fg:#ece8f4; --muted:#a69fb8; --line:#352d44; --soft:#262033;
   --accent:#b39ddb; --bar:#251b3d; --bar-text:#ece8f4;
-  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea;
+  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea; --t-guides:#9fa8da;
   --cf:#ffa95c; --gc:#8ab4f8; --pc:#a69fb8; --warn:#ffcc80; --warn-soft:#3a2c14; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -72,7 +72,7 @@ svg .lbl{font-size:11.5px;font-weight:600;fill:var(--accent)}
 /* tool cards */
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .tool{--tint:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.t-converter{--tint:var(--t-converter)}.t-photos{--tint:var(--t-photos)}.t-venue{--tint:var(--t-venue)}.t-setup{--tint:var(--t-setup)}.t-word{--tint:var(--t-word)}.t-venues{--tint:var(--t-venues)}
+.t-converter{--tint:var(--t-converter)}.t-photos{--tint:var(--t-photos)}.t-venue{--tint:var(--t-venue)}.t-setup{--tint:var(--t-setup)}.t-word{--tint:var(--t-word)}.t-venues{--tint:var(--t-venues)}.t-guides{--tint:var(--t-guides)}
 .tool-head{display:flex;align-items:center;gap:12px}
 .tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--tint);color:var(--surface);font-family:var(--f-display);font-weight:700;font-size:15px;flex:none}
 .tool h3{font-size:18px}
@@ -259,7 +259,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
     <div class="step t-photos"><div class="n">Stage 3 · photos</div><b>Photo Finder</b><span>a photo per product</span></div>
     <div class="arrow">→</div>
     <div class="step t-setup"><div class="n">Stage 4 · checklist</div><b>Setup Tracker</b><span>setup to go-live</span></div>
-    <div class="side"><b style="color:var(--t-word)">Image to Word</b> sits beside the path and can be used at any time.</div>
+    <div class="side"><b style="color:var(--t-word)">Image to Word</b> and <b style="color:var(--t-guides)">Guides</b> sit beside the path and can be used at any time.</div>
   </div>
 </section>
 
@@ -379,6 +379,21 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
         <span class="f">Image or PDF</span><span class="to">→</span><span class="f">AI off: server OCR, else Tesseract in the browser</span><span class="or">or</span><span class="f">AI on: Claude, falling back to OCR</span><span class="to">→</span><span class="f out">.docx</span>
       </div></div>
       <div class="cost"><b>Cost:</b> free, unless Claude is switched on for you.</div>
+    </article>
+
+    <article class="tool t-guides">
+      <div class="tool-head"><div class="tile">GD</div><div><h3>Guides</h3><div class="sub">Step-by-step help guides recorded with the Guide Recorder Chrome extension</div></div></div>
+      <div class="where"><span class="chip loc">Launcher tab</span><span class="chip mono">guides.js</span><span class="chip mono">guide-recorder/</span><span class="chip">Website only</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li><span class="new">New</span>Keep the team's recorded guides in one library, with a picture of each click and a red box round it</li>
+        <li>Attach a guide to venues and to Setup Tracker and Training Session steps, where it shows under the help.oolio.com links</li>
+        <li>Show a guide on a venue's link, so its staff can follow it without signing in</li>
+        <li>Keep a copy of the steps in the knowledge vault, and download a guide again as a web page</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Guide Recorder in Chrome</span><span class="to">→</span><span class="f">Export as Web page</span><span class="to">→</span><span class="f">Drop it on Guides</span><span class="to">→</span><span class="f out">Shared guide (D1)</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free.</div>
     </article>
 
   </div>

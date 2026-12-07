@@ -11,6 +11,8 @@
      /intake/<token>          the customer intake form (public/intake.html), open to anyone with the link
      /api/db/list|get|set|update|delete   the shared venue records (D1 database "oolio-tools", table docs)
      /api/report              "Report a bug / error": saved, emailed to the owner; /api/report/inbox|seen is the owner's bell
+     /api/guides/list|get|img|create|upload|save|delete   help guides from the Guide Recorder extension (D1 tables guides,
+                              guide_imgs); shared ones show on venue links (/api/public/intake/<token>/guide-img)
      /planner, /api/planner/list|get|save|delete   the POS Page Planner and its saved plans (D1 table planner_plans);
                               everyone signed in
      /knowledge, /api/kg/list|index|push|rebuild   the knowledge graph of the owner's Obsidian vault (D1 table kg_notes):
@@ -70,7 +72,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-07.1';
+const VERSION = '2026-12-07.2';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -130,7 +132,7 @@ const list = v => String(v || '').split(',').map(x => x.trim().toLowerCase()).fi
 
 /* ---------- people and permissions ---------- */
 // role: owner (the built-in OWNER, can't be changed) > admin (uses /admin) > member. status: active | blocked.
-const TOOLS = ['venues', 'converter', 'photos', 'venue', 'setup', 'training', 'hypercare', 'team', 'word'];
+const TOOLS = ['venues', 'converter', 'photos', 'venue', 'setup', 'training', 'hypercare', 'team', 'word', 'guides'];
 const ACTIVITY_DAYS = 180;
 // email domains that may sign in without being added one by one: set on /admin, else ALLOWED_DOMAINS, else oolio.com
 async function domainsOf(env) {
@@ -934,7 +936,13 @@ async function intakePublic(rest, req, env) {
     // the venue's own newest revision of the page layout, so their edits are still there when they come back
     const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null, krevs = jsonOr(r.kds_revisions, []) || [];
     return api({ kdsRevision: krevs[krevs.length - 1] || null, venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
-      portal, approvals: jsonOr(r.approvals, {}), revision: last });
+      portal, approvals: jsonOr(r.approvals, {}), revision: last, guides: await guidesForVenue(env, r.venue) });
+  }
+  // a picture in one of the guides this venue can see (Guides tab, "Venues can see this")
+  if (action === 'guide-img' && req.method === 'GET') {
+    await guideTables(env);
+    const im = await DB.prepare('SELECT i.type, i.data FROM guide_imgs i JOIN guides g ON g.id = i.guide WHERE i.id = ?2 AND ' + VENUE_GUIDES).bind(r.venue, new URL(req.url).searchParams.get('id') || '').first();
+    return im ? guideImg(im) : api({ error: 'That picture is no longer there.' }, 404);
   }
   if (req.method !== 'POST') return api({ error: 'Use POST.' }, 405);
   if (!action) {
@@ -1011,6 +1019,142 @@ async function intakePublic(rest, req, env) {
     return api({ ok: true, approvals: ap, revision: rev });
   }
   return api({ error: 'Unknown address.' }, 404);
+}
+
+/* ---------- Guides: step-by-step help guides made with the Guide Recorder Chrome extension ----------
+   The extension exports a guide as one web page with the pictures inside it. The Guides tab reads that page in the
+   browser, shrinks each picture and sends the guide here in parts: create (an empty draft), one picture per request,
+   then save (the steps, which turns the draft into a guide). Tables:
+     guides      one row per guide. steps = JSON [{t: step text with **bold**, img: picture id or null}];
+                 venues = JSON list of venue ids it's attached to; tags = JSON list of Setup Tracker / Training Session
+                 step ids it belongs to; shared = 1: the venues it's attached to see it on their venue link
+                 (/intake/<token>), and everyone = 1 as well: every venue's link shows it; kg = 1: its text is kept in the
+                 knowledge graph as Menu Hauler/Guides/<title>.md; ready = 0 while it's still being uploaded.
+     guide_imgs  one picture per row, each under D1's 2 MB row limit.
+   Everyone signed in can read guides (they show on Setup Tracker and Training Session steps); adding and changing them
+   needs the Guides tool (set on /admin) and edit access. */
+const GUIDE_IMG_MAX = 1.8e6, GUIDE_IMGS = 200, GUIDE_BYTES = 60e6, GUIDE_IMG_TYPES = /^image\/(webp|jpeg|png)$/, GUIDE_DIR = 'Menu Hauler/Guides/';
+const GID = /^[A-Za-z0-9_-]{16}$/;
+let GTABLES = false;
+async function guideTables(env) {
+  if (GTABLES) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS guides (id TEXT PRIMARY KEY, title TEXT NOT NULL, intro TEXT, steps TEXT NOT NULL, venues TEXT NOT NULL DEFAULT \'[]\', tags TEXT NOT NULL DEFAULT \'[]\', shared INTEGER NOT NULL DEFAULT 0, everyone INTEGER NOT NULL DEFAULT 0, kg INTEGER NOT NULL DEFAULT 0, ready INTEGER NOT NULL DEFAULT 0, created_by TEXT, created_at INTEGER, updated_by TEXT, updated_at INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS guide_imgs (id TEXT PRIMARY KEY, guide TEXT NOT NULL, type TEXT, size INTEGER, at INTEGER, data BLOB)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS guide_imgs_guide ON guide_imgs (guide)'),
+  ]);
+  GTABLES = true;
+}
+const gNewId = () => b64url(crypto.getRandomValues(new Uint8Array(12)));
+const gList = (a, n, len) => [...new Set((Array.isArray(a) ? a : []).map(x => String(x == null ? '' : x).trim().slice(0, len)).filter(Boolean))].slice(0, n);
+function guideOut(r, full) {
+  const steps = jsonOr(r.steps, []) || [];
+  const o = { id: r.id, title: r.title, intro: r.intro || '', venues: jsonOr(r.venues, []), tags: jsonOr(r.tags, []), shared: !!r.shared, everyone: !!r.everyone, kg: !!r.kg,
+    createdBy: r.created_by, createdAt: r.created_at, updatedBy: r.updated_by, updatedAt: r.updated_at, count: steps.length, cover: (steps.find(s => s && s.img) || {}).img || null };
+  if (full) o.steps = steps;
+  return o;
+}
+const guideImg = r => new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data || []),
+  { headers: { 'Content-Type': GUIDE_IMG_TYPES.test(r.type || '') ? r.type : 'application/octet-stream', 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+// keep (or drop) the guide's copy in the knowledge graph; a site note with ref guide:<id>, so the vault sync never overwrites it
+async function guideKg(env, g, u, user) {
+  await kgTables(env);
+  const DB = env.DB, ref = 'guide:' + g.id;
+  await DB.prepare("DELETE FROM kg_notes WHERE ref = ?1 AND src = 'site'").bind(ref).run();
+  if (!g.kg || !g.ready) return;
+  const name = String(g.title || '').replace(/[\\/:*?"<>|#^[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Guide';
+  let path = GUIDE_DIR + name + '.md';
+  const taken = await DB.prepare('SELECT ref FROM kg_notes WHERE path = ?1').bind(path).first();
+  if (taken) path = GUIDE_DIR + name + ' (' + g.id.slice(0, 6) + ').md';
+  const steps = jsonOr(g.steps, []) || [];
+  const md = kgNorm('---\ntype: guide\nsource: Menu Hauler\nupdated: ' + new Date(g.updated_at || Date.now()).toISOString().slice(0, 10) + '\n---\n# ' + g.title + '\n\n' +
+    (g.intro ? g.intro.trim() + '\n\n' : '') + steps.map((s, i) => (i + 1) + '. ' + String(s.t || '').replace(/\s*\n+\s*/g, ' ').trim()).join('\n') +
+    '\n\nWith pictures: ' + new URL('/#guides', u).href + '\n');
+  await DB.prepare("INSERT INTO kg_notes (path, md, hash, src, ref, updated_at, updated_by) VALUES (?1, ?2, ?3, 'site', ?4, ?5, ?6) ON CONFLICT(path) DO NOTHING")
+    .bind(path, md, await kgHash(md), ref, Date.now(), user.email).run();
+}
+async function guides(path, req, env, user, q, u) {
+  await guideTables(env);
+  const DB = env.DB, now = Date.now(), may = (!user.tools || user.tools.includes('guides')) && user.canEdit;
+  if (path === 'list') {
+    // drafts nobody finished uploading (a closed tab) are cleared out after a day
+    if (Math.random() < 0.05) {
+      const old = ((await DB.prepare('SELECT id FROM guides WHERE ready = 0 AND created_at < ?1').bind(now - 864e5).all()).results || []).map(r => r.id);
+      for (const id of old) await DB.batch([DB.prepare('DELETE FROM guide_imgs WHERE guide = ?1').bind(id), DB.prepare('DELETE FROM guides WHERE id = ?1').bind(id)]);
+    }
+    const rows = (await DB.prepare('SELECT * FROM guides WHERE ready = 1 ORDER BY updated_at DESC LIMIT 1000').all()).results || [];
+    return api({ guides: rows.map(r => guideOut(r)), canEdit: may, canKg: canKnow(user) });
+  }
+  if (path === 'get') {
+    const r = await DB.prepare('SELECT * FROM guides WHERE id = ?1').bind(q.get('id') || '').first();
+    return r ? api({ guide: guideOut(r, true) }) : api({ error: 'That guide doesn’t exist any more.' }, 404);
+  }
+  if (path === 'img') {
+    const r = await DB.prepare('SELECT type, data FROM guide_imgs WHERE id = ?1').bind(q.get('id') || '').first();
+    return r ? guideImg(r) : api({ error: 'That picture is no longer there.' }, 404);
+  }
+  if (req.method !== 'POST') return api({ error: 'Use POST.' }, 405);
+  if (!may) return api({ error: user.canEdit ? 'Guides aren’t turned on for your account. Ask an admin.' : 'Your access is view-only, so you can’t add or change guides.' }, 403);
+  // one picture: the body is the image, ?guide=<id>
+  if (path === 'upload') {
+    const id = q.get('guide') || '', type = (req.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+    if (!GID.test(id) || !(await DB.prepare('SELECT id FROM guides WHERE id = ?1').bind(id).first())) return api({ error: 'That guide doesn’t exist any more.' }, 404);
+    if (!GUIDE_IMG_TYPES.test(type)) return api({ error: 'Guide pictures must be WebP, JPEG or PNG.' }, 415);
+    if (+(req.headers.get('Content-Length') || 0) > GUIDE_IMG_MAX) return api({ error: 'That picture is too big.' }, 413);
+    const buf = new Uint8Array(await req.arrayBuffer());
+    if (!buf.length) return api({ error: 'That picture is empty.' }, 400);
+    if (buf.length > GUIDE_IMG_MAX) return api({ error: 'That picture is too big.' }, 413);
+    const have = await DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM guide_imgs WHERE guide = ?1').bind(id).first();
+    if (have.n >= GUIDE_IMGS) return api({ error: 'A guide can have up to ' + GUIDE_IMGS + ' pictures.' }, 413);
+    if (have.bytes + buf.length > GUIDE_BYTES) return api({ error: 'This guide’s pictures add up to more than ' + GUIDE_BYTES / 1e6 + ' MB.' }, 413);
+    const img = gNewId();
+    await DB.prepare('INSERT INTO guide_imgs (id, guide, type, size, at, data) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(img, id, type, buf.length, now, buf.buffer).run();
+    return api({ ok: true, id: img });
+  }
+  const b = await req.json().catch(() => ({}));
+  if (path === 'create') {
+    const id = gNewId(), title = String(b.title || '').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Untitled guide';
+    await DB.prepare("INSERT INTO guides (id, title, steps, created_by, created_at, updated_by, updated_at) VALUES (?1, ?2, '[]', ?3, ?4, ?3, ?4)").bind(id, title, user.email, now).run();
+    return api({ ok: true, id });
+  }
+  if (path === 'save') {
+    const id = String(b.id || ''), r = await DB.prepare('SELECT * FROM guides WHERE id = ?1').bind(id).first();
+    if (!r) return api({ error: 'That guide doesn’t exist any more.' }, 404);
+    const pics = new Set(((await DB.prepare('SELECT id FROM guide_imgs WHERE guide = ?1').bind(id).all()).results || []).map(x => x.id));
+    const steps = b.steps === undefined ? jsonOr(r.steps, []) : (Array.isArray(b.steps) ? b.steps : []).slice(0, GUIDE_IMGS)
+      .map(s => ({ t: String((s && s.t) || '').replace(/\r\n?/g, '\n').slice(0, 4000), img: s && pics.has(s.img) ? s.img : null })).filter(s => s.t.trim() || s.img);
+    if (!steps.length) return api({ error: 'A guide needs at least one step.' }, 400);
+    const has = k => b[k] !== undefined, flag = (k, cur) => has(k) ? (b[k] ? 1 : 0) : cur;
+    const g = Object.assign({}, r, {
+      title: has('title') ? String(b.title || '').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Untitled guide' : r.title,
+      intro: has('intro') ? String(b.intro || '').replace(/\r\n?/g, '\n').trim().slice(0, 3000) : r.intro,
+      steps: JSON.stringify(steps), venues: has('venues') ? JSON.stringify(gList(b.venues, 500, 200)) : r.venues, tags: has('tags') ? JSON.stringify(gList(b.tags, 300, 60)) : r.tags,
+      shared: flag('shared', r.shared), everyone: flag('everyone', r.everyone), kg: canKnow(user) ? flag('kg', r.kg) : r.kg, ready: 1, updated_by: user.email, updated_at: now });
+    await DB.batch([
+      DB.prepare('UPDATE guides SET title = ?2, intro = ?3, steps = ?4, venues = ?5, tags = ?6, shared = ?7, everyone = ?8, kg = ?9, ready = 1, updated_by = ?10, updated_at = ?11 WHERE id = ?1')
+        .bind(id, g.title, g.intro, g.steps, g.venues, g.tags, g.shared, g.everyone, g.kg, user.email, now),
+      // pictures no step uses any more (a deleted step) go
+      DB.prepare('DELETE FROM guide_imgs WHERE guide = ?1 AND id NOT IN (SELECT value FROM json_each(?2))').bind(id, JSON.stringify(steps.map(s => s.img).filter(Boolean))),
+    ].concat(r.ready ? [] : [log(env, user.email, 'admin', 'Added the guide “' + g.title + '”')]));
+    if (g.kg || r.kg) await guideKg(env, g, u, user);
+    return api({ ok: true, guide: guideOut(g, true) });
+  }
+  if (path === 'delete') {
+    const id = String(b.id || ''), r = await DB.prepare('SELECT title, ready FROM guides WHERE id = ?1').bind(id).first();
+    if (!r) return api({ ok: true });
+    await DB.batch([DB.prepare('DELETE FROM guide_imgs WHERE guide = ?1').bind(id), DB.prepare('DELETE FROM guides WHERE id = ?1').bind(id)]
+      .concat(r.ready ? [log(env, user.email, 'admin', 'Deleted the guide “' + r.title + '”')] : []));
+    await guideKg(env, { id, kg: 0 }, u, user);
+    return api({ ok: true });
+  }
+  return api({ error: 'Unknown address.' }, 404);
+}
+// what a venue's link shows: guides shared with this venue, or with every venue
+const VENUE_GUIDES = 'g.ready = 1 AND g.shared = 1 AND (g.everyone = 1 OR EXISTS (SELECT 1 FROM json_each(g.venues) WHERE value = ?1))';
+async function guidesForVenue(env, venue) {
+  await guideTables(env);
+  const rows = (await env.DB.prepare('SELECT g.id, g.title, g.intro, g.steps, g.updated_at FROM guides g WHERE ' + VENUE_GUIDES + ' ORDER BY g.title LIMIT 100').bind(venue).all()).results || [];
+  return rows.map(r => ({ id: r.id, title: r.title, intro: r.intro || '', at: r.updated_at, steps: jsonOr(r.steps, []) }));
 }
 
 /* ---------- download a page, PDF, feed or picture for the page ---------- */
@@ -1203,6 +1347,7 @@ async function handle(req, env) {
         if (route === 'fetch') return fetchFor(p, env);
         if (route.startsWith('intake/')) return intakeStaff(route.slice(7), req, env, user, p, u);
         if (route === 'report' || route.startsWith('report/')) return reports(route.slice(7), req, env, user);
+        if (route.startsWith('guides/')) return guides(route.slice(7), req, env, user, p, u);
         return api({ error: 'Unknown address.' }, 404);
       }
 

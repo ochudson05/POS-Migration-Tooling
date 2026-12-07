@@ -321,6 +321,7 @@ LAUNCHER_HTML = SPRITE + """
     <button type="button" class="lx-tab" data-go="hypercare">""" + ic("life-buoy") + """<span>Hypercare</span></button>
     <button type="button" class="lx-tab" data-go="team">""" + ic("users") + """<span>Team</span></button>
     <button type="button" class="lx-tab" data-go="word">""" + ic("scan-text") + """<span>Image to Word</span></button>
+    <button type="button" class="lx-tab" data-go="guides">""" + ic("book-open") + """<span>Guides</span></button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-pltools" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="lx-plmenu">""" + ic("layout-grid") + """<span>Page Planner</span>""" + ic("chevron-down", "lx-chev") + """</button>
   </nav>
   <label class="lx-venue"><span>Venue</span><select id="lx-venue" aria-label="Venue you are working on"><option value="">Loading venues…</option></select></label>
@@ -425,6 +426,13 @@ LAUNCHER_HTML = SPRITE + """
       <dl class="lx-flow"><dt>Takes</dt><dd>One or more pictures (JPG, PNG, screenshots)</dd><dt>Gives</dt><dd>A .docx with headings, paragraphs, lists and tables</dd></dl>
       <button type="button" class="lx-open" data-go="word">Open Image to Word""" + ic("arrow-right") + """</button>
     </article>
+    <article class="lx-card t-guides">
+      <div class="lx-cico">""" + ic("book-open") + """</div>
+      <h2>Guides</h2>
+      <p>Keeps the step-by-step guides the team records with the Guide Recorder Chrome extension: a picture of every click with a red box round it, and what to do.</p>
+      <dl class="lx-flow"><dt>Takes</dt><dd>A guide saved from the Guide Recorder as a web page (.html)</dd><dt>Gives</dt><dd>A shared guide library, guides on Setup Tracker and Training Session steps, and guides on a venue’s link</dd></dl>
+      <button type="button" class="lx-open" data-go="guides">Open Guides""" + ic("arrow-right") + """</button>
+    </article>
   </div>
 </section>
 <div id="lx-vs" hidden>
@@ -432,6 +440,7 @@ LAUNCHER_HTML = SPRITE + """
 </div>
 <div id="lx-hc" hidden><main id="hc-root"></main></div>
 <div id="lx-team" hidden><main id="tm-root"></main></div>
+<div id="lx-guides" hidden><main id="gd-root"></main></div>
 <div id="lx-routing" hidden><main class="vr-main" id="vr-routing"></main></div>
 <div id="lx-conv" hidden>
 """ + conv_body + """
@@ -471,7 +480,7 @@ LAUNCHER_HTML = SPRITE + """
 
 LAUNCHER_JS = r"""
 (()=>{
-  const g=id=>document.getElementById(id),views={'':g('lx-home'),venues:g('lx-vs'),converter:g('lx-conv'),photos:g('lx-pf'),venue:g('lx-rf'),setup:g('lx-st'),training:g('lx-ts'),word:g('lx-iw'),photoedit:g('lx-pe'),menuupdate:g('lx-mu'),map:g('lx-map'),hypercare:g('lx-hc'),team:g('lx-team'),routing:g('lx-routing')};
+  const g=id=>document.getElementById(id),views={'':g('lx-home'),venues:g('lx-vs'),converter:g('lx-conv'),photos:g('lx-pf'),venue:g('lx-rf'),setup:g('lx-st'),training:g('lx-ts'),word:g('lx-iw'),photoedit:g('lx-pe'),menuupdate:g('lx-mu'),map:g('lx-map'),hypercare:g('lx-hc'),team:g('lx-team'),routing:g('lx-routing'),guides:g('lx-guides')};
   const LEGAL=[...document.querySelectorAll('#lx-legal .lg-doc')].map(a=>a.id.slice(3));LEGAL.forEach(k=>{views[k]=g('lx-legal')});
   const onClaude=!!(window.claude&&window.claude.use)||/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
   let pfReady=false,checked=false,mapReady=false;
@@ -538,7 +547,7 @@ page = (
     + "<script>\nconst PF_HTML=" + pf_js + ";\nconst MAP_HTML=" + map_js + ";\n" + LAUNCHER_JS + "</script>\n"
     + "<script>" + (HERE / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
     + "<script>" + (HERE / "venue-search.js").read_text(encoding="utf-8") + "</script>\n"
-    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("venue-record.js", "kds-router.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
+    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("guides.js", "venue-record.js", "kds-router.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
 )
 
 full = (

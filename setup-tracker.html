@@ -525,6 +525,8 @@ function slimLookup(P){const c=JSON.parse(JSON.stringify(P));c.site=c.site?{url:
   let s=JSON.stringify(c);if(s.length>150000&&c.reviews&&c.reviews.list){c.reviews.list=c.reviews.list.slice(0,20);s=JSON.stringify(c)}
   return{at:c.at||Date.now(),name:(c.place||{}).name||'',pid:(c.place||{}).place_id||'',json:s.length>200000?'':s}}
 let LKC={};function lookupOf(o){const L=o&&o.lookup;if(!L||!L.json)return null;if(LKC.k===L.json)return LKC.v;let v=null;try{v=JSON.parse(L.json)}catch(e){}LKC={k:L.json,v};return v}
+// every checklist step, for attaching recorded guides to steps (guides.js)
+window.OolioSetupSteps=()=>SECTIONS.map(s=>({id:s.id,t:s.t,steps:s.steps.map(x=>({id:x.id,t:x.t}))}));
 window.OolioVenues={
   get ready(){return LOADED},get mode(){return MODE},get readOnly(){return READONLY},
   list(){return Object.entries(ORGS).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))},
@@ -1079,6 +1081,7 @@ function stepHtml(o,step){const s=st(o,step.id),open=VIEW.open.has(step.id),cls=
   if(step.fields)h+='<div class="st-fields">'+step.fields.map(f=>fieldHtml(o,step,f)).join('')+'</div>';
   if(c)h+='<div class="st-check '+(c.ok?'ok':'w')+'">'+([].concat(c.m).length>1?'<ul>'+[].concat(c.m).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':esc([].concat(c.m)[0]))+'</div>';
   if((step.guides||[]).length||step.links)h+='<div class="st-guides">'+(step.links||[]).map(([t,u])=>'<div class="st-guide"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a></div>').join('')+(step.guides||[]).map(guideHtml).join('')+'</div>';
+  h+='<div class="gd-slot" data-gd-step="'+step.id+'"></div>';// the team's own recorded guides for this step (guides.js)
   h+='<label class="st-f">Notes<textarea data-note="'+step.id+'"'+(READONLY?' disabled':'')+' placeholder="Anything to remember or follow up">'+esc(s.note||'')+'</textarea></label>';
   if(!READONLY)h+='<div class="st-tools"><button type="button" class="st-sec st-sm" data-na="'+step.id+'">'+(s.s==='na'?'It’s needed after all':'Not needed for this venue')+'</button></div>';
   return h+'</div></details>'}

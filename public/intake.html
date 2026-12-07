@@ -145,6 +145,9 @@ button:not(:disabled):active{transform:scale(.97)}
 .pstages li.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}.pstages li.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
 .psteps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:.9rem}.psteps li{display:flex;gap:6px;align-items:center;color:var(--muted)}.psteps li.done{color:var(--text)}
 .pbody{display:grid;gap:6px;max-height:420px;overflow:auto}.pcat summary{cursor:pointer;padding:4px 0}.ptbl{width:100%;border-collapse:collapse;font-size:.9rem}.ptbl td{padding:3px 4px;border-bottom:1px solid var(--line)}.ptbl .pr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gdl{display:grid;gap:8px}.gdl details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}.gdl summary{cursor:pointer;font-weight:600;padding:4px 0}.gdl summary small{font-weight:400;color:var(--muted)}
+.gds{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:16px}.gds li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}.gds .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.gds .b{display:grid;gap:8px;min-width:0}.gds img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}.gds p{margin:0}.gdl .gi{margin:6px 0 0;color:var(--muted)}
 .pbtns{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0}.pbtns span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;background:var(--bg)}
 /* the POS page layout, shown like the POS screen and editable by the venue */
 .pbody.lay{max-height:none;overflow:visible}
@@ -286,6 +289,7 @@ body.kds-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   <div id="loading" class="card" style="text-align:center">Loading your form…</div>
   <div id="blocked" class="card blocked" hidden><h1>This link can’t be used</h1><p class="lead" id="blockmsg" style="margin:0 auto"></p></div>
   <div id="portal" hidden></div>
+  <div id="guides" hidden></div>
   <form id="form" hidden novalidate>
     <div><h1 id="title">Let’s set up your venue on Oolio</h1>
       <p class="lead">Tell us about your venue and send your menu, so we can have your Oolio system ready before training. It takes about 10 minutes. Your answers save on this device as you go, and you can come back and change them until <b id="until"></b>.</p></div>
@@ -422,6 +426,12 @@ function partHtml(k){const part=PORTAL[k];if(!part)return'';const a=APPROVALS[k]
   return'<section class="card psign" data-k="'+k+'"><h2>'+esc(t)+'</h2><p style="margin:0">'+esc(k==='kds'?'This is what shows on each kitchen screen when an order comes through. If a dish should go to a different screen, move it there, then send your version back to us.':lay?'This is how your POS screen will look. Check every page. You can move buttons, rename them and change their colours, then send your version back to us.':sub)+'</p>'+st+'<div class="pbody'+(lay?' lay':'')+'">'+partBody(k,part.body||{})+'</div>'+
     '<div class="grid"><label class="f">Your name<input data-f="name" value="'+esc(NAME)+'" autocomplete="name"></label></div><label class="f">Note<small>Required if you’re asking for changes</small><textarea data-f="note"></textarea></label>'+
     '<div class="prow">'+(lay?'<button type="button" class="go" data-ap="revise" id="'+(k==='kds'?'kds-send':'pos-send')+'" disabled>'+ic('send')+'Send my changes</button>':'')+'<button type="button" class="'+(lay?'sec':'go')+'" data-ap="approve">'+ic('check')+(k==='golive'?'We’re ready':lay?'Approve as it is':'Approve')+'</button><button type="button" class="sec" data-ap="changes">Ask for changes</button></div><p class="msg" data-f="msg" role="status" aria-live="polite"></p></section>'}
+/* ---------- guides the team has shared with this venue (Guides tab, "Show it on the venue link") ---------- */
+const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+function drawGuides(L){const el=$('guides');L=Array.isArray(L)?L:[];el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
+  el.innerHTML='<section class="card"><h2>'+ic('book-open')+'Guides for your team</h2><p>Step by step, with a picture of each step. Open one to follow along.</p><div class="gdl">'+
+    L.map(x=>'<details><summary>'+esc(x.title)+' <small>'+(x.steps||[]).length+' step'+((x.steps||[]).length===1?'':'s')+'</small></summary>'+(x.intro?'<p class="gi">'+gmd(x.intro)+'</p>':'')+
+      '<ol class="gds">'+(x.steps||[]).map((s,i)=>'<li><span class="n">'+(i+1)+'</span><div class="b">'+(s.img?'<img loading="lazy" alt="Step '+(i+1)+'" src="'+API+'/guide-img?id='+encodeURIComponent(s.img)+'">':'')+'<p>'+gmd(s.t)+'</p></div></li>').join('')+'</ol></details>').join('')+'</div></section>'}
 function drawPortal(){const el=$('portal');if(!PORTAL){el.hidden=true;return}el.hidden=false;const P=PORTAL,stg=P.stages||[],ix=Math.max(0,stg.indexOf(P.stageName)),pr=P.progress||{};
   el.innerHTML='<section class="card"><h2>'+ic('list-checks')+'Where your setup is up to</h2>'+
     '<ol class="pstages">'+stg.map((x,i)=>'<li class="'+(i<ix?'done':i===ix?'on':'')+'">'+esc(x)+'</li>').join('')+'</ol>'+
@@ -634,7 +644,7 @@ document.addEventListener('pointercancel',()=>{kdEnd();kdrag=null;kdsDraw()});
     if(d&&(!j.submittedAt||Object.keys(d).length)){fill(d);$('saved').textContent='Your draft is back'}
     if(j.data&&!j.data.trading&&j.venue)form.elements.trading.value=j.venue;
     if(!j.data&&j.venue&&!form.elements.trading.value)form.elements.trading.value=j.venue;
-    PORTAL=j.portal||null;APPROVALS=j.approvals||{};REVISION=j.revision||null;KREV=j.kdsRevision||null;drawPortal();
+    PORTAL=j.portal||null;APPROVALS=j.approvals||{};REVISION=j.revision||null;KREV=j.kdsRevision||null;drawPortal();drawGuides(j.guides);
     $('loading').hidden=true;form.hidden=false;drawFiles();
     if(j.submittedAt){$('saved').textContent='Sent '+new Date(j.submittedAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}}
   catch(e){block(e.message)}})();

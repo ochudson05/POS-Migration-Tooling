@@ -48,6 +48,13 @@ Notes:
 - Toolbar: box colour and thickness, **Zoom in on the box** (crops each picture around the box), **Step number on the box**.
 - Everything saves automatically in Chrome on this computer. **My guides** on the left lists every guide you've recorded.
 
+## Share it in Menu Hauler
+Choose **Web page** in the editor, then drop that .html file on the **Guides** tab on menuhauler.com (or on Home, which passes it to Guides). There you can:
+- attach it to venues and to Setup Tracker and Training Session steps (it shows under the step's help.oolio.com links),
+- tick **Show it on the venue link** so the venue's staff can follow it without signing in (only the venues it's attached to, or every venue),
+- keep a copy of the steps in the knowledge vault, edit the wording, and download it again as a web page.
+The extension itself doesn't change: the web page is the hand-over. Who can add guides is the **Guides** tick on /admin; everyone signed in can read them.
+
 ## Files
 | File | What it does |
 |---|---|
