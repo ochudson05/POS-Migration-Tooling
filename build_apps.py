@@ -316,7 +316,7 @@ LAUNCHER_HTML = SPRITE + """
     <button type="button" class="lx-tab lx-tmenu" id="lx-ctools" data-tool="converter" data-views="converter menuupdate" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-cmenu">""" + ic("file-spreadsheet") + """<span>Menu Converter</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-ptools" data-tool="photos" data-views="photos photoedit" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-pmenu">""" + ic("images") + """<span>Photo Tools</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab" data-go="venue">""" + ic("store") + """<span>Restaurant Lookup</span></button>
-    <button type="button" class="lx-tab" data-go="setup">""" + ic("list-checks") + """<span>Setup Tracker</span></button>
+    <button type="button" class="lx-tab lx-tmenu" id="lx-stools" data-tool="setup" data-views="setup routing" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-smenu">""" + ic("list-checks") + """<span>Setup Tracker</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab" data-go="training">""" + ic("presentation") + """<span>Training Session</span></button>
     <button type="button" class="lx-tab" data-go="hypercare">""" + ic("life-buoy") + """<span>Hypercare</span></button>
     <button type="button" class="lx-tab" data-go="team">""" + ic("users") + """<span>Team</span></button>
@@ -327,6 +327,10 @@ LAUNCHER_HTML = SPRITE + """
   <div class="lx-menu" id="lx-cmenu" role="menu" aria-label="Menu Converter" hidden>
     <button type="button" role="menuitem" data-go="converter">""" + ic("file-spreadsheet") + """<span><b>Menu Converter</b><small>Turn a menu into an Oolio One import</small></span></button>
     <button type="button" role="menuitem" data-go="menuupdate">""" + ic("file-check") + """<span><b>Menu Update</b><small>Compare a venue’s Oolio products with its new menu</small></span></button>
+  </div>
+  <div class="lx-menu" id="lx-smenu" role="menu" aria-label="Setup Tracker" hidden>
+    <button type="button" role="menuitem" data-go="setup">""" + ic("list-checks") + """<span><b>Setup Tracker</b><small>Track a venue’s setup, devices and printers</small></span></button>
+    <button type="button" role="menuitem" data-go="routing">""" + ic("route") + """<span><b>KDS routing</b><small>Drag products to printer profiles and profiles to KDS screens</small></span></button>
   </div>
   <div class="lx-menu" id="lx-pmenu" role="menu" aria-label="Photo Tools" hidden>
     <button type="button" role="menuitem" data-go="photos">""" + ic("images") + """<span><b>Photo Finder</b><small>Free photos for every product on a menu</small></span></button>
@@ -491,7 +495,7 @@ LAUNCHER_JS = r"""
   window.addEventListener('hashchange',show);window.addEventListener('popstate',show);
   // Photo Tools and Page Planner: tabs that open a small menu. Each menu sits outside the scrolling tab row
   // so it isn't clipped, and is placed under its tab each time it opens.
-  const MENUS=[['lx-ctools','lx-cmenu'],['lx-ptools','lx-pmenu'],['lx-pltools','lx-plmenu']],items=m=>[...m.querySelectorAll('[role="menuitem"]')].filter(x=>!x.hidden);
+  const MENUS=[['lx-ctools','lx-cmenu'],['lx-ptools','lx-pmenu'],['lx-stools','lx-smenu'],['lx-pltools','lx-plmenu']],items=m=>[...m.querySelectorAll('[role="menuitem"]')].filter(x=>!x.hidden);
   function closeMenu(){MENUS.forEach(([bi,mi])=>{const m=g(mi),b=g(bi);if(m&&!m.hidden){m.hidden=true;b.setAttribute('aria-expanded','false')}})}
   function openMenu(bi,mi,focus){closeMenu();const m=g(mi),b=g(bi),r=b.getBoundingClientRect(),z=+getComputedStyle(document.body).zoom||1;
     m.hidden=false;b.setAttribute('aria-expanded','true');const w=m.offsetWidth;

@@ -358,6 +358,8 @@ async function dlSheet(){const a=venue(),I=items(),sc=screens(),P=profiles(I,sc)
   if(await saveBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn))MSG='Saved “'+fn+'”.';draw()}
 
 if(OV&&OV.on)OV.on(()=>draw());
+// "Open KDS routing" in the Setup Tracker's checklist: make that venue the active one first
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-kr-venue]');if(a&&OV&&a.dataset.krVenue&&OV.activeId!==a.dataset.krVenue)OV.setActive(a.dataset.krVenue)},true);
 window.addEventListener('hashchange',()=>{MSG='';draw()});
 draw();
 window.__krTest={items,screens,profiles,drop,load,linkBody,revDiff,applyRev,set LINK(v){LINK=v;LINKFOR=(OV&&OV.activeId)||''},get F(){return F},set F(v){F=v},readBook};

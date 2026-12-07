@@ -1342,7 +1342,7 @@ body.kr-dragging #lx-routing [data-drop]{outline:1px dashed color-mix(in srgb,va
     <button type="button" class="lx-tab lx-tmenu" id="lx-ctools" data-tool="converter" data-views="converter menuupdate" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-cmenu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-file-spreadsheet"/></svg><span>Menu Converter</span><svg class="ic lx-chev" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-ptools" data-tool="photos" data-views="photos photoedit" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-pmenu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-images"/></svg><span>Photo Tools</span><svg class="ic lx-chev" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
     <button type="button" class="lx-tab" data-go="venue"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-store"/></svg><span>Restaurant Lookup</span></button>
-    <button type="button" class="lx-tab" data-go="setup"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-list-checks"/></svg><span>Setup Tracker</span></button>
+    <button type="button" class="lx-tab lx-tmenu" id="lx-stools" data-tool="setup" data-views="setup routing" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-smenu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-list-checks"/></svg><span>Setup Tracker</span><svg class="ic lx-chev" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
     <button type="button" class="lx-tab" data-go="training"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-presentation"/></svg><span>Training Session</span></button>
     <button type="button" class="lx-tab" data-go="hypercare"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-life-buoy"/></svg><span>Hypercare</span></button>
     <button type="button" class="lx-tab" data-go="team"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-users"/></svg><span>Team</span></button>
@@ -1353,6 +1353,10 @@ body.kr-dragging #lx-routing [data-drop]{outline:1px dashed color-mix(in srgb,va
   <div class="lx-menu" id="lx-cmenu" role="menu" aria-label="Menu Converter" hidden>
     <button type="button" role="menuitem" data-go="converter"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-file-spreadsheet"/></svg><span><b>Menu Converter</b><small>Turn a menu into an Oolio One import</small></span></button>
     <button type="button" role="menuitem" data-go="menuupdate"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-file-check"/></svg><span><b>Menu Update</b><small>Compare a venue’s Oolio products with its new menu</small></span></button>
+  </div>
+  <div class="lx-menu" id="lx-smenu" role="menu" aria-label="Setup Tracker" hidden>
+    <button type="button" role="menuitem" data-go="setup"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-list-checks"/></svg><span><b>Setup Tracker</b><small>Track a venue’s setup, devices and printers</small></span></button>
+    <button type="button" role="menuitem" data-go="routing"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-route"/></svg><span><b>KDS routing</b><small>Drag products to printer profiles and profiles to KDS screens</small></span></button>
   </div>
   <div class="lx-menu" id="lx-pmenu" role="menu" aria-label="Photo Tools" hidden>
     <button type="button" role="menuitem" data-go="photos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-images"/></svg><span><b>Photo Finder</b><small>Free photos for every product on a menu</small></span></button>
@@ -5488,6 +5492,8 @@ const SECTIONS=[
   {id:'prn-fallback',t:'Set fallback printers',info:['Always configure fallback printing, in pairs: Bar 1 ↔ Bar 2, Kitchen 1 ↔ Kitchen 2.'],check:o=>{const p=o.printers||[];if(!p.length)return null;const miss=p.filter(x=>x.name&&!x.fb).map(x=>x.name);return miss.length?{m:'No fallback: '+miss.join(', ')+'.'}:{ok:1,m:'Every printer has a fallback.'}}},
   {id:'prn-workflow',t:'Agree the printing workflow',info:['Cocktails: separate docket, possibly a separate printer.','Beer, wine and spirits: separate docket, possibly the same printer.','If unsure, route both to the same printer to start and confirm during training.'],fields:[['cocktails','Cocktails print to','text','Bar 2 (separate docket)'],['drinks','Beer / wine / spirits print to','text','Bar 1'],['food','Food prints to','text','Kitchen 1, Pizza'],['confirm','Still to confirm at training','text']]},
   {id:'prn-profiles',t:'Create printer profiles and assign products',info:['Create separate printer profiles where required.','Assign products to the right one: Kitchen 1, Kitchen 2, Bar prep, Cocktails, Drinks.','The Menu Converter offers the printers listed above, and fills a printer per product.'],extra:o=>printerPanel(o),guides:['configure-printer-profiles','create-product-groups-categories-and-reporting-groups','bulk-edit-products']},
+  {id:'prn-kds',when:o=>(o.flags||{}).kds||kdsScreens(o).length,t:'Route products to KDS screens',info:['Each KDS screen shows the products whose printer profiles are ticked on it (KDS Settings → Routing). One product can have several profiles, for example Kitchen and Pass.','Use KDS routing to drag products between printer profiles and profiles onto screens, set each screen to Prep or Expo, and download the updated import and a KDS setup sheet.','On the website you can send it to the venue link so the venue can check which dishes go to which screen.'],extra:o=>kdsPanel(o),
+    check:o=>{const k=kdsScreens(o);if(!k.length)return null;const none=k.filter(d=>!(d.kds&&(d.kds.pp||[]).length)).map(d=>d.name||'KDS');return none.length?{m:'No printer profiles routed to '+none.join(', ')+' yet.'}:{ok:1,m:'Every KDS screen has printer profiles routed to it.'}},guides:['configure-kitchen-display-settings','manage-kitchen-display-settings','configure-printer-profiles']},
   {id:'prn-highlight',t:'Kitchen docket highlighting',info:['Ask whether removes, allergies and notes should be highlighted.','Especially important on impact printers, which can print in red.'],subs:['Removes highlighted','Allergies highlighted','Notes highlighted'],guides:['configure-printer-profiles','configure-allergens']},
 ]},
 {id:'prof',phase:'pre',t:'Device profiles & MPOS',steps:[
@@ -5791,7 +5797,7 @@ const when=t=>{if(!t)return'';const d=new Date(t),n=new Date(),sameDay=d.toDateS
   return sameDay?d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-AU',{day:'numeric',month:'short'})};
 
 /* ---------- progress ---------- */
-const applies=(o,x)=>!x.when||!!(o.flags||{})[x.when];
+const applies=(o,x)=>!x.when||(typeof x.when==='function'?!!x.when(o):!!(o.flags||{})[x.when]);
 function stepsFor(o){const out=[];SECTIONS.forEach(s=>{if(applies(o,s))s.steps.forEach(st=>{if(applies(o,st))out.push(st)})});return out}
 const st=(o,id)=>(o.steps||{})[id]||{};
 function progress(o,phase){const L=stepsFor(o).filter(x=>!phase||x.sec.phase===phase),live=L.filter(x=>st(o,x.id).s!=='na');
@@ -6113,6 +6119,11 @@ async function showVersion(id,vid){const el=g('st-mdet');if(!el)return;el.textCo
       li('Price changes',d.price.map(r=>esc(r[0])+(r[1]?' ('+esc(r[1])+')':'')+': $'+r[2]+' → $'+r[3]))+(d.added.length+d.removed.length+d.renamed.length+d.price.length?'':'<p>No changes from the version before.</p>'):'<p>The first version on record.</p>')}
 function photoPanel(o){const f=o.photos;if(!f)return '<div class="st-check">No photos saved yet. '+goBtn('photos','Open Photo Finder')+'</div>';
   return '<div class="st-check '+(f.failed?'w':'ok')+'">Photo Finder: '+f.saved+' photos saved'+(f.failed?', '+f.failed+' couldn’t be downloaded':'')+', '+esc(when(f.at))+(f.by?' by '+esc(who(f.by)):'')+'. '+goBtn('photos','Open Photo Finder')+'</div>'}
+// KDS routing lives in its own view (#routing, kds-router.js); this panel opens it on this venue
+const kdsScreens=o=>(o.devices||[]).filter(d=>/kds/i.test(d.role||''));
+function kdsPanel(o){const k=kdsScreens(o),id=Object.keys(ORGS).find(x=>ORGS[x]===o)||'';
+  return'<div class="st-panel"><p class="st-small" style="margin:0 0 8px">'+(k.length?k.map(d=>'<b>'+esc(d.name||'KDS')+'</b> '+(d.kds&&(d.kds.pp||[]).length?esc((d.kds.type||'Prep')+': '+d.kds.pp.join(', ')):'<span class="st-muted">nothing routed yet</span>')).join(' · '):'No KDS screens in Devices yet. Add them above, or in KDS routing.')+'</p>'+
+    '<a class="st-sm st-filebtn" href="#routing" data-kr-venue="'+esc(id)+'">Open KDS routing</a></div>'}
 function printerPanel(o){const m=o.menu;if(!m||!(m.cats||[]).length)return '';const names=(o.printers||[]).map(p=>p.name);
   const rows=m.cats.map(c=>'<tr><td>'+esc(c[0])+'</td><td>'+c[1]+'</td><td>'+(c[2]?esc(c[2]):'<span class="st-muted">none</span>')+(c[2]&&names.length&&c[2].split(/\s*,\s*/).some(x=>x&&!names.includes(x))?' <span class="st-chip w">not a printer above</span>':'')+'</td></tr>').join('');
   return '<details><summary class="st-small st-muted">Printers in the converted menu, by category</summary><div class="st-tblw" style="margin-top:6px"><table class="st-tbl" style="min-width:0"><thead><tr><th>Category</th><th>Products</th><th>Printer</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'}
@@ -8240,7 +8251,7 @@ const MAP_HTML="<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf
   window.addEventListener('hashchange',show);window.addEventListener('popstate',show);
   // Photo Tools and Page Planner: tabs that open a small menu. Each menu sits outside the scrolling tab row
   // so it isn't clipped, and is placed under its tab each time it opens.
-  const MENUS=[['lx-ctools','lx-cmenu'],['lx-ptools','lx-pmenu'],['lx-pltools','lx-plmenu']],items=m=>[...m.querySelectorAll('[role="menuitem"]')].filter(x=>!x.hidden);
+  const MENUS=[['lx-ctools','lx-cmenu'],['lx-ptools','lx-pmenu'],['lx-stools','lx-smenu'],['lx-pltools','lx-plmenu']],items=m=>[...m.querySelectorAll('[role="menuitem"]')].filter(x=>!x.hidden);
   function closeMenu(){MENUS.forEach(([bi,mi])=>{const m=g(mi),b=g(bi);if(m&&!m.hidden){m.hidden=true;b.setAttribute('aria-expanded','false')}})}
   function openMenu(bi,mi,focus){closeMenu();const m=g(mi),b=g(bi),r=b.getBoundingClientRect(),z=+getComputedStyle(document.body).zoom||1;
     m.hidden=false;b.setAttribute('aria-expanded','true');const w=m.offsetWidth;
@@ -9089,6 +9100,8 @@ async function dlSheet(){const a=venue(),I=items(),sc=screens(),P=profiles(I,sc)
   if(await saveBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn))MSG='Saved “'+fn+'”.';draw()}
 
 if(OV&&OV.on)OV.on(()=>draw());
+// "Open KDS routing" in the Setup Tracker's checklist: make that venue the active one first
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-kr-venue]');if(a&&OV&&a.dataset.krVenue&&OV.activeId!==a.dataset.krVenue)OV.setActive(a.dataset.krVenue)},true);
 window.addEventListener('hashchange',()=>{MSG='';draw()});
 draw();
 window.__krTest={items,screens,profiles,drop,load,linkBody,revDiff,applyRev,set LINK(v){LINK=v;LINKFOR=(OV&&OV.activeId)||''},get F(){return F},set F(v){F=v},readBook};
