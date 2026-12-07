@@ -1,0 +1,54 @@
+# Guide Recorder (Chrome extension)
+
+Records a walkthrough of any website and turns it into a help guide. Each click becomes a step with:
+- a screenshot of the page, with a red box drawn around the button you clicked
+- the written instruction underneath, such as "Click **Save**", "Click the **Product name** field and type **Flat white**", "Choose **Drinks** from the **Category** list" or "Tick **GST free**"
+- optionally, a video of the whole tab, so you can jump from any step to that moment in the video
+
+Then you tidy it up in the editor and export it as **Word (.docx)**, a **web page (.html)** or **Print / PDF**.
+
+## Install (one time)
+1. In Chrome, go to `chrome://extensions`.
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick this `guide-recorder` folder.
+4. Pin it: click the puzzle piece in the Chrome toolbar, then the pin next to **Guide Recorder**.
+
+If **Developer mode** or **Load unpacked** is greyed out, your work laptop's Chrome policy blocks unpacked extensions. IT would need to allow it, or the extension has to go through the Chrome Web Store as an unlisted item.
+
+Keyboard shortcuts (Alt+Shift+R start/stop, Alt+Shift+P pause) are only suggestions: if another extension already uses them, Chrome leaves them blank. Set them at `chrome://extensions/shortcuts`.
+
+After you change any file in this folder, press the reload arrow on the extension's card in `chrome://extensions`.
+
+## Record
+1. Open the page where the guide starts (for example Oolio back office, already logged in).
+2. Click the Guide Recorder icon, give the guide a name and press **Start recording**. Tick **Also record a video of the tab** if you want a video too.
+3. Do the task normally. A red outline flashes on each thing you click, and the icon shows the step count.
+4. Use **Pause** (Alt+Shift+P) for anything you don't want in the guide.
+5. Click the icon and press **Stop and edit the guide** (or Alt+Shift+R). The editor opens.
+
+Notes:
+- The first step is always "Go to <page>", with a screenshot of where you started.
+- Typed text is added to that field's step once you leave the field. **Passwords are never recorded**; that step just says "Enter the password".
+- Switching tabs in the same window keeps recording the tab you switch to. The video stays on the tab where you started.
+- Chrome blocks recording on `chrome://` pages and the Web Store.
+
+## Edit
+- **Box**: drag it to move, drag a corner to resize, or drag anywhere on the picture to draw a new one. **Remove box** takes it off.
+- **Text**: click to edit. Ctrl+B makes text bold (bold words show as bold in every export).
+- **↑ ↓** reorder, **Delete** removes a step (with Undo), **+ Add a text step** inserts a step with words only.
+- Toolbar: box colour and thickness, **Zoom in on the box** (crops each picture around the box), **Step number on the box**.
+- Everything saves automatically in Chrome on this computer. **My guides** on the left lists every guide you've recorded.
+
+## Files
+| File | What it does |
+|---|---|
+| manifest.json | Extension setup and permissions |
+| background.js | Starts and stops recording, takes the screenshots, saves steps |
+| content.js | Runs in the recorded page: works out what was clicked and what to call it |
+| offscreen.html/js | Records the tab video when it's ticked |
+| popup.html/js | The toolbar popup |
+| editor.html/js | Guide library and editor |
+| export.js | Draws the box into each picture; builds the Word, HTML and print versions (no libraries, works offline) |
+| db.js | Storage (IndexedDB) shared by all of the above |
+
+Tests: serve the project folder and open `_test-guide-recorder.html`. It checks the exports and the step wording. The clicks need real mouse events, so it is driven by a DevTools script (see the commit that added it).

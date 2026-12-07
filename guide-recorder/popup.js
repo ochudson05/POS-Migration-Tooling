@@ -1,0 +1,36 @@
+const $ = id => document.getElementById(id);
+const ask = m => chrome.runtime.sendMessage(m);
+
+function show(st) {
+  $('idle').hidden = !!st.rec;
+  $('rec').hidden = !st.rec;
+  if (st.rec) {
+    $('count').textContent = st.count;
+    $('status').firstChild.textContent = st.paused ? 'Paused · ' : 'Recording · ';
+    $('pause').textContent = st.paused ? 'Resume' : 'Pause';
+  }
+}
+function fail(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
+
+$('title').value = localStorage.getItem('lastTitle') || '';
+$('video').checked = localStorage.getItem('video') === '1';
+
+$('start').onclick = async () => {
+  fail('');
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  localStorage.setItem('video', $('video').checked ? '1' : '0');
+  const r = await ask({ type: 'start', tabId: tab.id, title: $('title').value.trim(), video: $('video').checked });
+  if (!r || !r.ok) return fail((r && r.error) || 'Could not start recording.');
+  localStorage.removeItem('lastTitle');
+  window.close();
+};
+$('title').oninput = () => localStorage.setItem('lastTitle', $('title').value);
+$('pause').onclick = async () => {
+  const st = await ask({ type: 'status' });
+  show(await ask({ type: st.paused ? 'resume' : 'pause' }));
+};
+$('stop').onclick = async () => { await ask({ type: 'stop' }); window.close(); };
+$('library').onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL('editor.html') }); window.close(); };
+
+ask({ type: 'status' }).then(show);
+setInterval(() => ask({ type: 'status' }).then(show), 1000);
