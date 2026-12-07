@@ -14,6 +14,7 @@
   --bg:#f5f3f9; --surface:#ffffff; --fg:#1d1729; --muted:#5f5872; --line:#ddd7ea; --soft:#ece7f6;
   --accent:#673ab6; --bar:#4a2a96; --bar-text:#ffffff;
   --t-converter:#673ab6; --t-photos:#c2185b; --t-venue:#1e6fd9; --t-setup:#2e7d32; --t-word:#d35400; --t-venues:#00838f; --t-guides:#3949ab;
+  --t-training:#5d4037; --t-hypercare:#ad1457; --t-team:#455a64; --t-planner:#00695c;
   --cf:#e8710a; --gc:#1a73e8; --pc:#5f5872; --warn:#a15c00; --warn-soft:#fdf1dc;
   --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -22,12 +23,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141119; --surface:#1d1826; --fg:#ece8f4; --muted:#a69fb8; --line:#352d44; --soft:#262033;
   --accent:#b39ddb; --bar:#251b3d; --bar-text:#ece8f4;
-  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea; --t-guides:#9fa8da;
+  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea; --t-guides:#9fa8da; --t-training:#bcaaa4; --t-hypercare:#f48fb1; --t-team:#b0bec5; --t-planner:#80cbc4;
   --cf:#ffa95c; --gc:#8ab4f8; --pc:#a69fb8; --warn:#ffcc80; --warn-soft:#3a2c14; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141119; --surface:#1d1826; --fg:#ece8f4; --muted:#a69fb8; --line:#352d44; --soft:#262033;
   --accent:#b39ddb; --bar:#251b3d; --bar-text:#ece8f4;
-  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea; --t-guides:#9fa8da;
+  --t-converter:#b39ddb; --t-photos:#f48fb1; --t-venue:#90caf9; --t-setup:#81c784; --t-word:#ffb74d; --t-venues:#80deea; --t-guides:#9fa8da; --t-training:#bcaaa4; --t-hypercare:#f48fb1; --t-team:#b0bec5; --t-planner:#80cbc4;
   --cf:#ffa95c; --gc:#8ab4f8; --pc:#a69fb8; --warn:#ffcc80; --warn-soft:#3a2c14; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -72,7 +73,7 @@ svg .lbl{font-size:11.5px;font-weight:600;fill:var(--accent)}
 /* tool cards */
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .tool{--tint:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.t-converter{--tint:var(--t-converter)}.t-photos{--tint:var(--t-photos)}.t-venue{--tint:var(--t-venue)}.t-setup{--tint:var(--t-setup)}.t-word{--tint:var(--t-word)}.t-venues{--tint:var(--t-venues)}.t-guides{--tint:var(--t-guides)}
+.t-converter{--tint:var(--t-converter)}.t-photos{--tint:var(--t-photos)}.t-venue{--tint:var(--t-venue)}.t-setup{--tint:var(--t-setup)}.t-word{--tint:var(--t-word)}.t-venues{--tint:var(--t-venues)}.t-guides{--tint:var(--t-guides)}.t-training{--tint:var(--t-training)}.t-hypercare{--tint:var(--t-hypercare)}.t-team{--tint:var(--t-team)}.t-planner{--tint:var(--t-planner)}
 .tool-head{display:flex;align-items:center;gap:12px}
 .tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--tint);color:var(--surface);font-family:var(--f-display);font-weight:700;font-size:15px;flex:none}
 .tool h3{font-size:18px}
@@ -100,13 +101,14 @@ tr:last-child td{border-bottom:none}
 td:first-child{font-weight:600;white-space:nowrap}
 .na{color:var(--muted)}
 
-.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .pg b{font-family:var(--f-display);font-size:15px}
 .pg code{align-self:flex-start}
 footer{margin-top:40px;font-size:13px;color:var(--muted)}
 .new{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--accent);color:var(--surface);vertical-align:1px;margin-right:4px}
 .tbl td:first-child{white-space:normal;min-width:120px}
+.older summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;margin-bottom:10px}
 
 @media (max-width:860px){.tools{grid-template-columns:1fr}.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:1fr}}
 @media (max-width:480px){.pages{grid-template-columns:1fr}h1{font-size:25px}.arrow{display:none}}
@@ -124,11 +126,28 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
 
 <section>
   <h2>What's new</h2>
-  <p class="lede">Added on 16–17 November 2026. Each change also appears on its tool's card below, marked <span class="new">New</span>.</p>
+  <p class="lede">Added from 18 November to 7 December 2026. Each change also appears on its tool's card below, marked <span class="new">New</span>.</p>
   <div class="tbl"><table>
     <thead><tr><th>Tool</th><th>What changed</th></tr></thead>
     <tbody>
-      <tr><td style="color:var(--t-photos)">Photo Tools</td><td>New <b>Photo Editor</b> (19 Nov): sizes one photo to an exact size and file size, such as a 1000 × 1000 Oolio product photo under 2 MB. The Photo Finder and Photo Editor now sit together under a <b>Photo Tools</b> tab.</td></tr>
+      <tr><td style="color:var(--t-guides)">Guides + Guide Recorder</td><td>(7 Dec) A <b>Guide Recorder</b> Chrome extension turns clicks into a step-by-step guide, with a screenshot and a red box for each step. It exports to Word, a web page or PDF. Drop the web page on the new <b>Guides</b> tab to share it. Guides show on tracker and training steps, on venues and on the venue link.</td></tr>
+      <tr><td style="color:var(--t-setup)">KDS routing</td><td>(7 Dec) Drag products between printer profiles and drag profiles onto KDS screens. A product can be on more than one profile. It syncs with the tracker's devices and downloads an updated import and a KDS setup sheet. The venue can move dishes between screens on its venue link, and the team applies their changes in one click. It replaces the old read-only routing map and sits in the Setup Tracker tab menu.</td></tr>
+      <tr><td style="color:var(--t-setup)">Setup guide import</td><td>(30 Nov – 3 Dec) Drop a HubSpot Breeze "Oolio Setup and Training Guide" (.html or .md) on Home or the Setup Tracker. It fills in the venue's flags, contacts, dates, devices, printers, staff and training notes. Reading is by rules, not AI. You tick each change on a review screen, and it can be undone from the timeline.</td></tr>
+      <tr><td style="color:var(--t-converter)">Menu Update</td><td>(27–30 Nov) New page under the Menu Converter tab. It compares a venue's Oolio export with its new menu and gives an update import that keeps the Product IDs. Name and price changes are shown first as quick fixes. Removed items go on an archive list (archive, not delete). You also get an Excel checklist with tick boxes. Price lists are matched whatever they're called.</td></tr>
+      <tr><td style="color:var(--t-planner)">Page Planner + Photo Grid</td><td>(18 Nov – 3 Dec) Lays an Oolio import out into POS pages, both as the front-of-house screen and as the back office's 5 × 5 build. It can start from photos of the POS, and buttons drag and drop. You can add buttons and pages freely. It downloads a styled build workbook, and plans can be sent to the venue portal. <b>Photo Grid</b> turns back-office photos into a grid. Tile colours are limited to the POS's 16 colours.</td></tr>
+      <tr><td style="color:var(--t-venues)">New venue + Home</td><td>(25 Nov) One <b>start form</b> for a new venue: details, what was sold, dates, then look it up, apply a template or make an intake link. Home shows an <b>8-step journey</b> and a "waiting on us" line for customers who haven't had an update in 2 or more days.</td></tr>
+      <tr><td style="color:var(--t-hypercare)">Hypercare, Team, venue record</td><td>(20 Nov) <b>Hypercare</b> tab: log issues for the first 14 days after go-live. <b>Team</b> tab: workload, clashes and metrics. The <b>venue record</b> shows everything saved for a venue, with a timeline of changes and Undo. It also has email templates. Venues sign off the menu, page plan, KDS and go-live on their <b>venue link</b>.</td></tr>
+      <tr><td style="color:var(--t-converter)">Menu Converter</td><td>A <b>menu linter</b> and variant preview in the checks. Tick boxes split beer and pasta groups. <b>Fridge / shelf photos</b> are read by Claude Sonnet. A <b>modifier plan</b> download lists every group to build by hand. A <b>Report a bug / error</b> button emails the owner.</td></tr>
+      <tr><td style="color:var(--t-setup)">Setup Tracker</td><td>New <b>Discounts</b> and <b>POS settings</b> sections, role presets for staff and a Table service flag. Updated for POS 7.71.5 / mPOS 1.0.33.</td></tr>
+      <tr><td style="color:var(--t-training)">Training Session</td><td>(18 Nov) New tab: a run sheet with notes at each step, action items and a report (copy, Word or PDF). Each section has a time budget and a session clock.</td></tr>
+      <tr><td style="color:var(--t-photos)">Photo Editor</td><td>(19–25 Nov) New: sizes a photo for Oolio. It can now remove backgrounds (runs in the browser), change colours, add a soft shadow and preview the photo in Oolio online ordering.</td></tr>
+      <tr><td>Website</td><td><b>Search everything</b> with Ctrl+K: tools, venues, menu items, help guides and steps. The <b>Knowledge</b> page shows the team vault as a graph and is open to everyone signed in, like the Page Planner.</td></tr>
+    </tbody>
+  </table></div>
+  <details class="older"><summary>Earlier: 16–17 November 2026</summary>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>What changed</th></tr></thead>
+    <tbody>
       <tr><td style="color:var(--t-converter)">Menu Converter</td><td>Reads <b>Redcat onboarding workbooks</b>: categories fill down, Uber/DoorDash becomes a price list, options become shared modifier groups or sizes, and FREE TEXT becomes Kitchen Notes / Spice Level.</td></tr>
       <tr><td style="color:var(--t-converter)">Menu Converter</td><td><b>Price lists</b> as extra columns between GTIN and Sell Price*. They come from Oolio files with extra price columns or from repeated OrderMate exports (one per price level). A missing price list price uses the sell price and is listed in the checks.</td></tr>
       <tr><td style="color:var(--t-converter)">Menu Converter</td><td><b>OrderMate exports</b>: Group, Category, Printer Group and System State are mapped. Inactive items are left out. Pluses become "Add X" modifiers and minuses become "No X". An OrderMate modifier sheet (XLSX) lists the groups to create.</td></tr>
@@ -140,6 +159,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
       <tr><td>Claude Code</td><td>New <b>hardware-parser</b> agent writes the Setup Tracker hardware CSV from a diagram.</td></tr>
     </tbody>
   </table></div>
+  </details>
 </section>
 
 <section>
@@ -157,8 +177,8 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
     <text x="36" y="114" class="t-xs">email code sign-in</text>
     <rect x="20" y="150" width="190" height="72" rx="10" style="fill:var(--surface);stroke:var(--line);stroke-width:1.5"/>
     <text x="36" y="176" class="t-h">Venue's customer</text>
-    <text x="36" y="196" class="t-s">/intake/&lt;token&gt; link</text>
-    <text x="36" y="212" class="t-xs">uploads menus, staff list</text>
+    <text x="36" y="196" class="t-s">venue link /intake/&lt;token&gt;</text>
+    <text x="36" y="212" class="t-xs">uploads, sign-offs, KDS, guides</text>
 
     <!-- cloudflare -->
     <rect x="250" y="20" width="430" height="320" rx="14" style="fill:none;stroke:var(--cf);stroke-width:2;stroke-dasharray:6 4"/>
@@ -166,16 +186,16 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
     <rect x="270" y="58" width="390" height="166" rx="10" style="fill:var(--soft);stroke:var(--line)"/>
     <text x="288" y="84" class="t-h">Worker "menurunner"</text>
     <text x="510" y="84" class="t-xs mono">relay-worker.js</text>
-    <text x="288" y="108" class="t-s">• serves the launcher + all six tools (public/)</text>
+    <text x="288" y="108" class="t-s">• serves the launcher, its tools, /planner, /knowledge</text>
     <text x="288" y="128" class="t-s">• sign-in, /admin, roles, blocking, activity log</text>
-    <text x="288" y="148" class="t-s">• /api/db shared records · /api/me · /api/fetch</text>
+    <text x="288" y="148" class="t-s">• /api/db records · /api/guides · /api/kg · /api/fetch</text>
     <text x="288" y="168" class="t-s">• /api/fc Firecrawl (monthly cap) · /api/claude</text>
     <text x="288" y="188" class="t-s">• holds every API key, records spend</text>
     <text x="288" y="208" class="t-s">• /api/server/* → Google server</text>
     <rect x="270" y="250" width="390" height="74" rx="10" style="fill:var(--surface);stroke:var(--cf);stroke-width:1.5"/>
     <text x="288" y="275" class="t-h">D1 database "oolio-tools"</text>
-    <text x="288" y="295" class="t-s">venues, organisations, menu versions, users,</text>
-    <text x="288" y="313" class="t-s">activity, settings, Claude costs, intake files</text>
+    <text x="288" y="295" class="t-s">venues, menus, users, activity, intake + sign-offs,</text>
+    <text x="288" y="313" class="t-s">guides, page plans, vault notes, bug reports</text>
     <line x1="465" y1="224" x2="465" y2="248" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#ah)"/>
 
     <!-- browser arrows -->
@@ -190,7 +210,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
     <text x="748" y="122" class="t-s">ABN Lookup</text><text x="962" y="122" class="t-xs" text-anchor="end">ABN, legal name</text>
     <text x="748" y="150" class="t-s">Firecrawl</text><text x="962" y="150" class="t-xs" text-anchor="end">hard websites</text>
     <text x="748" y="178" class="t-s">Claude / Gemini</text><text x="962" y="178" class="t-xs" text-anchor="end">off until enabled</text>
-    <text x="748" y="206" class="t-s">Resend</text><text x="962" y="206" class="t-xs" text-anchor="end">sign-in emails</text>
+    <text x="748" y="206" class="t-s">Resend</text><text x="962" y="206" class="t-xs" text-anchor="end">sign-in + bug emails</text>
     <text x="748" y="234" class="t-s">Photo libraries</text><text x="962" y="234" class="t-xs" text-anchor="end">Pexels, Pixabay…</text>
     <text x="748" y="262" class="t-s">Venue sites + apps</text><text x="962" y="262" class="t-xs" text-anchor="end">via /api/fetch</text>
     <text x="748" y="290" class="t-xs">Hungry Hungry, me&amp;u/Mr Yum,</text>
@@ -213,19 +233,20 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
     <text x="475" y="374" class="lbl" style="fill:var(--gc)">Cloudflare Tunnel</text>
 
     <!-- this pc + github -->
-    <rect x="20" y="262" width="190" height="150" rx="10" style="fill:var(--surface);stroke:var(--pc);stroke-width:1.5"/>
+    <rect x="20" y="262" width="190" height="170" rx="10" style="fill:var(--surface);stroke:var(--pc);stroke-width:1.5"/>
     <text x="36" y="288" class="t-h">This PC</text>
     <text x="36" y="308" class="t-xs">Claude Code + source files</text>
     <text x="36" y="328" class="t-xs">build_apps.py → public/</text>
     <text x="36" y="346" class="t-xs">site-viewer (read-only data)</text>
     <text x="36" y="364" class="t-xs">training/ → menu-knowledge.js</text>
     <text x="36" y="382" class="t-xs">monthly menu scan task</text>
-    <text x="36" y="400" class="t-xs">parser agents</text>
+    <text x="36" y="400" class="t-xs">parser agents · vault sync task</text>
+    <text x="36" y="418" class="t-xs">Guide Recorder (Chrome)</text>
     <rect x="20" y="452" width="190" height="62" rx="10" style="fill:var(--surface);stroke:var(--pc);stroke-width:1.5"/>
     <text x="36" y="478" class="t-h">GitHub (private)</text>
     <text x="36" y="498" class="t-xs">POS-Migration-Tooling · main</text>
-    <line x1="115" y1="412" x2="115" y2="450" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#ah)"/>
-    <text x="124" y="436" class="lbl">git push</text>
+    <line x1="115" y1="432" x2="115" y2="450" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#ah)"/>
+    <text x="124" y="446" class="lbl">git push</text>
     <path d="M210 483 H232 V300 H268" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#ah)"/>
     <text x="238" y="390" class="lbl" transform="rotate(-90 238 390)" text-anchor="middle">auto-deploy 1–2 min</text>
 
@@ -248,39 +269,47 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
 
 <section>
   <h2>A venue's path through the tools</h2>
-  <p class="lede">The launcher has a venue picker at the top. Pick a venue once and it flows into every tool (<code>venue-link.js</code>). The home hub walks each venue through four stages.</p>
+  <p class="lede">Start a venue with <b>New venue</b> (one form: details, what was sold, dates, then look it up, apply a template or make an intake link). Pick it once in the venue picker and it flows into every tool (<code>venue-link.js</code>). Home walks it through eight steps and shows the venue record underneath.</p>
   <div class="journey">
-    <div class="step t-venues"><div class="n">Start</div><b>Venues</b><span>find or add the venue</span></div>
+    <div class="step t-venue"><div class="n">1 · lookup</div><b>Restaurant Lookup</b><span>build its profile</span></div>
     <div class="arrow">→</div>
-    <div class="step t-venue"><div class="n">Stage 1 · lookup</div><b>Restaurant Lookup</b><span>build its profile</span></div>
+    <div class="step t-venues"><div class="n">2 · intake</div><b>Venue link</b><span>customer sends menus, staff, files</span></div>
     <div class="arrow">→</div>
-    <div class="step t-converter"><div class="n">Stage 2 · menu</div><b>Menu Converter</b><span>menu to Oolio CSV</span></div>
+    <div class="step t-converter"><div class="n">3 · menu</div><b>Menu Converter</b><span>menu to Oolio CSV</span></div>
     <div class="arrow">→</div>
-    <div class="step t-photos"><div class="n">Stage 3 · photos</div><b>Photo Finder</b><span>a photo per product</span></div>
+    <div class="step t-photos"><div class="n">4 · photos</div><b>Photo Tools</b><span>a photo per product</span></div>
     <div class="arrow">→</div>
-    <div class="step t-setup"><div class="n">Stage 4 · checklist</div><b>Setup Tracker</b><span>setup to go-live</span></div>
-    <div class="side"><b style="color:var(--t-word)">Image to Word</b> and <b style="color:var(--t-guides)">Guides</b> sit beside the path and can be used at any time.</div>
+    <div class="step t-setup"><div class="n">5 · pre-config</div><b>Setup Tracker</b><span>checklist, devices, KDS routing</span></div>
+    <div class="arrow">→</div>
+    <div class="step t-training"><div class="n">6 · training</div><b>Training Session</b><span>run sheet + report</span></div>
+    <div class="arrow">→</div>
+    <div class="step t-setup"><div class="n">7 · go-live</div><b>Go-live pack</b><span>Word file, venue sign-off</span></div>
+    <div class="arrow">→</div>
+    <div class="step t-hypercare"><div class="n">8 · after</div><b>Hypercare</b><span>14 days of issue tracking</span></div>
+    <div class="side"><b style="color:var(--t-venues)">Venues</b> finds a saved venue. <b style="color:var(--t-converter)">Menu Update</b> handles later menu changes. <b style="color:var(--t-planner)">Page Planner</b>, <b style="color:var(--t-word)">Image to Word</b>, <b style="color:var(--t-guides)">Guides</b> and <b style="color:var(--t-team)">Team</b> can be used at any time.</div>
   </div>
 </section>
 
 <section>
-  <h2>The six tools</h2>
-  <p class="lede">All six ship in one page, the launcher, as banner tabs. Each card shows where the tool lives, what it can do, the steps it runs through and what it costs.</p>
+  <h2>The tools</h2>
+  <p class="lede">All of them ship in one page, the launcher, as banner tabs. Three tabs open a menu: Menu Converter (+ Menu Update), Photo Tools (Photo Finder + Photo Editor) and Setup Tracker (+ KDS routing). Page Planner opens its own page. Each card shows where the tool lives, what it can do, the steps it runs through and what it costs.</p>
   <div class="tools">
 
     <article class="tool t-venues">
-      <div class="tool-head"><div class="tile">Ve</div><div><h3>Venues</h3><div class="sub">Search the venues the team has already saved</div></div></div>
-      <div class="where"><span class="chip loc">Launcher tab 1</span><span class="chip mono">venue-search.js</span><span class="chip">reads D1 records</span></div>
+      <div class="tool-head"><div class="tile">Ve</div><div><h3>Venues + Home</h3><div class="sub">Find a venue, start a new one, and see everything saved for it</div></div></div>
+      <div class="where"><span class="chip loc">Launcher tab 1 + Home</span><span class="chip mono">venue-search.js</span><span class="chip mono">venue-link.js</span><span class="chip mono">venue-record.js</span></div>
       <div><p class="lab">What it can do</p><ul>
-        <li>Search by name, organisation, suburb, ABN, legal name, owner, phone or email</li>
-        <li>Filter by stage, go-live soon, overdue steps and "mine"</li>
-        <li>Open a venue in any tool</li>
-        <li>Not found: add it, or send it to Restaurant Lookup</li>
+        <li>Search by name, organisation, suburb, ABN, legal name, owner, phone or email; filter by stage, go-live soon, overdue and "mine"</li>
+        <li><span class="new">New</span>One <b>New venue</b> form: details, what was sold, training and go-live dates, then look it up, apply a template or make an intake link</li>
+        <li><span class="new">New</span>Home shows the 8-step journey, and a "waiting on us" line after 2 or more days without a customer update</li>
+        <li><span class="new">New</span><b>Venue record</b>: menu, hardware, checklist, training, hypercare and portal in one place, with a timeline of who changed what (and Undo)</li>
+        <li><span class="new">New</span>Email templates (welcome, data request, go-live reminder, handover) filled in from the venue. You copy them; nothing is sent from the site</li>
+        <li><span class="new">New</span>Drop a HubSpot setup guide (.html or .md) on Home to fill in the venue</li>
       </ul></div>
       <div><p class="lab">How it works</p><div class="flow">
-        <span class="f">Type a search</span><span class="to">→</span><span class="f">Saved records <code>/api/db</code></span><span class="to">→</span><span class="f">Filters</span><span class="to">→</span><span class="f out">Active venue in every tool</span>
+        <span class="f">Search or New venue</span><span class="to">→</span><span class="f">Saved records <code>/api/db</code></span><span class="to">→</span><span class="f">Venue picker</span><span class="to">→</span><span class="f out">Active venue in every tool</span>
       </div></div>
-      <div class="cost"><b>Cost:</b> free. It only reads saved records.</div>
+      <div class="cost"><b>Cost:</b> free. It only reads and writes saved records.</div>
     </article>
 
     <article class="tool t-venue">
@@ -300,28 +329,44 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
 
     <article class="tool t-converter">
       <div class="tool-head"><div class="tile">MC</div><div><h3>Menu Converter</h3><div class="sub">Menu Reader 2.0: any menu into the Oolio One import CSV</div></div></div>
-      <div class="where"><span class="chip loc">Launcher tab</span><span class="chip mono">menu-converter.html</span><span class="chip mono">menu-knowledge.js</span><span class="chip">server scraper + OCR</span></div>
+      <div class="where"><span class="chip loc">Menu Converter menu</span><span class="chip mono">menu-converter.html</span><span class="chip mono">menu-knowledge.js</span><span class="chip">server scraper + OCR</span></div>
       <div><p class="lab">What it can do</p><ul>
         <li>Read PDF, Word, Excel, photos and web addresses</li>
         <li>"Find all menus": website, Hungry Hungry, me&amp;u/Mr Yum, DoorDash, Uber Eats</li>
-        <li><span class="new">New</span>Read Redcat onboarding workbooks (MENU and FREE TEXT sheets)</li>
-        <li><span class="new">New</span>Read OrderMate exports: inactive items left out, pluses → "Add X", minuses → "No X", plus a modifier sheet (XLSX)</li>
-        <li><span class="new">New</span>Price lists as extra columns, from Oolio files or one OrderMate export per price level</li>
-        <li><span class="new">New</span>Takeaway / dine-in sizes split into a Takeaway price list; filler sizes dropped; kids items become a Kids Size (tick box)</li>
-        <li>Sort into categories, food/drink, printers, sizes and modifier groups</li>
-        <li>Pre-flight check, menu changes vs last version, spirit brands, standard option groups</li>
-        <li>Price editor, price request sheet, no-price override, session restore</li>
+        <li>Read POS exports: Oolio, OrderMate (with a modifier sheet) and Redcat onboarding workbooks</li>
+        <li>Price lists as extra columns; takeaway / dine-in sizes split into a Takeaway price list; Kids Size variants</li>
+        <li><span class="new">New</span><b>Fridge / shelf photos</b> tick box: Claude Sonnet reads each photo in 4 strips (about 5–8 US cents a photo)</li>
+        <li><span class="new">New</span><b>Menu linter</b> and variant preview in the checks (warns on meal deals and variants on variants); tick boxes split beer and pasta groups</li>
+        <li><span class="new">New</span><b>Modifier plan</b> download listing every group to build by hand</li>
+        <li><span class="new">New</span><b>Report a bug / error</b> button: emails the owner and shows in the owner's bell</li>
+        <li>Pre-flight check, menu changes vs last version, price editor, price request sheet, no-price override, session restore</li>
       </ul></div>
       <div><p class="lab">How it works</p><div class="flow">
-        <span class="f">Files, POS exports (Oolio, OrderMate, Redcat) or web addresses</span><span class="to">→</span><span class="f">Built-in parsers</span><span class="or">or</span><span class="f">Server scraper + OCR</span><span class="or">or</span><span class="f">Firecrawl (capped)</span><span class="to">→</span><span class="f">Trained rules from ~220 venues</span><span class="to">→</span><span class="f">Review + checks</span><span class="to">→</span><span class="f out">Oolio import CSV</span>
+        <span class="f">Files, POS exports or web addresses</span><span class="to">→</span><span class="f">Built-in parsers</span><span class="or">or</span><span class="f">Server scraper + OCR</span><span class="or">or</span><span class="f">Firecrawl (capped)</span><span class="to">→</span><span class="f">Trained rules from ~220 venues</span><span class="to">→</span><span class="f">Review + checks + linter</span><span class="to">→</span><span class="f out">Oolio import CSV</span>
       </div></div>
       <div class="note">"Check against the original" (AI flags differences between a photo and the list; it never fixes) is built but hidden until an API key is set.</div>
       <div class="cost"><b>Cost:</b> free readers first · Firecrawl capped per search · AI only if the owner switches it on.</div>
     </article>
 
+    <article class="tool t-converter">
+      <div class="tool-head"><div class="tile">MU</div><div><h3>Menu Update <span class="new">New</span></h3><div class="sub">A venue already on Oolio has a new menu</div></div></div>
+      <div class="where"><span class="chip loc">Menu Converter menu</span><span class="chip mono">menu-update.html</span><span class="chip">browser only</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li>Match the Oolio products export to the new menu (CSV, Excel, optional PDF price check)</li>
+        <li>Name and price changes shown first as <b>quick fixes</b>; add or archive only when nothing equivalent is left</li>
+        <li>Update import that keeps the Product IDs, plus an archive list (archive, not delete)</li>
+        <li>Price lists matched whatever the venue calls them</li>
+        <li>Excel checklist with tick boxes and only the changed fields</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Oolio export + new menu</span><span class="to">→</span><span class="f">Match by name, price, category</span><span class="to">→</span><span class="f">You tick what's in scope</span><span class="to">→</span><span class="f out">Update CSV + archive list + checklist</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free. Files never leave the browser.</div>
+    </article>
+
     <article class="tool t-photos">
       <div class="tool-head"><div class="tile">PF</div><div><h3>Photo Finder</h3><div class="sub">A photo for every product on the menu</div></div></div>
-      <div class="where"><span class="chip loc">Launcher tab (in a frame)</span><span class="chip mono">photo-finder.html</span><span class="chip">browser + <code>/api/fetch</code></span></div>
+      <div class="where"><span class="chip loc">Photo Tools menu (in a frame)</span><span class="chip mono">photo-finder.html</span><span class="chip">browser + <code>/api/fetch</code></span></div>
       <div><p class="lab">What it can do</p><ul>
         <li>Take an Oolio product export and find one photo per product</li>
         <li>Prefer the venue's own photos over stock</li>
@@ -338,32 +383,109 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
       <div class="tool-head"><div class="tile">PE</div><div><h3>Photo Editor <span class="new">New</span></h3><div class="sub">One photo at the exact size you need</div></div></div>
       <div class="where"><span class="chip loc">Photo Tools menu</span><span class="chip mono">photo-editor.html</span><span class="chip">browser only</span></div>
       <div><p class="lab">What it can do</p><ul>
-        <li>Size presets (Oolio 1000 × 1000 square, landscape, portrait) or a custom size</li>
-        <li>Fill and crop, or fit the whole photo on white, black, a colour, blur or transparent</li>
-        <li>Drag, zoom, rotate, flip and adjust brightness, contrast and saturation</li>
+        <li>Size presets (Oolio product 1000 × 1000, logo, banner) or a custom size; fill and crop, or fit on a background</li>
+        <li><span class="new">New</span><b>Background removal</b> in the browser, plus a magic eraser, erase / restore brushes and trim</li>
+        <li><span class="new">New</span>Colours (warmth, hue, looks, change one colour) and a soft shadow</li>
+        <li><span class="new">New</span>Preview in Oolio online ordering, with crop guides</li>
         <li>Save as JPEG, PNG or WebP under a file size limit (2 MB by default)</li>
       </ul></div>
       <div><p class="lab">How it works</p><div class="flow">
-        <span class="f">One photo (file or paste)</span><span class="to">→</span><span class="f">Frame it in the browser</span><span class="to">→</span><span class="f out">Download at the chosen size</span>
+        <span class="f">One photo (file or paste)</span><span class="to">→</span><span class="f">Frame and clean it in the browser</span><span class="to">→</span><span class="f out">Download at the chosen size</span>
       </div></div>
-      <div class="cost"><b>Cost:</b> free. The photo never leaves the browser.</div>
+      <div class="cost"><b>Cost:</b> free. The photo never leaves the browser (the background model, 44 MB, downloads once).</div>
     </article>
 
     <article class="tool t-setup">
       <div class="tool-head"><div class="tile">ST</div><div><h3>Setup Tracker</h3><div class="sub">The Config Recap Checklist for each venue, through to go-live</div></div></div>
-      <div class="where"><span class="chip loc">Launcher tab</span><span class="chip mono">setup-tracker.html</span><span class="chip">records in D1</span></div>
+      <div class="where"><span class="chip loc">Setup Tracker menu</span><span class="chip mono">setup-tracker.html</span><span class="chip mono">guide-import.js</span><span class="chip">records in D1</span></div>
       <div><p class="lab">What it can do</p><ul>
-        <li>Steps, owners and due dates, with links to help.oolio.com guides</li>
-        <li><span class="new">New</span>Devices and printers read from a hardware diagram without AI, recognising everything on shop.oolio.com</li>
-        <li><span class="new">New</span>"Read with AI" tick box to send diagram pictures straight to Claude</li>
-        <li>Staff list, brand, Board view, organisations (groups of venues)</li>
-        <li>Go-live pack as a Word file</li>
-        <li>Customer intake link (30 days) and backup / restore of records</li>
+        <li>Steps, owners and due dates, with help.oolio.com guides and the team's own Guides on each step</li>
+        <li><span class="new">New</span><b>Discounts</b> and <b>POS settings</b> sections, staff role presets and a Table service flag (POS 7.71.5 / mPOS 1.0.33)</li>
+        <li><span class="new">New</span><b>Import setup guide</b>: a HubSpot Breeze guide fills in the venue. Rules, no AI; you tick each change; Undo from the timeline</li>
+        <li>Devices and printers read from a hardware diagram without AI, recognising everything on shop.oolio.com ("Read with AI" to send it to Claude)</li>
+        <li>Staff list, Board view, organisations (groups of venues), go-live pack as a Word file</li>
+        <li>Venue link (30 days): intake uploads, plus <span class="new">New</span>sign-offs for menu, page plan, KDS and go-live</li>
       </ul></div>
       <div><p class="lab">How it works (hardware diagram)</p><div class="flow">
         <span class="f">.drawio labels</span><span class="or">or</span><span class="f">Server OCR</span><span class="to">→</span><span class="f">Diagram rules + Oolio shop catalogue</span><span class="to">→</span><span class="f">Claude only if rules find nothing (or Read with AI is ticked)</span><span class="to">→</span><span class="f out">Device plan in the checklist</span>
       </div></div>
       <div class="cost"><b>Cost:</b> free.</div>
+    </article>
+
+    <article class="tool t-setup">
+      <div class="tool-head"><div class="tile">KD</div><div><h3>KDS routing <span class="new">New</span></h3><div class="sub">Which dishes go to which kitchen screen</div></div></div>
+      <div class="where"><span class="chip loc">Setup Tracker menu</span><span class="chip mono">kds-router.js</span><span class="chip">uses Setup Tracker access</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li>Drag products or whole categories between printer profiles (a product can be on several)</li>
+        <li>Drag profiles onto KDS screens, set as Prep or Expo; syncs with the tracker's devices</li>
+        <li>Download the updated import and a KDS setup sheet (Excel)</li>
+        <li>Venue link: the venue moves dishes between screens and sends it back, or approves; the team sees the changes and applies them in one click</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Oolio import (or the converter's last menu)</span><span class="to">→</span><span class="f">Drag dishes and profiles</span><span class="to">→</span><span class="f">Venue checks on its link</span><span class="to">→</span><span class="f out">Updated import + KDS sheet</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free.</div>
+    </article>
+
+    <article class="tool t-training">
+      <div class="tool-head"><div class="tile">TS</div><div><h3>Training Session <span class="new">New</span></h3><div class="sub">The run sheet for a venue's training, and its report</div></div></div>
+      <div class="where"><span class="chip loc">Launcher tab</span><span class="chip mono">training-session.html</span><span class="chip">saved on the venue</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li>Run sheet: before the session, welcome, POS, back office, reporting, conclusion</li>
+        <li>Notes at each step and action items with owner and due date</li>
+        <li>Time budget per section and a session clock that warns when back office time is short</li>
+        <li>Report to copy, download as Word or print to PDF; "Finish session" ticks the tracker's training steps</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Pick the venue</span><span class="to">→</span><span class="f">Tick steps, take notes</span><span class="to">→</span><span class="f">Action items</span><span class="to">→</span><span class="f out">Training report</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free.</div>
+    </article>
+
+    <article class="tool t-hypercare">
+      <div class="tool-head"><div class="tile">HC</div><div><h3>Hypercare <span class="new">New</span></h3><div class="sub">The first days after a venue goes live</div></div></div>
+      <div class="where"><span class="chip loc">Launcher tab</span><span class="chip mono">hypercare.js</span><span class="chip">team only</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li>Log each issue for 14 days after go-live (changeable per venue): what it's about and how bad</li>
+        <li>Close it with what fixed it and the root cause</li>
+        <li>Show which setup steps keep causing problems across all venues, so they're fixed upstream</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Go-live date</span><span class="to">→</span><span class="f">Log issues</span><span class="to">→</span><span class="f">Close with cause + fix</span><span class="to">→</span><span class="f out">Problem steps across venues</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free.</div>
+    </article>
+
+    <article class="tool t-team">
+      <div class="tool-head"><div class="tile">TM</div><div><h3>Team <span class="new">New</span></h3><div class="sub">Who has what, and where venues get stuck</div></div></div>
+      <div class="where"><span class="chip loc">Launcher tab</span><span class="chip mono">team-views.js</span><span class="chip">reads saved records</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li>Workload: each person's venues, go-lives and trainings over six weeks, and clashes</li>
+        <li>Venues waiting on an update from us</li>
+        <li>Metrics: time to go-live, overdue steps, Hypercare issues per venue, linter results</li>
+        <li>Admins on the website: this month's AI and Firecrawl spend per tool</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Every saved venue</span><span class="to">→</span><span class="f">Dates, owners, steps, issues</span><span class="to">→</span><span class="f out">Workload + metrics</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free.</div>
+    </article>
+
+    <article class="tool t-planner">
+      <div class="tool-head"><div class="tile">PP</div><div><h3>Page Planner + Photo Grid <span class="new">New</span></h3><div class="sub">Lay an Oolio import out into POS pages</div></div></div>
+      <div class="where"><span class="chip loc">Page Planner menu → <code>/planner</code></span><span class="chip mono">page-planner.html</span><span class="chip">website only</span></div>
+      <div><p class="lab">What it can do</p><ul>
+        <li>Pages for the front-of-house screen (up to 10 × 10) and the back office's 5 × 5 build, side by side</li>
+        <li>Start from an import, blank pages, or photos of the POS (front of house or back office)</li>
+        <li>Drag and drop buttons, add products, categories, new buttons and pages, rename, sort and close gaps</li>
+        <li>POS look with the POS's 16 tile colours; styled build workbook (Excel) with tick boxes</li>
+        <li>Send a plan to the venue link, where the venue can reorder and sign it off</li>
+        <li><b>Photo Grid</b> (<code>/planner#photo</code>): back-office photos into a grid, keeping colours</li>
+      </ul></div>
+      <div><p class="lab">How it works</p><div class="flow">
+        <span class="f">Import or POS photos</span><span class="to">→</span><span class="f">Server OCR + grid rules</span><span class="or">or</span><span class="f">Claude if ticked</span><span class="to">→</span><span class="f">Drag into pages</span><span class="to">→</span><span class="f out">Build workbook + import</span>
+      </div></div>
+      <div class="cost"><b>Cost:</b> free, unless Claude reads the photos. Plans saved in D1.</div>
     </article>
 
     <article class="tool t-word">
@@ -373,7 +495,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
         <li>Turn a photo or scan of a document into formatted text</li>
         <li>Read PDFs page by page</li>
         <li>Save a .docx you can edit</li>
-        <li><span class="new">New</span>"Read with AI" tick box (off by default). With AI on, text is grouped into headings, bullet lists and tables</li>
+        <li>"Read with AI" tick box (off by default). With AI on, text is grouped into headings, bullet lists and tables</li>
       </ul></div>
       <div><p class="lab">How it works</p><div class="flow">
         <span class="f">Image or PDF</span><span class="to">→</span><span class="f">AI off: server OCR, else Tesseract in the browser</span><span class="or">or</span><span class="f">AI on: Claude, falling back to OCR</span><span class="to">→</span><span class="f out">.docx</span>
@@ -389,6 +511,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
         <li>Attach a guide to venues and to Setup Tracker and Training Session steps, where it shows under the help.oolio.com links</li>
         <li>Show a guide on a venue's link, so its staff can follow it without signing in</li>
         <li>Keep a copy of the steps in the knowledge vault, and download a guide again as a web page</li>
+        <li>The Guide Recorder itself is a Chrome extension (not on the Chrome Web Store yet): a screenshot and red box per click, plain-English step wording, typed values shown exactly, as an example or hidden, and Word, web page or PDF export</li>
       </ul></div>
       <div><p class="lab">How it works</p><div class="flow">
         <span class="f">Guide Recorder in Chrome</span><span class="to">→</span><span class="f">Export as Web page</span><span class="to">→</span><span class="f">Drop it on Guides</span><span class="to">→</span><span class="f out">Shared guide (D1)</span>
@@ -404,8 +527,12 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
   <div class="pages">
     <div class="pg"><b>Sign-in</b><code>/login</code><span>Anyone with an allowed email gets a 6-digit code.</span></div>
     <div class="pg"><b>Admin</b><code>/admin</code><span>Owner and admins: people, roles, tool access, view-only, blocking, Firecrawl on/off, AI settings and spend, activity.</span></div>
-    <div class="pg"><b>Customer intake</b><code>/intake/&lt;token&gt;</code><span>Public. The venue's customer uploads menus, staff list and files. Lasts 30 days.</span></div>
-    <div class="pg"><b>Legal</b><code>/legal/</code><span>Public: privacy, terms and the other policy pages.</span></div>
+    <div class="pg"><b>Venue link</b><code>/intake/&lt;token&gt;</code><span>Public, 30 days. The venue uploads menus, staff and files, follows shared guides, edits its POS pages and KDS screens, and signs off the menu, page plan, KDS and go-live.</span></div>
+    <div class="pg"><b>Page Planner <span class="new">New</span></b><code>/planner</code><span>Everyone signed in. POS page layouts, and Photo Grid at <code>/planner#photo</code>.</span></div>
+    <div class="pg"><b>Knowledge <span class="new">New</span></b><code>/knowledge</code><span>Everyone signed in. The team vault as a graph, with help.oolio.com articles and a note per venue, kept in sync hourly.</span></div>
+    <div class="pg"><b>Search everything <span class="new">New</span></b><code>Ctrl+K</code><span>Tools, venues, menu items, help guides, checklist steps and vault note titles.</span></div>
+    <div class="pg"><b>Tool map</b><code>#map</code><span>This page, from Settings &gt; Help.</span></div>
+    <div class="pg"><b>Legal</b><code>/legal/</code><span>Public: privacy, terms and the other policy pages, including the Guide Recorder's privacy policy.</span></div>
   </div>
 </section>
 
@@ -421,6 +548,11 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
       <tr><td>training/</td><td>Rebuilds the converter's rules from the team's finished pre-work</td><td><code>harvest.py</code> → <code>build_knowledge.py</code></td></tr>
       <tr><td>menu-parser agent</td><td>Parses a menu into Oolio pre-work with the same rules</td><td>Ask Claude Code to "parse this menu"</td></tr>
       <tr><td>hardware-parser agent</td><td>Reads a hardware diagram into the Setup Tracker hardware CSV</td><td>Ask Claude Code to read a hardware diagram</td></tr>
+      <tr><td>Guide Recorder <span class="new">New</span></td><td>Chrome extension that records click-by-click guides</td><td>Load <code>guide-recorder/</code> unpacked at chrome://extensions</td></tr>
+      <tr><td>Vault sync <span class="new">New</span></td><td>Scheduled task that keeps the Knowledge page and the vault in step, both ways</td><td>Weekdays, hourly 8am–6pm, while this PC and Claude are on</td></tr>
+      <tr><td>training/regress.py</td><td>Checks the converter still gives the same output on past venues</td><td><code>python training/regress.py</code> after converter changes</td></tr>
+      <tr><td>_test-*.html</td><td>Browser checks for the Worker, venue link, guides, planner and imports (run on a fake D1)</td><td>Open over the local static server</td></tr>
+      <tr><td>Project skills</td><td>Repo-specific how-tos for Claude Code: D1 changes, error handling, demo videos and more</td><td><code>.claude/skills</code></td></tr>
       <tr><td>Monthly menu scan</td><td>Scheduled task that follows <code>menu-scan-task.md</code></td><td>1st of the month, 9am, while this PC and Claude are on</td></tr>
     </tbody>
   </table></div>
@@ -437,6 +569,8 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
       <tr><td>Firecrawl</td><td>team key, monthly cap</td><td>viewer's own connector</td><td class="na">not available</td></tr>
       <tr><td>Fetching pages and photos</td><td><code>/api/fetch</code>, free</td><td>Claude browser or Firecrawl</td><td>direct only (many sites block it)</td></tr>
       <tr><td>AI reading and summaries</td><td><code>/api/claude</code>, off unless enabled for you</td><td>viewer's own Claude usage</td><td>Tesseract and built-in parsers</td></tr>
+      <tr><td>Page Planner, Knowledge, Guides</td><td>yes</td><td class="na">not available</td><td class="na">not available</td></tr>
+      <tr><td>Bug reports</td><td>saved, emailed to the owner</td><td>copied to the clipboard</td><td>copied to the clipboard</td></tr>
       <tr><td>Scraper + OCR server</td><td><code>/api/server/*</code> → Google server</td><td class="na">not available</td><td class="na">not available</td></tr>
     </tbody>
   </table></div>
@@ -447,11 +581,11 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
   <div class="three">
     <div><b>Owner</b>Everything. The only one who can make admins, change allowed domains, turn AI on and choose who may use it.</div>
     <div><b>Admin</b>Opens <code>/admin</code> and manages members.</div>
-    <div><b>Member</b>Uses the tools. Can be limited to some tools, set to view-only, have Firecrawl off, or be blocked.</div>
+    <div><b>Member</b>Uses the tools, the Page Planner and the Knowledge page. Can be limited to some tools, set to view-only, have Firecrawl off, or be blocked. Hypercare and Team are for the team; venues only see their venue link.</div>
   </div>
 </section>
 
-<footer>Drawn from SYSTEM-GUIDE.md, the project notes and the commit history. Updated 17 November 2026. If this disagrees with the code, the code wins.</footer>
+<footer>Drawn from SYSTEM-GUIDE.md, the project notes and the commit history. Updated 7 December 2026. If this disagrees with the code, the code wins.</footer>
 </div>
 
 </body>
