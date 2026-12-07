@@ -45,5 +45,13 @@ $('pause').onclick = async () => {
 $('stop').onclick = async () => { await ask({ type: 'stop' }); window.close(); };
 $('library').onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL('editor.html') }); window.close(); };
 
+// show the shortcuts as they are actually set (Chrome leaves one blank if another extension already uses it)
+chrome.commands?.getAll().then(cmds => {
+  const k = n => (cmds.find(c => c.name === n) || {}).shortcut;
+  const rec = k('toggle-record'), pau = k('toggle-pause');
+  $('keys').textContent = rec || pau
+    ? 'Shortcuts: ' + [rec && rec + ' start/stop', pau && pau + ' pause'].filter(Boolean).join(', ') + '.'
+    : 'Set keyboard shortcuts at chrome://extensions/shortcuts.';
+}).catch(() => {});
 ask({ type: 'status' }).then(show);
 setInterval(() => ask({ type: 'status' }).then(show), 1000);

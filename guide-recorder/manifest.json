@@ -39,13 +39,13 @@
   "commands": {
     "toggle-record": {
       "suggested_key": {
-        "default": "Alt+Shift+R"
+        "default": "Alt+Shift+1"
       },
       "description": "Start or stop recording a guide"
     },
     "toggle-pause": {
       "suggested_key": {
-        "default": "Alt+Shift+P"
+        "default": "Alt+Shift+2"
       },
       "description": "Pause or resume recording"
     }

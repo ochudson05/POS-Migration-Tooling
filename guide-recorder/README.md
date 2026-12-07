@@ -15,7 +15,7 @@ Then you tidy it up in the editor and export it as **Word (.docx)**, a **web pag
 
 If **Developer mode** or **Load unpacked** is greyed out, your work laptop's Chrome policy blocks unpacked extensions. IT would need to allow it, or the extension has to go through the Chrome Web Store as an unlisted item.
 
-Keyboard shortcuts (Alt+Shift+R start/stop, Alt+Shift+P pause) are only suggestions: if another extension already uses them, Chrome leaves them blank. Set them at `chrome://extensions/shortcuts`.
+Keyboard shortcuts: **Alt+Shift+1** starts and stops, **Alt+Shift+2** pauses. (Alt+Shift+R was dropped because Chrome uses it for reading mode.) Chrome only applies these when the extension is first installed, and leaves one blank if another extension already uses it. To change them, or after updating from an older copy, go to `chrome://extensions/shortcuts`. The popup always shows the shortcuts that are actually set.
 
 After you change any file in this folder, press the reload arrow on the extension's card in `chrome://extensions`.
 
@@ -25,8 +25,8 @@ The first time you press **Start recording**, Chrome asks to let Guide Recorder 
 1. Open the page where the guide starts (for example Oolio back office, already logged in).
 2. Click the Guide Recorder icon, give the guide a name and press **Start recording**. Tick **Also record a video of the tab** if you want a video too.
 3. Do the task normally. A red outline flashes on each thing you click, and the icon shows the step count.
-4. Use **Pause** (Alt+Shift+P) for anything you don't want in the guide.
-5. Click the icon and press **Stop and edit the guide** (or Alt+Shift+R). The editor opens.
+4. Use **Pause** (Alt+Shift+2) for anything you don't want in the guide.
+5. Click the icon and press **Stop and edit the guide** (or Alt+Shift+1). The editor opens.
 
 Notes:
 - The first step is always "Go to <page>", with a screenshot of where you started.
