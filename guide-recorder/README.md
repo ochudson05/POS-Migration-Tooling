@@ -44,6 +44,7 @@ Notes:
   - Hidden: "…type what you need"
   The **Typed values** menu in the toolbar sets all steps at once and becomes the default for new recordings. Only the value part of the sentence changes, so your other edits stay.
 - Button names are turned into plain English: code names like `bk-button` become "Back", icons (trash, pencil, ⋮, ×) become "Delete", "Edit", "More options", "Close", and SHOUTING becomes Sentence case. If a button has no name at all, the step says where it is ("Click the icon at the top right of the page"). The word lists are in `wording.js` if something new needs adding.
+- **Guide settings** (box colour and thickness, Zoom to box, Numbers on box, Typed values) are in the popup before you start, and each guide keeps its own. Changing one in the editor asks first, because it changes the whole guide and there's no undo. Tick "Also use this for new guides" to make it the default.
 - Toolbar: box colour and thickness, **Zoom in on the box** (crops each picture around the box), **Step number on the box**.
 - Everything saves automatically in Chrome on this computer. **My guides** on the left lists every guide you've recorded.
 

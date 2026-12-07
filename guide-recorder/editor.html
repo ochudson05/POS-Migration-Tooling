@@ -53,6 +53,12 @@
   .toast button { background: none; color: #fff; border-color: #fff6; }
   .welcome { max-width: 560px; margin: 80px auto; text-align: center; color: var(--mute); }
   .welcome h2 { color: var(--ink); }
+  dialog#confirm { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); padding: 20px 22px; max-width: 440px; }
+  dialog#confirm::backdrop { background: #0007; }
+  dialog#confirm h3 { margin: 0 0 10px; font-size: 17px; }
+  dialog#confirm .warn { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #e11d2e18; border-left: 3px solid var(--accent); font-size: 14px; }
+  dialog#confirm .cf-def { font-size: 13px; color: var(--mute); display: flex; gap: 6px; align-items: center; }
+  dialog#confirm .cf-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   [hidden] { display: none !important; }
   @media (max-width: 800px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } main { padding: 0 14px 60px; } }
 </style></head>
@@ -86,6 +92,15 @@
       <button class="add" id="addEnd">+ Add a text step</button>
     </div>
   </main>
+  <dialog id="confirm">
+    <form method="dialog">
+      <h3 id="cf-what"></h3>
+      <p id="cf-detail" class="warn"></p>
+      <label class="cf-def"><input type="checkbox" id="cf-default"> Also use this for new guides</label>
+      <div class="cf-btns"><button value="cancel">Cancel</button><button value="apply" class="main">Change the guide</button></div>
+    </form>
+  </dialog>
   <script src="wording.js"></script>
+  <script src="settings.js"></script>
   <script type="module" src="editor.js"></script>
 </body></html>

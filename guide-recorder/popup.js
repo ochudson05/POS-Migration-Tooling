@@ -15,6 +15,12 @@ function fail(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
 $('title').value = localStorage.getItem('lastTitle') || '';
 $('video').checked = localStorage.getItem('video') === '1';
 
+// settings for the guide about to be recorded; remembered as the default for next time
+const GS = globalThis.GuideSettings;
+let settings = { ...GS.DEFAULTS };
+const setControls = GS.bind(document, settings, (k, v) => { settings[k] = v; GS.saveDefaults(settings); });
+GS.loadDefaults().then(d => { settings = d; setControls(d); });
+
 $('start').onclick = async () => {
   fail('');
   const video = $('video').checked;
@@ -24,7 +30,7 @@ $('start').onclick = async () => {
   if (!allowed) return fail('Guide Recorder can only record if you choose Allow. It needs this to take a screenshot of the page each time you click. Everything stays on this computer.');
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   localStorage.setItem('video', video ? '1' : '0');
-  const r = await ask({ type: 'start', tabId: tab.id, title: $('title').value.trim(), video: $('video').checked });
+  const r = await ask({ type: 'start', tabId: tab.id, title: $('title').value.trim(), video, settings: GS.pick(settings) });
   if (!r || !r.ok) return fail((r && r.error) || 'Could not start recording.');
   localStorage.removeItem('lastTitle');
   window.close();

@@ -150,7 +150,7 @@ async def main():
             await go(ROOT + "/store/demo-site.html", wait=0.8)
             await ev("""(()=>{ show('list');
                 const f = document.createElement('iframe'); f.src = '../popup.html';
-                f.style.cssText = 'position:fixed;right:24px;top:8px;width:332px;height:318px;border:0;border-radius:10px;box-shadow:0 14px 40px #0005;background:#fff;z-index:9';
+                f.style.cssText = 'position:fixed;right:24px;top:8px;width:332px;height:474px;border:0;border-radius:10px;box-shadow:0 14px 40px #0005;background:#fff;z-index:9';
                 document.body.appendChild(f); return 1; })()""")
             await asyncio.sleep(1.0)
             await ev("(()=>{const d=document.querySelector('iframe').contentDocument; d.getElementById('title').value='How to add a new product'; return 1})()")

@@ -6,25 +6,42 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hasChrome = !!(globalThis.chrome && chrome.runtime && chrome.runtime.id);
 
 const W = globalThis.GuideWording;
-const S = Object.assign({ color: '#e11d2e', width: 4, crop: false, numbers: false, vmode: 'exact' }, JSON.parse(localStorage.getItem('gr-settings') || '{}'));
+const GS = globalThis.GuideSettings;
+let S = { ...GS.DEFAULTS };   // the open guide's settings
 let guide = null, steps = [], video = null, urls = [];
 
-// ---------- settings ----------
+// ---------- settings (per guide) ----------
 function applySettings() {
-  localStorage.setItem('gr-settings', JSON.stringify(S));
   document.documentElement.style.setProperty('--box', S.color);
   document.documentElement.style.setProperty('--boxw', S.width + 'px');
-  $('#color').value = S.color; $('#width').value = String(S.width); $('#crop').checked = S.crop; $('#numbers').checked = S.numbers; $('#vmode').value = S.vmode;
+  setControls(S);
 }
-$('#color').oninput = e => { S.color = e.target.value; applySettings(); };
-$('#width').onchange = e => { S.width = +e.target.value; applySettings(); };
-$('#crop').onchange = e => { S.crop = e.target.checked; applySettings(); };
-$('#numbers').onchange = e => { S.numbers = e.target.checked; applySettings(); };
-$('#vmode').onchange = async e => {
-  S.vmode = e.target.value; applySettings();
-  for (const st of steps) if (hasValue(st) && st.vmode !== S.vmode) { setMode(st, S.vmode); await save(st); }
-  renderSteps();
-};
+const setControls = GS.bind(document, S, (key, value) => askToChange(key, value));
+
+// changing a setting rewrites the whole guide, so ask first
+function askToChange(key, value) {
+  if (!guide || S[key] === value) return;
+  const dlg = $('#confirm');
+  const many = key === 'vmode' ? steps.filter(hasValue).length : steps.filter(s => s.img).length;
+  $("#cf-what").textContent = `Change “${guide.title}”: ${GS.describe(key, value)}?`;
+  $('#cf-detail').textContent = key === 'vmode'
+    ? `${many} step${many === 1 ? '' : 's'} with typed text or a list choice will be reworded. Any changes you made by hand to those sentences may be lost. This can't be undone.`
+    : `All ${many} picture${many === 1 ? '' : 's'} in this guide will change, in the editor and in every export. There's no undo for this: to go back you'd have to change the setting again.`;
+  $('#cf-default').checked = true;
+  dlg.returnValue = '';
+  dlg.onclose = async () => {
+    if (dlg.returnValue !== 'apply') { setControls(S); return; }   // put the control back
+    S = { ...S, [key]: value };
+    guide.settings = GS.pick(S);
+    await db.put('guides', guide);
+    if ($('#cf-default').checked) await GS.saveDefaults(S);
+    if (key === 'vmode') for (const st of steps) if (hasValue(st) && st.vmode !== S.vmode) { setMode(st, S.vmode); await save(st); }
+    applySettings();
+    renderSteps();
+    toast('Guide updated');
+  };
+  dlg.showModal();
+}
 
 // ---------- typed values: exact / example / general ----------
 const hasValue = st => (st.vkind === 'type' || st.vkind === 'choose') && st.value;
@@ -63,6 +80,10 @@ async function openGuide() {
   document.title = guide.title + ' · Guide Recorder';
   $('#title').value = guide.title || '';
   $('#intro').value = guide.intro || '';
+  // a guide keeps its own settings; older guides take the current defaults once
+  if (!guide.settings) { guide.settings = GS.pick(await GS.loadDefaults()); await db.put('guides', guide); }
+  S = { ...GS.DEFAULTS, ...guide.settings };
+  applySettings();
   steps = await db.steps(guide.id);
   // newly recorded values arrive exact: switch them to the chosen default
   for (const st of steps) if (hasValue(st) && !st.vmode) { setMode(st, S.vmode); await save(st); }
@@ -85,8 +106,10 @@ function renderVideo() {
   const src = blobUrl(video.blob);
   el.innerHTML = `<video controls src="${src}"></video><div class="row"><span>Screen recording · use ▶ on a step to jump to it</span><span style="flex:1"></span><a download="${fileName(guide.title, 'webm')}" href="${src}"><button>Download video</button></a></div>`;
 }
-if (hasChrome) chrome.runtime.onMessage.addListener(async m => {
-  if (m.type === 'video-saved' && guide && m.guideId === guide.id) { video = await db.get('videos', guide.id); renderVideo(); renderSteps(); }
+// not async: a listener that returns a promise answers messages meant for the background (Start, Pause, status)
+if (hasChrome) chrome.runtime.onMessage.addListener(m => {
+  if (m.type === 'video-saved' && guide && m.guideId === guide.id)
+    db.get('videos', guide.id).then(v => { video = v; renderVideo(); renderSteps(); });
 });
 
 // ---------- steps ----------
@@ -271,5 +294,4 @@ $('#xdel').onclick = async () => {
   openGuide();
 };
 
-applySettings();
 openGuide();

@@ -49,7 +49,7 @@ async function ensureOffscreen() {
   await chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['USER_MEDIA'], justification: 'Record a video of the tab while a guide is recorded' });
 }
 
-async function start({ tabId, title, video }) {
+async function start({ tabId, title, video, settings }) {
   await load();
   if (st.rec) return { ok: false, error: 'Already recording' };
   // all-sites access is asked for once, from the popup's Start button (Chrome needs it to take screenshots)
@@ -63,7 +63,9 @@ async function start({ tabId, title, video }) {
     try { streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id }); }
     catch (e) { return { ok: false, error: 'Could not start the video: ' + e.message }; }
   }
-  const g = { id: crypto.randomUUID(), title: title || tab.title || 'New guide', intro: '', created: Date.now(), startUrl: tab.url, video: !!streamId };
+  const g = { id: crypto.randomUUID(), title: title || tab.title || 'New guide', intro: '', created: Date.now(), startUrl: tab.url, video: !!streamId,
+    // the popup sends its settings; the keyboard shortcut uses the saved defaults
+    settings: settings || (await chrome.storage.local.get('defaults')).defaults || null };
   await db.put('guides', g);
   st = { rec: true, paused: false, guideId: g.id, tabId: tab.id, windowId: tab.windowId, count: 0, startedAt: Date.now(), pausedMs: 0, pauseAt: 0, lastStepId: null, recent: [] };
   if (streamId) {

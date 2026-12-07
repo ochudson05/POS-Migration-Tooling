@@ -8,7 +8,7 @@ import json, os, zipfile
 
 STORE = os.path.dirname(os.path.abspath(__file__))
 EXT = os.path.dirname(STORE)
-FILES = ["manifest.json", "background.js", "content.js", "wording.js", "db.js", "export.js",
+FILES = ["manifest.json", "background.js", "content.js", "wording.js", "settings.js", "db.js", "export.js",
          "editor.html", "editor.js", "popup.html", "popup.js", "offscreen.html", "offscreen.js",
          "icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-128.png"]
 

@@ -13,6 +13,14 @@
   .status { font-size: 15px; padding: 10px; border-radius: 6px; background: #e11d2e18; text-align: center; }
   .hint, .err { font-size: 12px; opacity: .75; margin: 10px 0 0; }
   .err { color: var(--red); opacity: 1; }
+  .set { border: 1px solid #8886; border-radius: 8px; padding: 4px 10px 6px; margin: 10px 0 2px; }
+  .set legend { font-size: 12px; opacity: .75; padding: 0 4px; }
+  .set label { margin: 5px 0; }
+  .set .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .set .row span { flex: 1; }
+  .set select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
+  .set select option { color: #000; }
+  .set input[type=color] { width: 30px; height: 26px; padding: 0; border: 1px solid #8886; border-radius: 6px; background: none; }
   [hidden] { display: none !important; }
 </style></head>
 <body>
@@ -20,6 +28,13 @@
   <div id="idle">
     <input type="text" id="title" placeholder="Guide name, e.g. How to add a product">
     <label><input type="checkbox" id="video"> Also record a video of the tab</label>
+    <fieldset class="set" id="settings">
+      <legend>Guide settings</legend>
+      <div class="row"><span>Box</span><input type="color" id="color" title="Box colour"><select id="width"><option value="2">Thin</option><option value="3">Medium</option><option value="4">Thick</option><option value="6">Extra thick</option></select></div>
+      <label><input type="checkbox" id="crop"> Zoom to box</label>
+      <label><input type="checkbox" id="numbers"> Numbers on box</label>
+      <div class="row"><span>Typed values</span><select id="vmode"><option value="exact">Exact</option><option value="example">Example</option><option value="general">Hidden</option></select></div>
+    </fieldset>
     <button class="main" id="start">Start recording</button>
     <button id="library">Open my guides</button>
     <p class="hint">Every click on this tab becomes a step with a screenshot and a red box. Typing in a field is added to that step. Password fields are never recorded.<br>Shortcuts: Alt+Shift+R start/stop, Alt+Shift+P pause.</p>
@@ -30,5 +45,6 @@
     <button class="main" id="stop">Stop and edit the guide</button>
   </div>
   <p class="err" id="err" hidden></p>
+  <script src="settings.js"></script>
   <script src="popup.js"></script>
 </body></html>
