@@ -1416,6 +1416,31 @@ body.kr-dragging #lx-routing [data-drop]{outline:1px dashed color-mix(in srgb,va
 .kr-tag.ok{color:var(--ok);border-color:var(--ok)}.kr-tag.warn{color:var(--warn);border-color:var(--warn)}
 .kr-rev{border:1px solid var(--warn);border-radius:10px;padding:8px 12px;display:grid;gap:6px;background:color-mix(in srgb,var(--warn) 6%,var(--card))}
 .kr-rev ul{margin:0;padding-left:18px;font-size:.85rem;max-height:220px;overflow:auto}
+.kr-also{color:var(--muted);font-weight:500}.kr-chip[data-sel] .kr-also{color:inherit}.kr-multi{font-size:.75rem;margin-left:4px}
+.kr-mode button{padding:4px 10px}
+.kr-gmode{grid-template-columns:minmax(0,1fr) minmax(220px,300px)}
+.kr-gcol{min-width:0}.kr-gtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.kr-gtop h2{margin:0;flex:1 1 auto}
+.kr-gtop input[type=search]{min-width:200px;flex:1 1 220px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:.88rem}
+.kr-gtop button{display:inline-flex;gap:6px;align-items:center}.kr-gtop .ic{width:15px;height:15px}
+.kr-ghelp{font-size:.84rem;margin:0 0 8px}
+.kr-gwrap{overflow:auto;max-height:calc(100vh - var(--kr-top,80px) - 60px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kr-gt{border-collapse:separate;border-spacing:0;width:100%;font-size:.84rem}
+.kr-gt th,.kr-gt td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.kr-gt th[scope=row],.kr-gt th[scope=rowgroup],.kr-gt .kr-gp{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;white-space:normal;min-width:180px}
+.kr-gt thead th{position:sticky;top:0;background:var(--bg);z-index:2;vertical-align:bottom;font-weight:700}
+.kr-gt thead .kr-gp{z-index:3;background:var(--bg)}
+.kr-gt thead small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;max-width:130px;margin:0 auto;white-space:normal}
+.kr-gh{display:block}
+.kr-gt th[scope=row]{font-weight:500}
+.kr-gc th,.kr-gc td{background:color-mix(in srgb,var(--accent) 7%,var(--card))!important;font-weight:700}
+.kr-gc .kr-tw{vertical-align:middle;margin-right:2px}
+.kr-gt input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
+.kr-gm th[scope=row]{box-shadow:inset 3px 0 0 var(--accent)}
+.kr-g0 th[scope=row]{box-shadow:inset 3px 0 0 var(--bad)}
+.kr-gs{text-align:left!important;color:var(--muted);font-size:.78rem;white-space:normal!important;min-width:120px}
+.kr-bad-t{color:var(--bad);font-weight:600}
+.kr-gt tbody tr:hover th,.kr-gt tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+@media (max-width:1000px){.kr-gmode{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -8929,7 +8954,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const venue=()=>OV&&OV.active?OV.active():null;
 
 /* ---------- state ---------- */
-let VID=null,F=null,X={extra:[]},LOCAL=[],UNDO=[],SEL=null,COPY=false,OPEN=new Set(),MSG='',DIRTY=false;
+let VID=null,F=null,X={extra:[]},LOCAL=[],UNDO=[],SEL=null,COPY=false,OPEN=new Set(),MSG='',DIRTY=false,MODE=LS.get('kr-view','prof'),FIND='',SHUT=new Set();
 // F = the uploaded import: {name,ext,sheet,pre:[rows above the header],head:[...],rows:[[...]]}
 const dkey=()=>'kr-draft:'+(VID||'_');
 function load(){VID=(OV&&OV.activeId)||'';LINK=null;LINKFOR=null;const d=LS.get(dkey(),null);F=d&&d.F||null;X=d&&d.X||{extra:[]};if(!Array.isArray(X.extra))X.extra=[];
@@ -9089,13 +9114,15 @@ function linkHtml(I,sc){const a=venue();if(!hosted()||!a)return'';loadLink();
 /* ---------- drawing ---------- */
 const catsOf=list=>{const m=new Map();list.forEach(it=>{(m.get(it.cat)||m.set(it.cat,[]).get(it.cat)).push(it)});return[...m].sort((a,b)=>a[0].localeCompare(b[0]))};
 const selAttr=id=>' data-drag="'+esc(id)+'" tabindex="0" role="button" aria-pressed="'+(SEL===id)+'"'+(SEL===id?' data-sel=""':'');
-function itemList(list,prof,ro){return catsOf(list).map(([cat,its])=>{const ok='c|'+prof+'|'+cat,open=OPEN.has(ok),n=its.reduce((s,x)=>s+x.n,0);
+function itemList(list,prof,ro){return catsOf(list).map(([cat,its])=>{const ok='c|'+prof+'|'+cat,open=OPEN.has(ok),n=its.reduce((s,x)=>s+x.n,0),multi=prof?its.filter(x=>x.pp.length>1).length:0;
   return'<li class="kr-cat"><div class="kr-catrow"><button type="button" class="kr-tw" data-open="'+esc(ok)+'" aria-expanded="'+open+'" aria-label="Show products in '+esc(cat)+'">'+IC('chevron-right')+'</button>'+
-    '<span class="kr-chip kr-catchip"'+(ro?'':selAttr(enc('ct',prof,cat)))+'>'+esc(cat)+' <small>'+n+'</small></span></div>'+
-    (open?'<ul class="kr-prods">'+its.map(it=>'<li><span class="kr-chip kr-prod"'+(ro?'':selAttr(enc('pr',prof,it.k)))+' title="'+esc(it.pp.join(', ')||'no printer profile')+'">'+esc(it.name)+(it.pp.length>1?' <small>+'+(it.pp.length-1)+'</small>':'')+'</span></li>').join('')+'</ul>':'')+'</li>'}).join('')}
+    '<span class="kr-chip kr-catchip"'+(ro?'':selAttr(enc('ct',prof,cat)))+'>'+esc(cat)+' <small>'+n+'</small></span>'+(multi?'<small class="kr-muted kr-multi" title="Products here that also go to another printer profile">'+multi+' also elsewhere</small>':'')+'</div>'+
+    (open?'<ul class="kr-prods">'+its.map(it=>'<li><span class="kr-chip kr-prod"'+(ro?'':selAttr(enc('pr',prof,it.k)))+' title="'+esc(it.pp.join(', ')||'no printer profile')+'">'+esc(it.name)+(it.pp.length>1?' <small class="kr-also">+ '+esc(it.pp.filter(x=>fold(x)!==fold(prof)).join(', '))+'</small>':'')+'</span></li>').join('')+'</ul>':'')+'</li>'}).join('')}
 function draw(){if(view()!=='routing')return;const el=g('vr-routing');if(!el)return;
   if(OV&&(OV.activeId||'')!==VID)load();
-  const ae=document.activeElement;if(ae&&el.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){DIRTY=true;return}DIRTY=false;
+  // don't redraw under someone typing (a tick box or button is fine: the grid puts the focus back)
+  const ae=document.activeElement;if(ae&&el.contains(ae)&&ae.matches('input:not([type=checkbox]),select,textarea')){DIRTY=true;return}DIRTY=false;
+  const refocus=ae&&el.contains(ae)&&ae.dataset.gk?ae.dataset.gk:'';
   const a=venue(),I=items(),sc=screens(),P=profiles(I,sc),ch=checks(I,P,sc),ro=readOnly(),nopp=I?I.list.filter(it=>!it.pp.length):[];
   const head='<div class="kr-head"><div><h1>KDS routing'+(a?': '+esc(a.name):'')+'</h1><p class="vs-sub">Drag products and categories between <b>printer profiles</b>, and drag profiles onto <b>KDS screens</b>. '+
     'Each screen shows every product that carries one of its profiles. '+(a?'Screens are the venue’s KDS devices in the Setup Tracker; changes here save there too.':'No venue picked, so screens are kept in this browser only.')+'</p></div></div>';
@@ -9104,6 +9131,7 @@ function draw(){if(view()!=='routing')return;const el=g('vr-routing');if(!el)ret
     (F?'<span class="kr-file" title="'+esc(F.name)+'">'+esc(F.name)+' · '+plural(I.list.length,'product')+(I.mods?' · '+plural(I.mods,'modifier')+' skipped':'')+'</span><button type="button" class="lx-sec" data-k="clear" title="Forget this import">'+IC('x')+'</button>':
       I?'<span class="kr-file kr-muted">Showing categories from the converter’s last menu. Upload the import to move products.</span>':'<span class="kr-file kr-muted">Upload the Oolio One import (or a Products-app export). Or drop the file anywhere here.</span>')+
     '<span class="kr-sp"></span>'+
+    (I&&!I.ro?'<div class="kr-seg kr-mode" role="group" aria-label="View">'+[['prof','By profile'],['grid','Product grid']].map(([k,t])=>'<button type="button" data-k="mode" data-m="'+k+'" aria-pressed="'+(MODE===k)+'">'+t+'</button>').join('')+'</div>':'')+
     '<label class="kr-copy" title="On: dropping adds a profile and keeps the old one. Ctrl while dropping does the same."><input type="checkbox" id="kr-copy"'+(COPY?' checked':'')+'> Copy, don’t move</label>'+
     '<button type="button" class="lx-sec" data-k="undo"'+(UNDO.length?'':' disabled')+'>'+IC('undo-2')+'Undo</button>'+
     '<button type="button" data-k="dlimp"'+(F?'':' disabled')+'>'+IC('file-check')+'Download import</button>'+
@@ -9137,7 +9165,25 @@ function draw(){if(view()!=='routing')return;const el=g('vr-routing');if(!el)ret
     '<li class="kr-add kr-addscr" data-drop="'+esc(enc('newscr'))+'" tabindex="-1"><button type="button" class="lx-sec" data-k="addscr"'+(ro?' disabled':'')+'>'+IC('plus')+'Add KDS screen</button><small class="kr-muted">or drop a profile here</small></li></ul>'+
     (a?'<p class="kr-muted kr-foot">'+IC('info')+'Screen names, locations and removals also change the venue’s devices. <button type="button" class="kr-link" data-k="hw">Open devices in the Setup Tracker</button></p>':'')+'</section>';
   const bar=document.querySelector('.lx-bar');rv.style.setProperty('--kr-top',((bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+8)+'px');
-  el.innerHTML=head+file+chk+linkHtml(I,sc)+'<div class="kr-grid">'+left+right+'</div>'+(SEL?'<p class="kr-selbar" role="status">Picked up '+esc(dec(SEL).slice(-1)[0])+'. Click where it goes, or press Esc.</p>':'')}
+  const grid=MODE==='grid'&&I&&!I.ro;
+  el.innerHTML=head+file+chk+linkHtml(I,sc)+(grid?'<div class="kr-grid kr-gmode">'+gridHtml(I,P,sc)+right+'</div>':'<div class="kr-grid">'+left+right+'</div>')+(SEL?'<p class="kr-selbar" role="status">Picked up '+esc(dec(SEL).slice(-1)[0])+'. Click where it goes, or press Esc.</p>':'');
+  if(grid){el.querySelectorAll('input[data-mixed]').forEach(x=>{x.indeterminate=true});if(refocus){const f=el.querySelector('[data-gk="'+CSS.escape(refocus)+'"]');if(f)f.focus()}}}
+/* the product grid: one row per product, a tick box per printer profile, so a product can have as many as it needs.
+   A category row's tick box sets or clears that profile for every product in it (a dash = some of them). */
+function gridHtml(I,P,sc){const q=fold(FIND),list=q?I.list.filter(it=>fold(it.name).includes(q)||fold(it.cat).includes(q)||it.pp.some(p=>fold(p).includes(q))):I.list;
+  const onScr=pp=>sc.filter(s=>pp.some(p=>has(s.pp,p))).map(s=>s.name);
+  const head='<thead><tr><th scope="col" class="kr-gp">Product</th>'+P.map(p=>'<th scope="col"><span class="kr-gh">'+esc(p.n)+'</span><small>'+(p.screens.length?esc(p.screens.map(s=>s.name).join(', ')):'no screen')+'</small></th>').join('')+'<th scope="col" class="kr-gs">Shows on</th></tr></thead>';
+  const body=catsOf(list).map(([cat,its])=>{const shut=SHUT.has(cat)&&!q;
+    const crow='<tr class="kr-gc"><th scope="rowgroup"><button type="button" class="kr-tw" data-k="shut" data-c="'+esc(cat)+'" aria-expanded="'+!shut+'">'+IC('chevron-right')+'</button>'+esc(cat)+' <small class="kr-muted">'+its.length+'</small></th>'+
+      P.map(p=>{const n=its.filter(it=>has(it.pp,p.n)).length;return'<td><input type="checkbox" data-gk="'+esc(enc('gc',cat,p.n))+'" aria-label="'+esc(p.n)+' for every product in '+esc(cat)+'"'+(n===its.length?' checked':'')+(n&&n<its.length?' data-mixed=""':'')+'></td>'}).join('')+'<td></td></tr>';
+    return'<tbody>'+crow+(shut?'':its.map(it=>'<tr class="'+(it.pp.length>1?'kr-gm':'')+(it.pp.length?'':' kr-g0')+'"><th scope="row">'+esc(it.name)+(it.pp.length>1?' <small class="kr-also">'+it.pp.length+' profiles</small>':'')+'</th>'+
+      P.map(p=>'<td><input type="checkbox" data-gk="'+esc(enc('gi',it.k,p.n))+'" aria-label="'+esc(p.n)+' for '+esc(it.name)+'"'+(has(it.pp,p.n)?' checked':'')+'></td>').join('')+
+      '<td class="kr-gs">'+(it.pp.length?esc(onScr(it.pp).join(', ')||'no screen'):'<span class="kr-bad-t">nothing</span>')+'</td></tr>').join(''))+'</tbody>'}).join('');
+  return'<section class="kr-col kr-gcol" aria-label="Product grid"><div class="kr-gtop"><h2>Products and printer profiles</h2>'+
+    '<input type="search" id="kr-find" value="'+esc(FIND)+'" placeholder="Find a product, category or profile" aria-label="Find a product">'+
+    '<button type="button" class="lx-sec" data-k="addprof">'+IC('plus')+'New profile</button></div>'+
+    '<p class="kr-muted kr-ghelp">Tick every printer profile a product prints to. Ticking two sends it to both, for example a prep station and the pass. A category’s tick box does the whole category.</p>'+
+    (list.length?'<div class="kr-gwrap"><table class="kr-gt">'+head+body+'</table></div>':'<p class="kr-empty">No products match.</p>')+'</section>'}
 
 /* ---------- events ---------- */
 rv.addEventListener('click',async e=>{if(Date.now()<NOCLICK){e.preventDefault();e.stopPropagation();return}
@@ -9156,6 +9202,8 @@ rv.addEventListener('click',async e=>{if(Date.now()<NOCLICK){e.preventDefault();
     else if(k==='addprof'){const n=clean(prompt('Name of the new printer profile (as in Back Office, Settings > Hardware > Printing):',''));if(n){snap();if(!has(X.extra,n))X.extra.push(n);persist();draw()}}
     else if(k==='ren')renameProfile(p);
     else if(k==='send')sendLink();
+    else if(k==='mode'){MODE=b.dataset.m;LS.set('kr-view',MODE);SEL=null;draw()}
+    else if(k==='shut'){const c=b.dataset.c;SHUT.has(c)?SHUT.delete(c):SHUT.add(c);draw()}
     else if(k==='relink'){MSG='';loadLink(true)}
     else if(k==='apply'){const r=LINK&&LINK.kdsRevisions;if(r&&r.length)applyRev(r[r.length-1])}
     else if(k==='dismiss'){const r=LINK&&LINK.kdsRevisions,a=venue();if(r&&r.length&&a){LS.set('kr-applied:'+a.id,r[r.length-1].at);draw()}}
@@ -9175,8 +9223,13 @@ rv.addEventListener('keydown',e=>{if(view()!=='routing')return;
   if(e.key==='Enter'&&e.target.matches('input[data-f]'))e.target.blur()});
 rv.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='kr-copy'){COPY=t.checked;return}
+  if(t.dataset.gk){const [k,a1,p]=dec(t.dataset.gk),I=items();if(!I||I.ro)return;
+    const its=k==='gc'?I.list.filter(it=>it.cat===a1):[I.map.get(a1)].filter(Boolean);if(!its.length)return;snap();
+    its.forEach(it=>{if(t.checked){if(!has(it.pp,p))setPP(it,it.pp.concat([p]))}else if(has(it.pp,p))setPP(it,without(it.pp,p))});persist();
+    MSG=(t.checked?'Added ':'Took ')+(k==='gc'?plural(its.length,'product')+' in '+a1:'“'+its[0].name+'”')+(t.checked?' to ':' off ')+p+'.';draw();return}
   if(t.id==='kr-file'&&t.files[0]){await upload(t.files[0]);t.value='';return}
   if(t.dataset.f){const i=+t.dataset.i,f=t.dataset.f,v=clean(t.value);snap();changeScreens(L=>{if(L[i])L[i][f]=v});}});
+rv.addEventListener('input',e=>{if(e.target.id!=='kr-find')return;FIND=e.target.value;clearTimeout(rv._ft);rv._ft=setTimeout(()=>{const pos=e.target.selectionStart;const t=document.activeElement;t.blur();draw();const f=g('kr-find');if(f){f.focus();try{f.setSelectionRange(pos,pos)}catch(x){}}},250)});
 rv.addEventListener('focusout',()=>{if(DIRTY)setTimeout(()=>{const ae=document.activeElement;if(!(ae&&rv.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))draw()},0)});
 // a file dropped anywhere on the view
 rv.addEventListener('dragover',e=>{if(view()==='routing'&&[...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files')){e.preventDefault();rv.classList.add('kr-filedrop')}});

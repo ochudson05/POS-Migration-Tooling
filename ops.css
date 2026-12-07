@@ -211,3 +211,28 @@ body.kr-dragging #lx-routing [data-drop]{outline:1px dashed color-mix(in srgb,va
 .kr-tag.ok{color:var(--ok);border-color:var(--ok)}.kr-tag.warn{color:var(--warn);border-color:var(--warn)}
 .kr-rev{border:1px solid var(--warn);border-radius:10px;padding:8px 12px;display:grid;gap:6px;background:color-mix(in srgb,var(--warn) 6%,var(--card))}
 .kr-rev ul{margin:0;padding-left:18px;font-size:.85rem;max-height:220px;overflow:auto}
+.kr-also{color:var(--muted);font-weight:500}.kr-chip[data-sel] .kr-also{color:inherit}.kr-multi{font-size:.75rem;margin-left:4px}
+.kr-mode button{padding:4px 10px}
+.kr-gmode{grid-template-columns:minmax(0,1fr) minmax(220px,300px)}
+.kr-gcol{min-width:0}.kr-gtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.kr-gtop h2{margin:0;flex:1 1 auto}
+.kr-gtop input[type=search]{min-width:200px;flex:1 1 220px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:.88rem}
+.kr-gtop button{display:inline-flex;gap:6px;align-items:center}.kr-gtop .ic{width:15px;height:15px}
+.kr-ghelp{font-size:.84rem;margin:0 0 8px}
+.kr-gwrap{overflow:auto;max-height:calc(100vh - var(--kr-top,80px) - 60px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kr-gt{border-collapse:separate;border-spacing:0;width:100%;font-size:.84rem}
+.kr-gt th,.kr-gt td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.kr-gt th[scope=row],.kr-gt th[scope=rowgroup],.kr-gt .kr-gp{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;white-space:normal;min-width:180px}
+.kr-gt thead th{position:sticky;top:0;background:var(--bg);z-index:2;vertical-align:bottom;font-weight:700}
+.kr-gt thead .kr-gp{z-index:3;background:var(--bg)}
+.kr-gt thead small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;max-width:130px;margin:0 auto;white-space:normal}
+.kr-gh{display:block}
+.kr-gt th[scope=row]{font-weight:500}
+.kr-gc th,.kr-gc td{background:color-mix(in srgb,var(--accent) 7%,var(--card))!important;font-weight:700}
+.kr-gc .kr-tw{vertical-align:middle;margin-right:2px}
+.kr-gt input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
+.kr-gm th[scope=row]{box-shadow:inset 3px 0 0 var(--accent)}
+.kr-g0 th[scope=row]{box-shadow:inset 3px 0 0 var(--bad)}
+.kr-gs{text-align:left!important;color:var(--muted);font-size:.78rem;white-space:normal!important;min-width:120px}
+.kr-bad-t{color:var(--bad);font-weight:600}
+.kr-gt tbody tr:hover th,.kr-gt tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+@media (max-width:1000px){.kr-gmode{grid-template-columns:1fr}}
