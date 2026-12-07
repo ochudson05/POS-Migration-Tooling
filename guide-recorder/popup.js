@@ -1,7 +1,9 @@
 const $ = id => document.getElementById(id);
-const ask = m => chrome.runtime.sendMessage(m);
+// the background may not answer (just reloaded, or starting up): treat that as "not recording"
+const ask = m => chrome.runtime.sendMessage(m).catch(() => null);
 
 function show(st) {
+  st = st || { rec: false };
   $('idle').hidden = !!st.rec;
   $('rec').hidden = !st.rec;
   if (st.rec) {
@@ -37,7 +39,7 @@ $('start').onclick = async () => {
 };
 $('title').oninput = () => localStorage.setItem('lastTitle', $('title').value);
 $('pause').onclick = async () => {
-  const st = await ask({ type: 'status' });
+  const st = (await ask({ type: 'status' })) || {};
   show(await ask({ type: st.paused ? 'resume' : 'pause' }));
 };
 $('stop').onclick = async () => { await ask({ type: 'stop' }); window.close(); };

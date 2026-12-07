@@ -1,11 +1,27 @@
 // Injected into the tab being recorded (after wording.js). Each click becomes a step: where the button is and what to call it.
 // The background takes the screenshot; this script only reads the page.
 (() => {
-  if (window.__guideRecorder) return;
-  window.__guideRecorder = true;
+  // A copy injected earlier may still be here: from this same recording (page re-injected) or from before the
+  // extension was reloaded or updated, when it can no longer talk to the extension. Replace it either way.
+  if (window.__guideRecorder && window.__guideRecorder.stop) window.__guideRecorder.stop();
 
   const W = globalThis.GuideWording;
-  const send = m => chrome.runtime.sendMessage(m).catch(() => null);
+  let stopped = false;
+  function stop() {
+    stopped = true;
+    document.removeEventListener('pointerdown', onPointer, true);
+    document.removeEventListener('change', onChange, true);
+  }
+  window.__guideRecorder = { stop };
+  // after a reload/update, chrome.runtime.sendMessage throws "Extension context invalidated" straight away
+  // (not as a rejected promise): go quiet instead of throwing on every click
+  const send = m => {
+    if (stopped) return Promise.resolve(null);
+    try {
+      if (!chrome.runtime || !chrome.runtime.id) { stop(); return Promise.resolve(null); }
+      return chrome.runtime.sendMessage(m).catch(e => { if (/context invalidated/i.test(e && e.message)) stop(); return null; });
+    } catch { stop(); return Promise.resolve(null); }
+  };
   const CLICKABLE = 'button,a[href],input,select,textarea,label,summary,[role=button],[role=link],[role=tab],[role=menuitem],' +
     '[role=menuitemcheckbox],[role=option],[role=checkbox],[role=radio],[role=switch],[role=combobox],[role=treeitem],[onclick],[contenteditable=""],[contenteditable=true]';
   const ICONISH = 'svg,i,[class*="icon"],[class*="Icon"],[class*="material-symbols"],[class*="mdi"],[class^="fa"],[class*=" fa-"],[class^="bi-"],[class*=" bi-"],[data-icon]';
@@ -163,17 +179,18 @@
     setTimeout(() => d.remove(), 700);
   }
 
-  document.addEventListener('pointerdown', e => {
+  function onPointer(e) {
     if (!e.isTrusted || e.button !== 0) return;
     const el = pick(e.target);
     if (!el || el === document.documentElement) return;
     const kind = kindOf(el), label = labelOf(el), rect = rectOf(el, e.clientX, e.clientY);
     send({ type: 'step', key: keyOf(el), kind, label, text: phrase(kind, label, el, rect), rect, vw: innerWidth, url: location.href, title: document.title })
       .then(r => { if (r && r.ok) flash(el); });
-  }, true);
+  }
+  document.addEventListener('pointerdown', onPointer, true);
 
   // typing into a field or choosing from a list: update the click step (or add one if they tabbed in)
-  document.addEventListener('change', e => {
+  function onChange(e) {
     if (!e.isTrusted) return;
     const el = e.target;
     const kind = kindOf(el);
@@ -189,5 +206,6 @@
     const value = clean(el.isContentEditable ? el.innerText : el.value);
     if (!value) return send({ ...base, vkind: null, value: null, text: label ? `Clear the **${label}** field` : 'Clear the box' });
     send({ ...base, vkind: 'type', value, text: W.valueText({ vkind: 'type', value, field: label }, 'exact') });
-  }, true);
+  }
+  document.addEventListener('change', onChange, true);
 })();
