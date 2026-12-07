@@ -438,7 +438,7 @@ const llocal={key:'st-log',all(){try{return JSON.parse(ls.get(this.key)||'{}')}c
   put(id,lid,d){const a=this.all(),m=(a[id]=a[id]||{});m[lid]=d;Object.keys(m).sort((x,y)=>m[y].at-m[x].at).slice(300).forEach(k=>delete m[k]);try{ls.set(this.key,JSON.stringify(a))}catch(e){}},
   del(id){const a=this.all();if(a[id]){delete a[id];ls.set(this.key,JSON.stringify(a))}}};
 const NOLOG=new Set(['updatedAt','updatedBy','lookupQ','menuWatch','menuLog','group','createdAt','createdBy']);
-const TOOLOF={'':'Home',venues:'Venues',converter:'Menu Converter',photos:'Photo Finder',venue:'Restaurant Lookup',setup:'Setup Tracker',training:'Training Session',word:'Image to Word',hypercare:'Hypercare',team:'Team',workload:'Team',metrics:'Team'};
+const TOOLOF={'':'Home',venues:'Venues',converter:'Menu Converter',photos:'Photo Finder',venue:'Restaurant Lookup',setup:'Setup Tracker',training:'Training Session',word:'Image to Word',hypercare:'Hypercare',team:'Team',routing:'KDS routing',workload:'Team',metrics:'Team'};
 const jclone=v=>v==null?null:JSON.parse(JSON.stringify(v));
 const plainObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function prevOf(o,p){const r={};for(const[k,v]of Object.entries(p)){if(NOLOG.has(k))continue;const ov=o?o[k]:undefined;r[k]=plainObj(v)&&plainObj(ov)?prevOf(ov,v):ov===undefined?null:jclone(ov)}return r}

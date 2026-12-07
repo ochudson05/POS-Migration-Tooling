@@ -47,7 +47,7 @@ function draw(){const a=OV.active();if(!a||view()!==''){rec.hidden=true;return}r
     btn('converter',m?'Open converter':'Convert menu',!!m)));
   L.push(card('t-setup','printer','Hardware and routing',(devs.length||prns.length?'<p><b>'+devs.length+'</b> device'+(devs.length===1?'':'s')+' · <b>'+prns.length+'</b> docket printer'+(prns.length===1?'':'s')+' · <b>'+rt.kds.length+'</b> KDS screen'+(rt.kds.length===1?'':'s')+'</p>':'<p class="lx-muted">No devices or printers listed yet.</p>')+
       (m&&prns.length?'<p>'+(rt.issues?tag(plural(rt.none.length+rt.unknown.length,'routing gap'),'warn'):tag('Every category prints somewhere','ok'))+(rt.nofb.length?' '+tag(plural(rt.nofb.length,'printer')+' without a fallback','warn'):'')+'</p>':''),
-    btn('routing','Routing map',!m||!prns.length?1:0)+btn('hw','Devices',1)));
+    btn('routing','KDS routing',!m||!prns.length?1:0)+btn('hw','Devices',1)));
   L.push(card('t-setup','list-checks','Checklist','<p><b>'+pr.done+'</b> of '+pr.total+' steps done'+(late?' · '+tag(plural(late,'overdue step'),'bad'):'')+'</p><p class="lx-muted">'+esc(OV.stage(a.id))+(o.golive?' · go-live '+esc(fmtDate(o.golive)):'')+(o.owner?' · '+esc(o.owner):'')+'</p>',btn('setup','Open checklist',1)));
   L.push(card('t-training','presentation','Training',tp&&(tp.done||tp.finished)?'<p><b>'+(tp.done||0)+'</b> of '+(tp.total||0)+' run-sheet steps covered'+(tp.finished?', finished '+esc(day(tp.finished)):'')+'.</p>'+(tp.open?'<p>'+tag(plural(tp.open,'open action item'),'warn')+'</p>':''):
       '<p class="lx-muted">'+(o.training?'Training booked for '+esc(fmtDate(o.training))+'.':'No training session yet.')+'</p>',btn('training','Training session',1)+btn('cheat','Staff cheat sheet',1)));
@@ -89,37 +89,10 @@ let last='',lastA='';
 function sync(){const a=OV.active(),id=a?a.id:'';if(id!==lastA){lastA=id;PORTAL=null;if(id)loadPortal(id)}
   if(view()!=='')return void(rec.hidden=true);
   const sig=a?JSON.stringify([a.updatedAt,PORTAL&&PORTAL.submittedAt]):'';if(sig===last&&!rec.hidden)return;last=sig;draw()}
-OV.on(()=>{last='';sync()});window.addEventListener('hashchange',()=>{last='';sync();drawRouting()});sync();
+OV.on(()=>{last='';sync()});window.addEventListener('hashchange',()=>{last='';sync()});sync();
 
-/* ---------- routing map (#routing) ---------- */
-// the view's box (#lx-routing) is in the launcher's page (build_apps.py), so the launcher can show and hide it
-const rv=g('lx-routing');
-function drawRouting(){if(!rv)return;if(view()!=='routing')return;const el=g('vr-routing'),a=OV.active();
-  if(!a){el.innerHTML='<h1>Routing map</h1><p class="vs-sub">Pick a venue at the top first.</p>';return}
-  const r=routing(a),m=a.menu;
-  if(!m){el.innerHTML='<h1>Routing map: '+esc(a.name)+'</h1><p class="vs-sub">Convert the venue’s menu first. The map uses the categories and printers from the last download.</p><div class="lx-row"><button type="button" data-rt="converter">Open the converter</button></div>';return}
-  const pname=p=>/^auto/i.test(p)?'Auto (per item: food to the kitchen, drinks to the bar)':p;
-  const kdsFor=p=>{const P=r.known.get(fold(p)),loc=fold((P&&(P._l||P.loc))||'').split('·')[0].trim(),n=fold(p);
-    return r.kds.filter(d=>{const dl=fold(d.loc),dn=fold(d.name);return(loc&&(dl===loc||dn.includes(loc)))||dn.includes(n)||(dl&&n.includes(dl))})};
-  const byP=new Map();r.cats.forEach(c=>{(c.pr.length?c.pr:['']).forEach(p=>{(byP.get(p)||byP.set(p,[]).get(p)).push(c)})});
-  const lanes=[...byP].sort((x,y)=>(x[0]?0:1)-(y[0]?0:1)||x[0].localeCompare(y[0])).map(([p,cs])=>{const P=r.known.get(fold(p)),k=p?kdsFor(p):[],bad=!p||(!/^auto/i.test(p)&&!P);
-    return '<li class="vr-lane'+(bad?' bad':'')+'"><div class="vr-cats">'+cs.map(c=>'<span class="vr-chip">'+esc(c.c||'(no category)')+' <small>'+c.n+'</small></span>').join('')+'</div>'+
-      '<div class="vr-arrow" aria-hidden="true">'+IC('arrow-right')+'</div>'+
-      '<div class="vr-dest"><b>'+IC('printer')+esc(p?pname(p):'No printer')+'</b>'+(P?'<small>'+esc([P.kind,P.loc,P.ip&&P.ip!=='1.1.1.1'?'IP '+P.ip:'',P.fb?'fallback → '+P.fb:'no fallback'].filter(Boolean).join(' · '))+'</small>':
-        p&&!/^auto/i.test(p)?'<small class="vr-bad">Not a printer listed for this venue in the Setup Tracker</small>':!p?'<small class="vr-bad">These categories don’t print a docket anywhere</small>':'')+'</div>'+
-      '<div class="vr-arrow" aria-hidden="true">'+(k.length?IC('arrow-right'):'')+'</div><div class="vr-dest">'+(k.length?k.map(d=>'<b>'+IC('monitor')+esc(d.name)+'</b><small>'+esc([d.profile,d.loc].filter(Boolean).join(' · '))+'</small>').join(''):p?'<small class="lx-muted">No KDS screen at this printer’s location</small>':'')+'</div></li>'}).join('');
-  const prob=[[r.none.length,r.none.length===1?'category with no printer':'categories with no printer','They never reach the kitchen or bar. Set a printer for them in the converter (step 3).',r.none.map(c=>c.c)],
-    [r.unknown.length,r.unknown.length===1?'printer in the menu that isn’t listed for the venue':'printers in the menu that aren’t listed for the venue','Add them to the Setup Tracker’s printers, or change the menu’s printer.',r.unknown],
-    [r.idle.length,r.idle.length===1?'printer nothing is sent to':'printers nothing is sent to','Fine for a spare or receipt printer; otherwise route a category to it.',r.idle],
-    [r.nofb.length,r.nofb.length===1?'printer without a fallback':'printers without a fallback','If one jams, its dockets are lost. Pair it with another printer.',r.nofb]].filter(x=>x[0]);
-  el.innerHTML='<h1>Routing map: '+esc(a.name)+'</h1><p class="vs-sub">Where each menu category prints and which KDS screen shows it. From the menu saved '+esc(day(m.at))+' and the printers and devices in the Setup Tracker. KDS screens are matched to printers by location and name.</p>'+
-    (prob.length?'<div class="vr-probs">'+prob.map(([n,t,h,l])=>'<details class="vr-prob"><summary><b>'+n+'</b> '+esc(t)+'</summary><p class="lx-muted">'+esc(h)+'</p><p>'+l.map(esc).join(', ')+'</p></details>').join('')+'</div>':'<p class="vr-okline">'+IC('circle-check')+'Every category prints somewhere and every printer has a fallback.</p>')+
-    '<div class="vr-lanehead"><span>Menu categories</span><span></span><span>Printer</span><span></span><span>KDS</span></div><ol class="vr-lanes">'+lanes+'</ol>'+
-    '<div class="lx-row" style="margin-top:12px"><button type="button" data-rt="converter" class="lx-sec">Change printers in the converter</button><button type="button" data-rt="hw" class="lx-sec">Edit printers and devices</button><button type="button" data-rt="copy" class="lx-sec">'+IC('copy')+'Copy as text</button></div>'}
-if(rv)rv.addEventListener('click',async e=>{const b=e.target.closest('[data-rt]');if(!b)return;const a=OV.active(),k=b.dataset.rt;
-  if(k==='converter')go('converter');else if(k==='hw'&&a){go('setup');OV.open(a.id)}
-  else if(k==='copy'&&a){const r=routing(a),t=['Routing map: '+a.name,''].concat(r.cats.map(c=>c.c+' ('+c.n+') → '+(c.pr.join(', ')||'NO PRINTER'))).join('\n');try{await navigator.clipboard.writeText(t);b.lastChild.textContent='Copied'}catch(x){prompt('Copy:',t)}}});
-OV.on(()=>drawRouting());
+/* ---------- routing (#routing) ---------- */
+// the KDS routing tool (kds-router.js) draws the #routing view; routing() above still feeds the hub card
 
 /* ---------- email templates ---------- */
 const first=s=>clean(s).split(/\s+/)[0]||'there';

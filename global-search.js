@@ -16,7 +16,7 @@ dlg.innerHTML='<div class="gs-box"><label class="gs-q">'+IC('search')+'<input id
   '<ul id="gs-list" class="gs-list" role="listbox"></ul><p class="gs-foot"><span>↑↓ to move · Enter to open</span><span id="gs-n"></span></p></div>';
 document.body.append(dlg);
 const q=g('gs-q'),list=g('gs-list');let R=[],SEL=0,VAULT=null;
-const EXTRA=[{k:'hypercare',n:'Hypercare',i:'life-buoy'},{k:'team',n:'Team: workload and metrics',i:'users'},{k:'routing',n:'Routing map',i:'route'},{k:'map',n:'Tool map',i:'map'}];
+const EXTRA=[{k:'hypercare',n:'Hypercare',i:'life-buoy'},{k:'team',n:'Team: workload and metrics',i:'users'},{k:'routing',n:'KDS routing: printer profiles to screens',i:'route'},{k:'map',n:'Tool map',i:'map'}];
 async function vault(){if(VAULT||!window.OOLIO_HOSTED||!(window.MH_ME&&window.MH_ME.knowledge))return;VAULT=[];
   try{const r=await fetch('/api/kg/index',{credentials:'same-origin'}),j=await r.json();VAULT=(j.notes||[]).map(n=>({path:n.path,t:n.path.split('/').pop().replace(/\.md$/,''),dir:n.path.split('/').slice(0,-1).join(' / ')}));if(dlg.open)run()}catch(e){}}
 function sources(){const out=[];
