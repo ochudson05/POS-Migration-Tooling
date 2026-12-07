@@ -1099,7 +1099,7 @@ function orgHtml(o,id){const p=progress(o),pp=progress(o,'pre'),tp=progress(o,'t
     '<label class="st-f">Owner (who’s setting it up)<span class="st-row" style="flex-wrap:nowrap;gap:6px"><input id="st-owner" list="st-people" value="'+esc(o.owner||'')+'" placeholder="Name"'+dis+'>'+(READONLY||!ME||isMine(o)?'':'<button type="button" class="st-sec st-sm" data-a="mine" style="white-space:nowrap">Me</button>')+'</span></label>'+
     '<label class="st-f">Venue type<span class="st-row" style="flex-wrap:nowrap;gap:6px"><select id="st-vtype"'+dis+'><option value="">Choose…</option>'+VTYPES.map(([k,t])=>'<option value="'+k+'"'+(o.vtype===k?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+(READONLY||!o.vtype?'':'<button type="button" class="st-sec st-sm" data-a="tpl" title="Fill printers, workflow and profiles for this type of venue" style="white-space:nowrap">Use template</button>')+'</span></label></div>'+peopleList()+
     '<div><div class="st-small st-muted" style="margin-bottom:6px">What was sold</div><div class="st-flags">'+FLAGS.map(([k,t])=>'<label class="st-flag"><input type="checkbox" data-flag="'+k+'"'+(fl[k]?' checked':'')+dis+'> '+esc(t)+'</label>').join('')+'</div></div>'+
-    '<div class="st-tools">'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="fill">Fill from a lookup</button>')+'<button type="button" class="st-sm" data-a="recap">Recap</button><button type="button" class="st-sec st-sm" data-a="pack">Go-live pack</button>'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="guide" title="Fill this venue from a HubSpot setup and training guide (.html)">Import setup guide</button>')+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="brand">'+(o.brand?'Refresh logo and colours':'Get logo and colours')+'</button>')+(window.OOLIO_HOSTED&&!READONLY?'<button type="button" class="st-sec st-sm" data-a="intake">Customer intake link</button>':'')+
+    '<div class="st-tools">'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="fill">Fill from a lookup</button>')+'<button type="button" class="st-sm" data-a="recap">Recap</button><button type="button" class="st-sec st-sm" data-a="ngara" title="Copy a prompt for Ngara (the Oolio One back office AI) that checks the live setup against this record before go-live">Ngara health check</button><button type="button" class="st-sec st-sm" data-a="pack">Go-live pack</button>'+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="guide" title="Fill this venue from a HubSpot setup and training guide (.html)">Import setup guide</button>')+(READONLY?'':'<button type="button" class="st-sec st-sm" data-a="brand">'+(o.brand?'Refresh logo and colours':'Get logo and colours')+'</button>')+(window.OOLIO_HOSTED&&!READONLY?'<button type="button" class="st-sec st-sm" data-a="intake">Customer intake link</button>':'')+
     '<button type="button" class="st-sec st-sm" data-a="expand">Open next steps</button><button type="button" class="st-sec st-sm" data-a="collapse">Close all</button>'+
     (READONLY?'':'<button type="button" class="st-sec st-sm" data-a="delete">Delete</button>')+'</div><div id="st-flash" class="st-msg" style="margin:0"></div>'+lookupPanel(o)+brandPanel(o)+(window.intakePanel?window.intakePanel(o,id):'')+'</div>';
   h+='<div class="st-layout"><nav class="st-nav" aria-label="Sections">';let ph='';
@@ -1478,6 +1478,66 @@ function showRecap(o,text){const t=text||recapText(o),d=g('st-dlg');
       if(dl){try{await dl.save({filename:fn,data:blob});m.textContent='Saved.'}catch(x){if(!x||x.code!=='declined')m.textContent='Couldn’t save ('+((x&&(x.message||x.code))||'error')+').'}}
       else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m.textContent='Saved to Downloads.'}}}}
 
+/* ---------- Ngara health check: a prompt for the Oolio One back office AI that checks the live org against this venue's record before go-live ---------- */
+// What we expect = recapText (which already holds what a Breeze setup guide import filled in) plus the menu's categories and open action items.
+// Ngara reads the org it's opened in, so it checks; it never changes anything. Paste any extra Breeze guide text into the box before copying.
+function ngaraPrompt(o,extra){const fl=o.flags||{},on=k=>!!fl[k],m=o.menu,acts=((o.trs||{}).actions||[]).filter(a=>a&&a.t&&!a.done);
+  const L=['HEALTH CHECK BEFORE GO-LIVE: '+(o.name||'this venue')+(o.golive?' (go-live '+fmtDate(o.golive)+')':''),'',
+  'Check how this organisation is set up in Oolio One against the EXPECTED SETUP at the end of this message. It comes from our setup record and the HubSpot setup and training guide for this venue.','',
+  'RULES',
+  '- Only look and report. Do not change, create, archive or delete anything.',
+  '- Give exact values from the back office. If you cannot see something, write "Not available to me". Never estimate or guess.',
+  '- Give times in the store\'s local time, and say if the organisation timezone is different.',
+  '- If something is in the back office but not in the expected setup, list it too (an extra device, user, printer, payment type or category).',
+  // learnt on Rio Vista (8 Dec): long lists came back cut off, and missing KDS/tables were called problems for a takeaway that never bought them
+  '- If a list is long or comes back cut off, read it again in parts until you have all of it. Say if a list is still incomplete.',
+  '- Only call something missing a problem if the venue bought it. Not bought: '+([['ecom','online store'],['integ','integrations'],['mpos','mPOS'],['kds','kitchen display'],['kiosk','kiosk'],['loyalty','loyalty'],['tables','tables and courses'],['booking','bookings']].filter(([k])=>!on(k)).map(x=>x[1]).join(', ')||'nothing listed')+'.','',
+  // Ngara only sees the organisation it's opened in, so a wrong tenant makes every row meaningless: settle that first
+  'FIRST, CONFIRM THE VENUE',
+  'Say which organisation and store you can see. It is the right venue if the store or organisation name matches "'+clean(o.name)+'"'+
+    [['legal name',val(o,'biz-abn','legal')],['ABN',val(o,'biz-abn','abn')],['address',val(o,'biz-address','address')]].filter(x=>clean(x[1])).map(x=>', or the '+x[0]+' matches "'+clean(x[1])+'"').join('')+
+    '. Small differences such as "Pty Ltd" or "The" do not matter. If it is not the right venue, stop: reply with one line naming what you can see and do not do the checks.','',
+  'CHECK EACH OF THESE',
+  '1. Organisation and store: legal name, ABN, address, phone, email, trading hours, report/shift emails. Say if the legal name or address differs between the business record and the merchant/location settings. Say if the organisation timezone and the store timezone differ (reports use the organisation timezone).',
+  '2. Go-live switches: is the POS activated for the location, is the merchant account live, are refunds turned on, and which order types (dine in, takeaway, pickup, delivery) are active. Flag any order type a channel or menu uses that is not active.',
+  '3. Devices and device profiles: list every device with its name, mode, profile and sales prefix. Every expected device exists with the right name, profile and prefix. Flag duplicate or missing prefixes and devices with no profile. "OOLIO SUPPORT DEVICE" on "OOLIO SUPPORT PROFILE" exists, and say if a support device exists under another name.',
+  '4. Printers and printer profiles: every printer with its IP, whether it is active, and its fallback. Flag inactive printers, especially any used as a fallback or by a printer profile. Which categories print where. Any category or product that prints nowhere.',
+  '5. Payments: payment types turned on, payment terminals connected to which devices, surcharges (MOTO, group, public holiday, card) and their rates, cash rounding'+(on('manual')?', Manual EFTPOS':'')+'.',
+  '6. Products: total products and categories compared with the expected numbers. List products with a $0 or blank price, products with no category or reporting group, duplicate product names, and categories that look like modifiers or leftovers (such as "Modifiers", "Mods", "Uncategorized").',
+  '7. Option groups: for every required option group (minimum above 0), how many options it has, whether it has a default, and which products use it. Flag any required group with no options that is used by a product, because that product cannot be ordered.',
+  '8. Menus: every menu (POS, mPOS, online) with its item count. Every category is on a POS page, products not on any page, empty pages, which menu each device profile uses.',
+  '9. Users and roles: every user with their role. Every expected staff user exists with the right role. Users with owner or admin access. Users not on the expected list.',
+  '10. Trading so far: open shifts, open orders, and test orders or test payments that should be voided or refunded before go-live.'];
+  const x=[];
+  if(on('ecom'))x.push('Online store: published, opening hours, fulfilment settings, online menu published, surcharge.');
+  if(on('integ'))x.push('Integrations (Uber Eats, DoorDash, Doshii, Xero, Deputy and others): which are connected and live, which menu and price list each uses.');
+  if(on('mpos'))x.push('mPOS: device profile and devices, printing, payment terminal pairing.');
+  if(on('kds'))x.push('Kitchen display: screens exist, routing, which categories go to each screen.');
+  if(on('kiosk'))x.push('Kiosk: device profile, menu, payment.');
+  if(on('loyalty'))x.push('Loyalty and gift cards: turned on, earning rules, rewards.');
+  if(on('tables'))x.push('Tables and courses: sections and tables, floor view, courses and auto fire.');
+  if(on('booking'))x.push('Bookings (7Rooms / NowBookIt): connected.');
+  x.forEach((t,i)=>L.push((11+i)+'. '+t));
+  L.push('','HOW TO ANSWER',
+  'One table: Area | Expected | Found in Oolio One | Result. Result is one of PASS, FAIL, CHECK BY HAND or NOT AVAILABLE.',
+  'Then "FIX BEFORE GO-LIVE": every FAIL, most serious first, one line each with what to change and where in the back office.',
+  'Then "CHECK BY HAND": everything you could not see.','',
+  '=== EXPECTED SETUP (from Menu Hauler'+(o.guide?' and "'+clean(o.guide.title)+'"':'')+') ===',
+    // our internal links mean nothing to Ngara; unticked checklist steps are where problems are most likely
+    recapText(o).replace(/\n*LINKS\n[\s\S]*$/,'').replace(/^OUTSTANDING \((\d+)\)$/m,'NOT YET TICKED ON OUR CHECKLIST ($1), CHECK THESE CLOSELY'));
+  if(m&&(m.cats||[]).length)L.push('','MENU CATEGORIES (category · products · printer)',...m.cats.map(c=>'  '+[c[0],c[1],c[2]].filter(v=>v!==''&&v!=null).join(' · ')));
+  if(acts.length)L.push('','OPEN ACTION ITEMS FROM TRAINING',...acts.map(a=>'  - '+clean(a.t)+(a.who?' ('+a.who+')':'')));
+  if(clean(extra))L.push('','FROM THE SETUP AND TRAINING GUIDE',String(extra).trim());
+  return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function showNgara(o){const d=g('st-dlg');
+  d.innerHTML='<form method="dialog" class="st st-recap" style="padding:0;max-width:none"><h2>Ngara health check</h2><p class="st-small st-muted" style="margin:0">Open this venue’s Oolio One back office, start Ngara, paste the prompt and send. Ngara only checks; it doesn’t change anything. Check what it reports before you send the venue live.</p>'+
+    '<label class="st-small" for="st-ngx" style="display:block;margin-top:10px"><b>Optional:</b> paste extra parts of the Breeze setup and training guide (for example the menu builder’s brief or launch readiness)</label><textarea id="st-ngx" style="min-height:70px" placeholder="Paste guide text here, or leave it empty"></textarea>'+
+    '<textarea id="st-recap" readonly aria-label="Ngara prompt"></textarea><div class="st-tools"><button type="button" data-r="copy">Copy prompt</button><button class="st-sec" value="close">Close</button></div><div class="st-msg" id="st-rmsg"></div></form>';
+  const box=g('st-recap'),ex=g('st-ngx'),draw=()=>{box.value=ngaraPrompt(o,ex.value)};draw();ex.addEventListener('input',draw);
+  d.showModal();
+  d.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const m=g('st-rmsg');
+    try{await navigator.clipboard.writeText(box.value);m.textContent='Copied. Paste it into Ngara.'}catch(x){box.focus();box.select();m.textContent='Copying is blocked here: the text is selected, press Ctrl+C.'}}}
+
 /* ---------- prefill from Restaurant Lookup ---------- */
 // Restaurant Lookup keeps each profile in this browser (keys rf1:…) for 14 days, and also announces one when you press its "Start setup tracker"
 function lookups(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('rf1:')!==0)continue;
@@ -1559,6 +1619,7 @@ root.addEventListener('click',e=>{const t=e.target;
   else if(act==='backup')backup();
   else if(act==='guides'){VIEW.tab='guides';VIEW.q='';render();window.scrollTo(0,0)}
   else if(act==='recap')showRecap(o);
+  else if(act==='ngara'){if(o)showNgara(o)}
   else if(act==='board'){VIEW.org=null;VIEW.grp=null;VIEW.tab='board';render();window.scrollTo(0,0)}
   else if(act==='pack')goLivePack(VIEW.org);
   else if(act==='guide'){if(window.mhGuideImport)window.mhGuideImport(VIEW.org)}
