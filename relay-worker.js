@@ -70,7 +70,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-11-26.1';
+const VERSION = '2026-12-07.1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -717,7 +717,8 @@ async function intakeTables(env) {
   ]);
   // the venue portal (added 2026-11-20): what the team has published for the venue to see, and the venue's sign-offs
   // revisions (2026-11-26): page layouts the venue edited and sent back from the portal, newest last
-  for (const col of ['portal TEXT', 'approvals TEXT', 'approved_at INTEGER', 'revisions TEXT'])
+  // kds_revisions (2026-12-07): KDS routings the venue edited and sent back, newest last
+  for (const col of ['portal TEXT', 'approvals TEXT', 'approved_at INTEGER', 'revisions TEXT', 'kds_revisions TEXT'])
     await env.DB.prepare('ALTER TABLE intake ADD COLUMN ' + col).run().catch(() => {});
   ITABLES = true;
 }
@@ -726,7 +727,7 @@ async function intakeTables(env) {
    link; the venue sees it at /intake/<token> and signs off the menu, the page plan and go-live with a name and a note,
    or asks for changes. A sign-off records which published version it was for (ver), so a later publish shows as
    "changed since you approved". Up to 40 sign-offs are kept per link, newest last. */
-const PORTAL_MAX = 400000, SIGNOFFS = ['menu', 'plan', 'golive'];
+const PORTAL_MAX = 400000, SIGNOFFS = ['menu', 'plan', 'kds', 'golive'];
 const jsonOr = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const TOKEN = /^[A-Za-z0-9_-]{24}$/;
@@ -752,6 +753,17 @@ function cleanLayout(L) {
     }) }));
   return pages.length ? { cols, rows, slots: num(L.slots, 1, 20, 8), pages } : null;
 }
+/* KDS routing, as the KDS routing tool sends it and the venue edits it on the portal:
+   {screens: [{id, name, loc, type: Prep|Expo, pp: [printer profile]}], items: [{k, n, cat, c, pp: [printer profile]}]}
+   k = the product's key in the import, c = how many products a row stands for (a whole category when no import was uploaded). */
+function cleanKds(K) {
+  if (!K || typeof K !== 'object' || !Array.isArray(K.screens) || !Array.isArray(K.items)) return null;
+  const str = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+  const pps = a => [...new Set((Array.isArray(a) ? a : []).slice(0, 20).map(x => str(x, 60)).filter(Boolean))];
+  const screens = K.screens.slice(0, 30).filter(x => x && typeof x === 'object').map((x, i) => ({ id: str(x.id, 24) || 's' + i, name: str(x.name, 80) || 'KDS', loc: str(x.loc, 80), type: x.type === 'Expo' ? 'Expo' : 'Prep', pp: pps(x.pp) }));
+  const items = K.items.slice(0, 1500).filter(x => x && typeof x === 'object' && str(x.n, 120)).map(x => ({ k: str(x.k, 160) || str(x.n, 120).toLowerCase(), n: str(x.n, 120), cat: str(x.cat, 80), c: Math.max(1, Math.min(9999, Math.round(+x.c) || 1)), pp: pps(x.pp) }));
+  return screens.length ? { screens, items } : null;
+}
 const linkOf = (u, token) => new URL('/intake/' + token, u).href;
 const liveLink = r => r && !r.revoked && r.expires > Date.now();
 
@@ -767,7 +779,7 @@ async function intakeStaff(path, req, env, user, q, u) {
     const seen = await DB.prepare('SELECT seen_at FROM intake_seen WHERE email = ?1 AND token = ?2').bind(user.email, r.token).first();
     return api({ link: { token: r.token, url: linkOf(u, r.token), createdAt: r.created_at, createdBy: r.created_by, expires: r.expires, live: liveLink(r), revoked: !!r.revoked,
       submittedAt: r.submitted_at, submits: r.submits, seenAt: seen ? seen.seen_at : null, data, files: await filesOf(env, r.token),
-      portal: jsonOr(r.portal, null), approvals: jsonOr(r.approvals, {}), approvedAt: r.approved_at || null, revisions: jsonOr(r.revisions, []) } });
+      portal: jsonOr(r.portal, null), approvals: jsonOr(r.approvals, {}), approvedAt: r.approved_at || null, revisions: jsonOr(r.revisions, []), kdsRevisions: jsonOr(r.kds_revisions, []) } });
   }
   // every venue's sent-in form from the last INBOX_DAYS, newest first, and whether this person has looked at it since
   // it was last sent. The site's bell and the Setup Tracker use it; only people with the Setup Tracker get any.
@@ -837,6 +849,20 @@ async function intakeStaff(path, req, env, user, q, u) {
     await DB.prepare('UPDATE intake SET portal = ?2 WHERE token = ?1').bind(r.token, json).run();
     return api({ ok: true, ver: p.plan.ver });
   }
+  // the KDS routing tool sends a venue's screens and what shows on each to its newest live link: {venue, kds} (see cleanKds)
+  if (path === 'kds') {
+    const venue = String(b.venue || '').slice(0, 200), body = cleanKds(b.kds);
+    if (!venue || !body) return api({ error: 'Pick a venue and add at least one KDS screen first.' }, 400);
+    const r = await DB.prepare('SELECT token, portal, revoked, expires FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
+    if (!r || !liveLink(r)) return api({ error: 'This venue has no live portal link. Make one in the Setup Tracker (Intake link) first.' }, 409);
+    const old = jsonOr(r.portal, {}) || {}, sig = JSON.stringify(body), was = old.kds || {};
+    const p = Object.assign({}, old, { kds: { title: 'Your kitchen screens', body, ver: was.sig === sig ? (was.ver || 1) : (was.ver || 0) + 1, sig, at: now } });
+    if (!p.at) p.at = now;
+    const json = JSON.stringify(p);
+    if (json.length > PORTAL_MAX) return api({ error: 'That routing is too big to send.' }, 413);
+    await DB.prepare('UPDATE intake SET portal = ?2 WHERE token = ?1').bind(r.token, json).run();
+    return api({ ok: true, ver: p.kds.ver });
+  }
   // publish what the venue sees on its portal: {token, portal: {stage, stages, golive, training, progress, menu, plan, contact}}
   if (path === 'publish') {
     const token = String(b.token || '');
@@ -847,6 +873,7 @@ async function intakeStaff(path, req, env, user, q, u) {
     const old = jsonOr(r.portal, {}) || {}, p = Object.assign({}, b.portal, { at: now, by: user.name || user.email });
     // the page plan comes from the Page Planner (intake/plan), so publishing from the tracker keeps it
     if (!p.plan && old.plan) p.plan = old.plan;
+    if (!p.kds && old.kds) p.kds = old.kds;// and the KDS routing comes from the KDS routing tool (intake/kds)
     // each part keeps a version number that goes up when its content changes, so sign-offs can tell they're out of date
     for (const k of SIGNOFFS) {
       const sig = JSON.stringify((p[k] && p[k].body) || null), was = old[k] || {};
@@ -869,6 +896,26 @@ async function intakeStaff(path, req, env, user, q, u) {
   return api({ error: 'Unknown address.' }, 404);
 }
 
+// the venue sends back its own KDS routing: {what: 'kds', name, note, kds}. Kept (newest REV_MAX) and logged as
+// "asked for changes" on the KDS part, like a page layout revision.
+async function reviseKds(b, r, token, env, now) {
+  const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 100), note = String(b.note || '').slice(0, 2000), kds = cleanKds(b.kds);
+  if (!name) return api({ error: 'Type your name to send your changes.' }, 400);
+  if (!kds) return api({ error: 'Your changes couldn’t be read. Try again.' }, 400);
+  const portal = jsonOr(r.portal, null);
+  if (!portal || !portal.kds) return api({ error: 'There’s no kitchen screen routing here to change yet.' }, 409);
+  const ap = jsonOr(r.approvals, {}) || {}, hist = Array.isArray(ap.history) ? ap.history : [];
+  if (hist.length >= 200) return api({ error: 'This link has had too many sign-offs. Ask your Oolio contact for a new one.' }, 429);
+  const ver = portal.kds.ver || 1, rev = { name, note, at: now, ver, kds };
+  const revs = (jsonOr(r.kds_revisions, []) || []).concat([rev]).slice(-REV_MAX);
+  while (revs.length > 1 && JSON.stringify(revs).length > REV_BYTES) revs.shift();
+  if (JSON.stringify(revs).length > REV_BYTES) return api({ error: 'That routing is too big to send.' }, 413);
+  const entry = { what: 'kds', decision: 'changes', name, note: note.trim() || 'Sent back changed kitchen screens.', at: now, ver, rev: true };
+  ap.kds = entry; ap.history = hist.concat([entry]).slice(-40);
+  await env.DB.prepare('UPDATE intake SET approvals = ?2, approved_at = ?3, kds_revisions = ?4 WHERE token = ?1').bind(token, JSON.stringify(ap), now, JSON.stringify(revs)).run();
+  return api({ ok: true, approvals: ap, revision: rev });
+}
+
 // the customer's side (no sign-in; the link is the key)
 async function intakePublic(rest, req, env) {
   await intakeTables(env);
@@ -885,8 +932,8 @@ async function intakePublic(rest, req, env) {
     const portal = jsonOr(r.portal, null);
     if (portal) { delete portal.by; for (const k of SIGNOFFS) if (portal[k]) delete portal[k].sig; }
     // the venue's own newest revision of the page layout, so their edits are still there when they come back
-    const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null;
-    return api({ venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
+    const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null, krevs = jsonOr(r.kds_revisions, []) || [];
+    return api({ kdsRevision: krevs[krevs.length - 1] || null, venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
       portal, approvals: jsonOr(r.approvals, {}), revision: last });
   }
   if (req.method !== 'POST') return api({ error: 'Use POST.' }, 405);
@@ -946,6 +993,7 @@ async function intakePublic(rest, req, env) {
   // REV_MAX) and logged as "asked for changes" on the plan, so the team's bell and the Setup Tracker show it.
   if (action === 'revise') {
     const b = await req.json().catch(() => ({}));
+    if (b.what === 'kds') return reviseKds(b, r, token, env, now);
     const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 100), note = String(b.note || '').slice(0, 2000), layout = cleanLayout(b.layout);
     if (!name) return api({ error: 'Type your name to send your changes.' }, 400);
     if (!layout) return api({ error: 'Your changes couldn’t be read. Try again.' }, 400);

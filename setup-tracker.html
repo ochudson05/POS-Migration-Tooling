@@ -1323,7 +1323,7 @@ window.intakePanel=(o,id)=>{if(!window.OOLIO_HOSTED)return'';const S=INTAKE[id];
   return h+'</div>'};
 /* the venue portal: what the venue sees on its link (stage, go-live, progress, the menu to approve, the page plan) and its
    sign-offs. Published by hand (Publish to portal) so the venue never sees half-finished work. */
-const SIGN={menu:'Menu and prices',plan:'POS page plan',golive:'Go-live'};
+const SIGN={menu:'Menu and prices',plan:'POS page plan',kds:'KDS routing',golive:'Go-live'};
 async function portalSnapshot(id){const o=ORGS[id];if(!o)throw new Error('No venue.');const pr=progress(o);
   const P={venue:o.name||'',stage:o.stage||'pre',stages:STAGES.map(x=>x[1]),stageName:(STAGES.find(x=>x[0]===(o.stage||'pre'))||STAGES[0])[1],goliveDate:o.golive||'',training:o.training||'',
     progress:{done:pr.done,total:pr.total},contact:myName(),steps:stepsFor(o).filter(x=>x.sec.phase==='pre').map(x=>[x.t,st(o,x.id).s||''])};
@@ -1338,9 +1338,9 @@ function portalHtml(o,id,L){const P=L.portal,A=L.approvals||{};
     const stale=a&&a.ver!==part.ver;
     return'<li><b>'+SIGN[k]+'</b> '+(!a?'<span class="st-chip a">Waiting for the venue</span>':a.decision==='approve'?'<span class="st-chip '+(stale?'w':'ok')+'">'+(stale?'Approved an older version':'Approved')+'</span>':'<span class="st-chip w">Changes asked for</span>')+
       (a?'<span class="st-small st-muted"> '+esc(a.name)+', '+esc(when(a.at))+'</span>'+(a.note?'<div class="st-small" style="white-space:pre-wrap;margin:2px 0 0">“'+esc(a.note)+'”</div>':''):'')+'</li>'};
-  return'<section class="st-card"><h2>Venue portal</h2><p class="st-small st-muted" style="margin:0 0 8px">The venue sees its setup stage, go-live date and progress on the same link, and signs off the menu, page plan and go-live. '+
-    (P?'Last published '+esc(when(P.at))+(P.by?' by '+esc(P.by):'')+'.':'Nothing published yet.')+'</p><ul class="st-portal">'+['menu','plan','golive'].map(row).join('')+'</ul>'+
-    (READONLY?'':'<div class="st-tools"><button type="button" class="st-sm" data-ik="publish">'+(P?'Publish again':'Publish to portal')+'</button>'+'<span class="st-small st-muted">The page plan is sent from the Page Planner.</span></div>')+'</section>'}
+  return'<section class="st-card"><h2>Venue portal</h2><p class="st-small st-muted" style="margin:0 0 8px">The venue sees its setup stage, go-live date and progress on the same link, and signs off the menu, page plan, KDS routing and go-live. '+
+    (P?'Last published '+esc(when(P.at))+(P.by?' by '+esc(P.by):'')+'.':'Nothing published yet.')+'</p><ul class="st-portal">'+['menu','plan','kds','golive'].filter(k=>k!=='kds'||P&&P.kds||A.kds).map(row).join('')+'</ul>'+
+    (READONLY?'':'<div class="st-tools"><button type="button" class="st-sm" data-ik="publish">'+(P?'Publish again':'Publish to portal')+'</button>'+'<span class="st-small st-muted">The page plan is sent from the Page Planner, and KDS routing from KDS routing.</span></div>')+'</section>'}
 // the answers, in the order the form asks for them ([label, value, section])
 function ikRows(d){return[['Trading name',d.trading,'biz'],['Legal name',d.legal,'biz'],['ABN',d.abn,'biz'],['Address',d.address,'biz'],['Phone',d.phone,'biz'],['Email',d.email,'biz'],['Website',d.website,'biz'],
   ['Name',d.cname,'contact'],['Role',d.crole,'contact'],['Mobile',d.cmobile,'contact'],['Email',d.cemail,'contact'],

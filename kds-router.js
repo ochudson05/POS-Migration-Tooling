@@ -10,6 +10,9 @@
    Gives: the import with the new Printer Profiles, and a KDS setup sheet (.xlsx) with build steps per screen.
    Drag with the mouse or a finger; or click an item and then click where it goes (Enter does the same from the keyboard).
    Hold Ctrl (or tick "Copy") to add a profile without taking it off where it came from.
+   On the website, "Venue link" sends the screens and what shows on each to the venue's portal link (/api/intake/kds),
+   where the venue can move dishes between screens and send their version back; the panel lists what they changed and
+   applies it in one click (to the screens and the import draft). Applied send-backs are remembered in kr-applied:<venue>.
    Reads window.OolioVenues; build_apps.py puts it after venue-record.js. Ids and classes start kr-. */
 (()=>{
 const g=id=>document.getElementById(id),OV=window.OolioVenues||null,rv=g('lx-routing');if(!rv)return;
@@ -31,7 +34,7 @@ const venue=()=>OV&&OV.active?OV.active():null;
 let VID=null,F=null,X={extra:[]},LOCAL=[],UNDO=[],SEL=null,COPY=false,OPEN=new Set(),MSG='',DIRTY=false;
 // F = the uploaded import: {name,ext,sheet,pre:[rows above the header],head:[...],rows:[[...]]}
 const dkey=()=>'kr-draft:'+(VID||'_');
-function load(){VID=(OV&&OV.activeId)||'';const d=LS.get(dkey(),null);F=d&&d.F||null;X=d&&d.X||{extra:[]};if(!Array.isArray(X.extra))X.extra=[];
+function load(){VID=(OV&&OV.activeId)||'';LINK=null;LINKFOR=null;const d=LS.get(dkey(),null);F=d&&d.F||null;X=d&&d.X||{extra:[]};if(!Array.isArray(X.extra))X.extra=[];
   LOCAL=LS.get('kr-screens',[]);UNDO=[];SEL=null;OPEN=new Set();MSG=''}
 function persist(){if(!LS.set(dkey(),{F,X}))MSG='This import is too big to keep as a draft in this browser. Download it before you leave the page.'}
 
@@ -140,6 +143,51 @@ function checks(I,P,sc){const out=[];if(!I)return out;
   const prep=sc.filter(s=>s.type==='Prep').length;if(prep>1&&!sc.some(s=>s.type==='Expo'))out.push(['info','No Expo screen','With '+prep+' prep screens, an Expo (pass) screen keeps each docket visible after the stations bump their part.',[]]);
   return out}
 
+/* ---------- the venue link (website only) ---------- */
+let LINK=null,LINKFOR=null,LINKBUSY=false;
+const hosted=()=>!!window.OOLIO_HOSTED;
+async function loadLink(force){const a=venue();if(!hosted()||!a)return;if(LINKFOR===a.id&&!force)return;LINKFOR=a.id;
+  try{const r=await fetch('/api/intake/status?venue='+encodeURIComponent(a.id),{credentials:'same-origin'}),j=await r.json();if(LINKFOR===a.id){LINK=j.link||null;draw()}}catch(e){}}
+const sid=s=>'d'+s.i;// a screen's id on the link: its place in the venue's devices (checked against the name when applying)
+function linkBody(I,sc){return{screens:sc.map(s=>({id:sid(s),name:s.name,loc:s.loc,type:s.type,pp:s.pp})),
+  items:(I?I.list:[]).map(it=>({k:it.k,n:it.ro?it.cat:it.name,cat:it.cat,c:it.n||1,pp:it.pp}))}}
+async function sendLink(){const a=venue(),I=items(),sc=screens();if(!a)return;
+  if(!sc.length){MSG='Add at least one KDS screen first.';draw();return}
+  LINKBUSY=true;MSG='Sending to the venue link…';draw();
+  try{const r=await fetch('/api/intake/kds',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({venue:a.id,kds:linkBody(I,sc)})}),j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'The link didn’t take it ('+r.status+').');MSG='Sent to the venue link (version '+j.ver+').';LINKBUSY=false;await loadLink(true)}
+  catch(e){MSG=e.message;LINKBUSY=false}draw()}
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>has(b,x));
+// what the venue's send-back changes, against what's here now: dishes whose screens changed, and screens' profiles
+function revDiff(rev,I,sc){const K=rev.kds,onS=pp=>K.screens.filter(s=>pp.some(p=>has(s.pp,p))).map(s=>s.name);
+  const match=r=>sc.find(s=>sid(s)===r.id&&fold(s.name)===fold(r.name))||sc.find(s=>fold(s.name)===fold(r.name))||null;
+  const items=[],scr=[];
+  K.items.forEach(x=>{const it=I&&I.map.get(x.k);if(!it||sameSet(it.pp,x.pp))return;const was=onS(it.pp),now=onS(x.pp);
+    items.push({it,pp:x.pp,t:(x.c>1&&it.ro?x.n+' ('+x.c+' products)':x.n)+': '+(was.join(', ')||'no screen')+' → '+(now.join(', ')||'no screen')})});
+  K.screens.forEach(r=>{const s=match(r);if(s&&!sameSet(s.pp,r.pp))scr.push({s,pp:r.pp,t:s.name+' shows '+(r.pp.join(', ')||'nothing')+(s.pp.length?' (was '+s.pp.join(', ')+')':'')})});
+  return{items,scr}}
+function applyRev(rev){const I=items(),sc=screens(),d=revDiff(rev,I,sc),a=venue();
+  if(d.items.length&&I.ro){MSG='Upload the import first: their changes move products between printer profiles.';draw();return}
+  snap();d.items.forEach(x=>setPP(x.it,x.pp));if(d.items.length)persist();
+  const newP=d.items.flatMap(x=>x.pp).filter(p=>!profiles(I,sc).some(q=>fold(q.n)===fold(p)));newP.forEach(p=>{if(!has(X.extra,p))X.extra.push(p)});if(newP.length)persist();
+  if(d.scr.length)changeScreens((L,R)=>d.scr.forEach(x=>{const t=R(x.s.i);if(t)t.pp=x.pp.slice()}));
+  if(a)LS.set('kr-applied:'+a.id,rev.at);MSG='Applied '+rev.name+'’s changes: '+plural(d.items.length,'product')+', '+plural(d.scr.length,'screen')+'. Download the import again.';draw()}
+function linkHtml(I,sc){const a=venue();if(!hosted()||!a)return'';loadLink();
+  if(!LINK)return'<section class="kr-vl"><h2>'+IC('send')+'Venue link</h2><p class="kr-muted">'+(LINKFOR===a.id?'This venue has no venue link yet. Make one in the Setup Tracker (Intake link), then send the screens here.':'Checking the venue link…')+'</p></section>';
+  const P=LINK.portal||{},part=P.kds,ap=(LINK.approvals||{}).kds,revs=LINK.kdsRevisions||[],rev=revs[revs.length-1],done=+LS.get('kr-applied:'+a.id,0)||0;
+  const when=t=>new Date(t).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+  let st=!part?'<span class="kr-tag">Not sent yet</span>':!ap?'<span class="kr-tag">Sent '+when(part.at)+', waiting for the venue</span>':
+    ap.decision==='approve'?(ap.ver===part.ver?'<span class="kr-tag ok">Approved by '+esc(ap.name)+' '+when(ap.at)+'</span>':'<span class="kr-tag warn">'+esc(ap.name)+' approved an older version</span>'):
+    '<span class="kr-tag warn">'+esc(ap.name)+' asked for changes '+when(ap.at)+'</span>'+(ap.note?' <span class="kr-muted">“'+esc(ap.note)+'”</span>':'');
+  let rv='';
+  if(rev&&part&&rev.ver===part.ver&&rev.at>done){const d=revDiff(rev,I,sc),n=d.items.length+d.scr.length;
+    rv='<div class="kr-rev"><p><b>'+esc(rev.name)+' sent back changed screens</b> '+when(rev.at)+(rev.note?': “'+esc(rev.note)+'”':'')+'</p>'+
+      (n?'<ul>'+d.items.concat(d.scr).slice(0,80).map(x=>'<li>'+esc(x.t)+'</li>').join('')+(n>80?'<li>… and '+(n-80)+' more</li>':'')+'</ul>':'<p class="kr-muted">Nothing differs from what’s here now.</p>')+
+      '<div class="lx-row"><button type="button" data-k="apply"'+(n?'':' disabled')+'>'+IC('check')+'Apply their changes</button><button type="button" class="lx-sec" data-k="dismiss">Not now</button></div></div>'}
+  return'<section class="kr-vl"><h2>'+IC('send')+'Venue link</h2><p>'+st+'</p><p class="kr-muted">The venue sees each screen and the dishes on it, can move dishes between screens and send their version back, or approve it.</p>'+rv+
+    '<div class="lx-row"><button type="button" class="lx-sec" data-k="send"'+(LINK.live&&sc.length&&!LINKBUSY?'':' disabled')+'>'+IC('send')+(part?'Send again':'Send to venue link')+'</button>'+
+    '<button type="button" class="lx-sec" data-k="relink">'+IC('rotate-ccw')+'Check for replies</button>'+(LINK.live?'':'<span class="kr-muted">The link is '+(LINK.revoked?'turned off':'expired')+'. Turn it back on in the Setup Tracker.</span>')+'</div></section>'}
+
 /* ---------- drawing ---------- */
 const catsOf=list=>{const m=new Map();list.forEach(it=>{(m.get(it.cat)||m.set(it.cat,[]).get(it.cat)).push(it)});return[...m].sort((a,b)=>a[0].localeCompare(b[0]))};
 const selAttr=id=>' data-drag="'+esc(id)+'" tabindex="0" role="button" aria-pressed="'+(SEL===id)+'"'+(SEL===id?' data-sel=""':'');
@@ -191,7 +239,7 @@ function draw(){if(view()!=='routing')return;const el=g('vr-routing');if(!el)ret
     '<li class="kr-add kr-addscr" data-drop="'+esc(enc('newscr'))+'" tabindex="-1"><button type="button" class="lx-sec" data-k="addscr"'+(ro?' disabled':'')+'>'+IC('plus')+'Add KDS screen</button><small class="kr-muted">or drop a profile here</small></li></ul>'+
     (a?'<p class="kr-muted kr-foot">'+IC('info')+'Screen names, locations and removals also change the venue’s devices. <button type="button" class="kr-link" data-k="hw">Open devices in the Setup Tracker</button></p>':'')+'</section>';
   const bar=document.querySelector('.lx-bar');rv.style.setProperty('--kr-top',((bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+8)+'px');
-  el.innerHTML=head+file+chk+'<div class="kr-grid">'+left+right+'</div>'+(SEL?'<p class="kr-selbar" role="status">Picked up '+esc(dec(SEL).slice(-1)[0])+'. Click where it goes, or press Esc.</p>':'')}
+  el.innerHTML=head+file+chk+linkHtml(I,sc)+'<div class="kr-grid">'+left+right+'</div>'+(SEL?'<p class="kr-selbar" role="status">Picked up '+esc(dec(SEL).slice(-1)[0])+'. Click where it goes, or press Esc.</p>':'')}
 
 /* ---------- events ---------- */
 rv.addEventListener('click',async e=>{if(Date.now()<NOCLICK){e.preventDefault();e.stopPropagation();return}
@@ -209,6 +257,10 @@ rv.addEventListener('click',async e=>{if(Date.now()<NOCLICK){e.preventDefault();
     else if(k==='unpp'){snap();changeScreens((L,R)=>{const t=R(i);if(t)t.pp=without(t.pp,p)});draw()}
     else if(k==='addprof'){const n=clean(prompt('Name of the new printer profile (as in Back Office, Settings > Hardware > Printing):',''));if(n){snap();if(!has(X.extra,n))X.extra.push(n);persist();draw()}}
     else if(k==='ren')renameProfile(p);
+    else if(k==='send')sendLink();
+    else if(k==='relink'){MSG='';loadLink(true)}
+    else if(k==='apply'){const r=LINK&&LINK.kdsRevisions;if(r&&r.length)applyRev(r[r.length-1])}
+    else if(k==='dismiss'){const r=LINK&&LINK.kdsRevisions,a=venue();if(r&&r.length&&a){LS.set('kr-applied:'+a.id,r[r.length-1].at);draw()}}
     else if(k==='del')deleteProfile(p);
     return}
   // click-to-pick, click-to-drop
@@ -308,5 +360,5 @@ async function dlSheet(){const a=venue(),I=items(),sc=screens(),P=profiles(I,sc)
 if(OV&&OV.on)OV.on(()=>draw());
 window.addEventListener('hashchange',()=>{MSG='';draw()});
 draw();
-window.__krTest={items,screens,profiles,drop,load,get F(){return F},set F(v){F=v},readBook};
+window.__krTest={items,screens,profiles,drop,load,linkBody,revDiff,applyRev,set LINK(v){LINK=v;LINKFOR=(OV&&OV.activeId)||''},get F(){return F},set F(v){F=v},readBook};
 })();

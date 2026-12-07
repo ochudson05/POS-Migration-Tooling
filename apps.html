@@ -1253,6 +1253,13 @@ body.kr-dragging #lx-routing [data-drop]{outline:1px dashed color-mix(in srgb,va
 .kr-ghost[data-copy="1"]::after{content:"+";font-weight:800;margin-left:4px}
 #lx-routing.kr-filedrop .vr-main{outline:3px dashed var(--accent);outline-offset:-6px;border-radius:12px}
 @media (max-width:820px){.kr-grid{grid-template-columns:1fr}.kr-scol{position:static;max-height:none;overflow:visible}}
+.kr-vl{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:10px 14px;display:grid;gap:6px}
+.kr-vl h2{font-size:1rem;margin:0;display:flex;gap:6px;align-items:center}.kr-vl h2 .ic{width:16px;height:16px;color:var(--accent)}.kr-vl p{margin:0;font-size:.9rem}
+.kr-vl .lx-row button{display:inline-flex;gap:6px;align-items:center}.kr-vl .lx-row .ic{width:15px;height:15px}
+.kr-tag{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.kr-tag.ok{color:var(--ok);border-color:var(--ok)}.kr-tag.warn{color:var(--warn);border-color:var(--warn)}
+.kr-rev{border:1px solid var(--warn);border-radius:10px;padding:8px 12px;display:grid;gap:6px;background:color-mix(in srgb,var(--warn) 6%,var(--card))}
+.kr-rev ul{margin:0;padding-left:18px;font-size:.85rem;max-height:220px;overflow:auto}
 </style>
 </head>
 <body>
@@ -6523,7 +6530,7 @@ window.intakePanel=(o,id)=>{if(!window.OOLIO_HOSTED)return'';const S=INTAKE[id];
   return h+'</div>'};
 /* the venue portal: what the venue sees on its link (stage, go-live, progress, the menu to approve, the page plan) and its
    sign-offs. Published by hand (Publish to portal) so the venue never sees half-finished work. */
-const SIGN={menu:'Menu and prices',plan:'POS page plan',golive:'Go-live'};
+const SIGN={menu:'Menu and prices',plan:'POS page plan',kds:'KDS routing',golive:'Go-live'};
 async function portalSnapshot(id){const o=ORGS[id];if(!o)throw new Error('No venue.');const pr=progress(o);
   const P={venue:o.name||'',stage:o.stage||'pre',stages:STAGES.map(x=>x[1]),stageName:(STAGES.find(x=>x[0]===(o.stage||'pre'))||STAGES[0])[1],goliveDate:o.golive||'',training:o.training||'',
     progress:{done:pr.done,total:pr.total},contact:myName(),steps:stepsFor(o).filter(x=>x.sec.phase==='pre').map(x=>[x.t,st(o,x.id).s||''])};
@@ -6538,9 +6545,9 @@ function portalHtml(o,id,L){const P=L.portal,A=L.approvals||{};
     const stale=a&&a.ver!==part.ver;
     return'<li><b>'+SIGN[k]+'</b> '+(!a?'<span class="st-chip a">Waiting for the venue</span>':a.decision==='approve'?'<span class="st-chip '+(stale?'w':'ok')+'">'+(stale?'Approved an older version':'Approved')+'</span>':'<span class="st-chip w">Changes asked for</span>')+
       (a?'<span class="st-small st-muted"> '+esc(a.name)+', '+esc(when(a.at))+'</span>'+(a.note?'<div class="st-small" style="white-space:pre-wrap;margin:2px 0 0">“'+esc(a.note)+'”</div>':''):'')+'</li>'};
-  return'<section class="st-card"><h2>Venue portal</h2><p class="st-small st-muted" style="margin:0 0 8px">The venue sees its setup stage, go-live date and progress on the same link, and signs off the menu, page plan and go-live. '+
-    (P?'Last published '+esc(when(P.at))+(P.by?' by '+esc(P.by):'')+'.':'Nothing published yet.')+'</p><ul class="st-portal">'+['menu','plan','golive'].map(row).join('')+'</ul>'+
-    (READONLY?'':'<div class="st-tools"><button type="button" class="st-sm" data-ik="publish">'+(P?'Publish again':'Publish to portal')+'</button>'+'<span class="st-small st-muted">The page plan is sent from the Page Planner.</span></div>')+'</section>'}
+  return'<section class="st-card"><h2>Venue portal</h2><p class="st-small st-muted" style="margin:0 0 8px">The venue sees its setup stage, go-live date and progress on the same link, and signs off the menu, page plan, KDS routing and go-live. '+
+    (P?'Last published '+esc(when(P.at))+(P.by?' by '+esc(P.by):'')+'.':'Nothing published yet.')+'</p><ul class="st-portal">'+['menu','plan','kds','golive'].filter(k=>k!=='kds'||P&&P.kds||A.kds).map(row).join('')+'</ul>'+
+    (READONLY?'':'<div class="st-tools"><button type="button" class="st-sm" data-ik="publish">'+(P?'Publish again':'Publish to portal')+'</button>'+'<span class="st-small st-muted">The page plan is sent from the Page Planner, and KDS routing from KDS routing.</span></div>')+'</section>'}
 // the answers, in the order the form asks for them ([label, value, section])
 function ikRows(d){return[['Trading name',d.trading,'biz'],['Legal name',d.legal,'biz'],['ABN',d.abn,'biz'],['Address',d.address,'biz'],['Phone',d.phone,'biz'],['Email',d.email,'biz'],['Website',d.website,'biz'],
   ['Name',d.cname,'contact'],['Role',d.crole,'contact'],['Mobile',d.cmobile,'contact'],['Email',d.cemail,'contact'],
@@ -8656,8 +8663,8 @@ function draw(){const a=OV.active();if(!a||view()!==''){rec.hidden=true;return}r
   const hst=window.OolioHypercare?window.OolioHypercare.state(o):null,hon=hst&&hst.k!=='none'&&hst.k!=='soon';
   L.push(card('t-hypercare','life-buoy','Hypercare',hon||hc.iss.length?'<p>'+(hc.open.length?'<b>'+hc.open.length+'</b> open issue'+(hc.open.length===1?'':'s'):'No open issues')+' · '+plural(hc.iss.length,'issue')+' logged</p>'+
       (hst?'<p class="lx-muted">'+esc(hst.label)+'</p>':''):'<p class="lx-muted">'+(hst&&hst.k==='soon'?esc(hst.label)+'. ':'')+'Starts at go-live. Log issues from the first service on.</p>',btn('hypercare','Open hypercare',1)));
-  if(window.OOLIO_HOSTED){const ap=(PORTAL&&PORTAL.approvals)||{},n=['menu','plan','golive'].filter(k=>ap[k]&&ap[k].decision==='approve').length;
-    L.push(card('t-venues','send','Venue portal',PORTAL?'<p>'+(PORTAL.live?tag('Link live','ok'):tag(PORTAL.revoked?'Turned off':'Expired','warn'))+' '+(PORTAL.submittedAt?'Answers sent '+esc(day(PORTAL.submittedAt))+'.':'')+(PORTAL.files&&PORTAL.files.length?' '+plural(PORTAL.files.length,'file')+'.':'')+'</p><p>'+n+' of 3 sign-offs'+(['menu','plan','golive'].some(k=>ap[k]&&ap[k].decision==='changes')?' · '+tag('changes asked for','warn'):'')+'</p>':
+  if(window.OOLIO_HOSTED){const ap=(PORTAL&&PORTAL.approvals)||{},PK=['menu','plan','golive'].concat(PORTAL&&PORTAL.portal&&PORTAL.portal.kds||ap.kds?['kds']:[]),n=PK.filter(k=>ap[k]&&ap[k].decision==='approve').length;
+    L.push(card('t-venues','send','Venue portal',PORTAL?'<p>'+(PORTAL.live?tag('Link live','ok'):tag(PORTAL.revoked?'Turned off':'Expired','warn'))+' '+(PORTAL.submittedAt?'Answers sent '+esc(day(PORTAL.submittedAt))+'.':'')+(PORTAL.files&&PORTAL.files.length?' '+plural(PORTAL.files.length,'file')+'.':'')+'</p><p>'+n+' of '+PK.length+' sign-offs'+(PK.some(k=>ap[k]&&ap[k].decision==='changes')?' · '+tag('changes asked for','warn'):'')+'</p>':
       '<p class="lx-muted">No portal link yet. The venue tracks progress, uploads files and signs off through it.</p>',btn('portal',PORTAL?'Open portal page':'Make a portal link',1)));}
   const gd=o.guide;
   L.push(card('t-setup','file-check','Setup guide',gd?'<p>'+esc(gd.title||'Guide')+'</p><p class="lx-muted">Imported '+esc(day(gd.at))+(gd.sources&&gd.sources.length?' · <details class="vr-src"><summary>'+gd.sources.length+' HubSpot links</summary>'+gd.sources.map(([t,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>').join('')+'</details>':'')+'</p>':
@@ -8734,6 +8741,9 @@ window.mhEmails=()=>{const a=OV.active();if(a)emails(a)};
    Gives: the import with the new Printer Profiles, and a KDS setup sheet (.xlsx) with build steps per screen.
    Drag with the mouse or a finger; or click an item and then click where it goes (Enter does the same from the keyboard).
    Hold Ctrl (or tick "Copy") to add a profile without taking it off where it came from.
+   On the website, "Venue link" sends the screens and what shows on each to the venue's portal link (/api/intake/kds),
+   where the venue can move dishes between screens and send their version back; the panel lists what they changed and
+   applies it in one click (to the screens and the import draft). Applied send-backs are remembered in kr-applied:<venue>.
    Reads window.OolioVenues; build_apps.py puts it after venue-record.js. Ids and classes start kr-. */
 (()=>{
 const g=id=>document.getElementById(id),OV=window.OolioVenues||null,rv=g('lx-routing');if(!rv)return;
@@ -8755,7 +8765,7 @@ const venue=()=>OV&&OV.active?OV.active():null;
 let VID=null,F=null,X={extra:[]},LOCAL=[],UNDO=[],SEL=null,COPY=false,OPEN=new Set(),MSG='',DIRTY=false;
 // F = the uploaded import: {name,ext,sheet,pre:[rows above the header],head:[...],rows:[[...]]}
 const dkey=()=>'kr-draft:'+(VID||'_');
-function load(){VID=(OV&&OV.activeId)||'';const d=LS.get(dkey(),null);F=d&&d.F||null;X=d&&d.X||{extra:[]};if(!Array.isArray(X.extra))X.extra=[];
+function load(){VID=(OV&&OV.activeId)||'';LINK=null;LINKFOR=null;const d=LS.get(dkey(),null);F=d&&d.F||null;X=d&&d.X||{extra:[]};if(!Array.isArray(X.extra))X.extra=[];
   LOCAL=LS.get('kr-screens',[]);UNDO=[];SEL=null;OPEN=new Set();MSG=''}
 function persist(){if(!LS.set(dkey(),{F,X}))MSG='This import is too big to keep as a draft in this browser. Download it before you leave the page.'}
 
@@ -8864,6 +8874,51 @@ function checks(I,P,sc){const out=[];if(!I)return out;
   const prep=sc.filter(s=>s.type==='Prep').length;if(prep>1&&!sc.some(s=>s.type==='Expo'))out.push(['info','No Expo screen','With '+prep+' prep screens, an Expo (pass) screen keeps each docket visible after the stations bump their part.',[]]);
   return out}
 
+/* ---------- the venue link (website only) ---------- */
+let LINK=null,LINKFOR=null,LINKBUSY=false;
+const hosted=()=>!!window.OOLIO_HOSTED;
+async function loadLink(force){const a=venue();if(!hosted()||!a)return;if(LINKFOR===a.id&&!force)return;LINKFOR=a.id;
+  try{const r=await fetch('/api/intake/status?venue='+encodeURIComponent(a.id),{credentials:'same-origin'}),j=await r.json();if(LINKFOR===a.id){LINK=j.link||null;draw()}}catch(e){}}
+const sid=s=>'d'+s.i;// a screen's id on the link: its place in the venue's devices (checked against the name when applying)
+function linkBody(I,sc){return{screens:sc.map(s=>({id:sid(s),name:s.name,loc:s.loc,type:s.type,pp:s.pp})),
+  items:(I?I.list:[]).map(it=>({k:it.k,n:it.ro?it.cat:it.name,cat:it.cat,c:it.n||1,pp:it.pp}))}}
+async function sendLink(){const a=venue(),I=items(),sc=screens();if(!a)return;
+  if(!sc.length){MSG='Add at least one KDS screen first.';draw();return}
+  LINKBUSY=true;MSG='Sending to the venue link…';draw();
+  try{const r=await fetch('/api/intake/kds',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({venue:a.id,kds:linkBody(I,sc)})}),j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'The link didn’t take it ('+r.status+').');MSG='Sent to the venue link (version '+j.ver+').';LINKBUSY=false;await loadLink(true)}
+  catch(e){MSG=e.message;LINKBUSY=false}draw()}
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>has(b,x));
+// what the venue's send-back changes, against what's here now: dishes whose screens changed, and screens' profiles
+function revDiff(rev,I,sc){const K=rev.kds,onS=pp=>K.screens.filter(s=>pp.some(p=>has(s.pp,p))).map(s=>s.name);
+  const match=r=>sc.find(s=>sid(s)===r.id&&fold(s.name)===fold(r.name))||sc.find(s=>fold(s.name)===fold(r.name))||null;
+  const items=[],scr=[];
+  K.items.forEach(x=>{const it=I&&I.map.get(x.k);if(!it||sameSet(it.pp,x.pp))return;const was=onS(it.pp),now=onS(x.pp);
+    items.push({it,pp:x.pp,t:(x.c>1&&it.ro?x.n+' ('+x.c+' products)':x.n)+': '+(was.join(', ')||'no screen')+' → '+(now.join(', ')||'no screen')})});
+  K.screens.forEach(r=>{const s=match(r);if(s&&!sameSet(s.pp,r.pp))scr.push({s,pp:r.pp,t:s.name+' shows '+(r.pp.join(', ')||'nothing')+(s.pp.length?' (was '+s.pp.join(', ')+')':'')})});
+  return{items,scr}}
+function applyRev(rev){const I=items(),sc=screens(),d=revDiff(rev,I,sc),a=venue();
+  if(d.items.length&&I.ro){MSG='Upload the import first: their changes move products between printer profiles.';draw();return}
+  snap();d.items.forEach(x=>setPP(x.it,x.pp));if(d.items.length)persist();
+  const newP=d.items.flatMap(x=>x.pp).filter(p=>!profiles(I,sc).some(q=>fold(q.n)===fold(p)));newP.forEach(p=>{if(!has(X.extra,p))X.extra.push(p)});if(newP.length)persist();
+  if(d.scr.length)changeScreens((L,R)=>d.scr.forEach(x=>{const t=R(x.s.i);if(t)t.pp=x.pp.slice()}));
+  if(a)LS.set('kr-applied:'+a.id,rev.at);MSG='Applied '+rev.name+'’s changes: '+plural(d.items.length,'product')+', '+plural(d.scr.length,'screen')+'. Download the import again.';draw()}
+function linkHtml(I,sc){const a=venue();if(!hosted()||!a)return'';loadLink();
+  if(!LINK)return'<section class="kr-vl"><h2>'+IC('send')+'Venue link</h2><p class="kr-muted">'+(LINKFOR===a.id?'This venue has no venue link yet. Make one in the Setup Tracker (Intake link), then send the screens here.':'Checking the venue link…')+'</p></section>';
+  const P=LINK.portal||{},part=P.kds,ap=(LINK.approvals||{}).kds,revs=LINK.kdsRevisions||[],rev=revs[revs.length-1],done=+LS.get('kr-applied:'+a.id,0)||0;
+  const when=t=>new Date(t).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+  let st=!part?'<span class="kr-tag">Not sent yet</span>':!ap?'<span class="kr-tag">Sent '+when(part.at)+', waiting for the venue</span>':
+    ap.decision==='approve'?(ap.ver===part.ver?'<span class="kr-tag ok">Approved by '+esc(ap.name)+' '+when(ap.at)+'</span>':'<span class="kr-tag warn">'+esc(ap.name)+' approved an older version</span>'):
+    '<span class="kr-tag warn">'+esc(ap.name)+' asked for changes '+when(ap.at)+'</span>'+(ap.note?' <span class="kr-muted">“'+esc(ap.note)+'”</span>':'');
+  let rv='';
+  if(rev&&part&&rev.ver===part.ver&&rev.at>done){const d=revDiff(rev,I,sc),n=d.items.length+d.scr.length;
+    rv='<div class="kr-rev"><p><b>'+esc(rev.name)+' sent back changed screens</b> '+when(rev.at)+(rev.note?': “'+esc(rev.note)+'”':'')+'</p>'+
+      (n?'<ul>'+d.items.concat(d.scr).slice(0,80).map(x=>'<li>'+esc(x.t)+'</li>').join('')+(n>80?'<li>… and '+(n-80)+' more</li>':'')+'</ul>':'<p class="kr-muted">Nothing differs from what’s here now.</p>')+
+      '<div class="lx-row"><button type="button" data-k="apply"'+(n?'':' disabled')+'>'+IC('check')+'Apply their changes</button><button type="button" class="lx-sec" data-k="dismiss">Not now</button></div></div>'}
+  return'<section class="kr-vl"><h2>'+IC('send')+'Venue link</h2><p>'+st+'</p><p class="kr-muted">The venue sees each screen and the dishes on it, can move dishes between screens and send their version back, or approve it.</p>'+rv+
+    '<div class="lx-row"><button type="button" class="lx-sec" data-k="send"'+(LINK.live&&sc.length&&!LINKBUSY?'':' disabled')+'>'+IC('send')+(part?'Send again':'Send to venue link')+'</button>'+
+    '<button type="button" class="lx-sec" data-k="relink">'+IC('rotate-ccw')+'Check for replies</button>'+(LINK.live?'':'<span class="kr-muted">The link is '+(LINK.revoked?'turned off':'expired')+'. Turn it back on in the Setup Tracker.</span>')+'</div></section>'}
+
 /* ---------- drawing ---------- */
 const catsOf=list=>{const m=new Map();list.forEach(it=>{(m.get(it.cat)||m.set(it.cat,[]).get(it.cat)).push(it)});return[...m].sort((a,b)=>a[0].localeCompare(b[0]))};
 const selAttr=id=>' data-drag="'+esc(id)+'" tabindex="0" role="button" aria-pressed="'+(SEL===id)+'"'+(SEL===id?' data-sel=""':'');
@@ -8915,7 +8970,7 @@ function draw(){if(view()!=='routing')return;const el=g('vr-routing');if(!el)ret
     '<li class="kr-add kr-addscr" data-drop="'+esc(enc('newscr'))+'" tabindex="-1"><button type="button" class="lx-sec" data-k="addscr"'+(ro?' disabled':'')+'>'+IC('plus')+'Add KDS screen</button><small class="kr-muted">or drop a profile here</small></li></ul>'+
     (a?'<p class="kr-muted kr-foot">'+IC('info')+'Screen names, locations and removals also change the venue’s devices. <button type="button" class="kr-link" data-k="hw">Open devices in the Setup Tracker</button></p>':'')+'</section>';
   const bar=document.querySelector('.lx-bar');rv.style.setProperty('--kr-top',((bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+8)+'px');
-  el.innerHTML=head+file+chk+'<div class="kr-grid">'+left+right+'</div>'+(SEL?'<p class="kr-selbar" role="status">Picked up '+esc(dec(SEL).slice(-1)[0])+'. Click where it goes, or press Esc.</p>':'')}
+  el.innerHTML=head+file+chk+linkHtml(I,sc)+'<div class="kr-grid">'+left+right+'</div>'+(SEL?'<p class="kr-selbar" role="status">Picked up '+esc(dec(SEL).slice(-1)[0])+'. Click where it goes, or press Esc.</p>':'')}
 
 /* ---------- events ---------- */
 rv.addEventListener('click',async e=>{if(Date.now()<NOCLICK){e.preventDefault();e.stopPropagation();return}
@@ -8933,6 +8988,10 @@ rv.addEventListener('click',async e=>{if(Date.now()<NOCLICK){e.preventDefault();
     else if(k==='unpp'){snap();changeScreens((L,R)=>{const t=R(i);if(t)t.pp=without(t.pp,p)});draw()}
     else if(k==='addprof'){const n=clean(prompt('Name of the new printer profile (as in Back Office, Settings > Hardware > Printing):',''));if(n){snap();if(!has(X.extra,n))X.extra.push(n);persist();draw()}}
     else if(k==='ren')renameProfile(p);
+    else if(k==='send')sendLink();
+    else if(k==='relink'){MSG='';loadLink(true)}
+    else if(k==='apply'){const r=LINK&&LINK.kdsRevisions;if(r&&r.length)applyRev(r[r.length-1])}
+    else if(k==='dismiss'){const r=LINK&&LINK.kdsRevisions,a=venue();if(r&&r.length&&a){LS.set('kr-applied:'+a.id,r[r.length-1].at);draw()}}
     else if(k==='del')deleteProfile(p);
     return}
   // click-to-pick, click-to-drop
@@ -9032,7 +9091,7 @@ async function dlSheet(){const a=venue(),I=items(),sc=screens(),P=profiles(I,sc)
 if(OV&&OV.on)OV.on(()=>draw());
 window.addEventListener('hashchange',()=>{MSG='';draw()});
 draw();
-window.__krTest={items,screens,profiles,drop,load,get F(){return F},set F(v){F=v},readBook};
+window.__krTest={items,screens,profiles,drop,load,linkBody,revDiff,applyRev,set LINK(v){LINK=v;LINKFOR=(OV&&OV.activeId)||''},get F(){return F},set F(v){F=v},readBook};
 })();
 </script>
 <script>/* Menu Hauler: import an "Oolio Setup and Training Guide" (the HubSpot Breeze prompt's output, saved as .html) into a venue.

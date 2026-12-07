@@ -108,6 +108,24 @@ body.pos-dragging,body.pos-dragging *{cursor:grabbing!important;user-select:none
 #posed .pos-path button:hover{background:none;color:#fff}
 #posed .pos-tb button{cursor:grab}
 .prow{display:flex;flex-wrap:wrap;gap:8px}.prow .go{width:auto;padding:10px 18px;font-size:1rem}.muted{color:var(--muted)}#portal{display:grid;gap:16px}#portal[hidden]{display:none}.pst{margin:0;display:flex;gap:6px;align-items:center;font-weight:600}.pst.ok{color:var(--ok)}.pst.warn{color:var(--warn)}
+.kds{display:grid;gap:10px}.kds-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.kds-copy{display:inline-flex;gap:6px;align-items:center;font-size:.88rem;font-weight:600}.kds-copy input{width:auto;margin:0}
+.kds-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.kds-s{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start;background:var(--bg);transition:border-color .12s,box-shadow .12s}
+.kds-s.expo{border-top-color:var(--ok)}.kds-s.none{border-style:dashed;border-top-width:1px}
+.kds-s h3{margin:0;font-size:1rem;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.kds-s h3 small{font-weight:500;color:var(--muted);font-size:.8rem}
+.kds-t{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:var(--accent-soft);color:var(--accent)}.kds-s.expo .kds-t{color:var(--ok)}
+.kds-cat{display:grid;gap:4px}.kds-cr{display:flex;gap:4px;align-items:center}
+.kds-tw{border:0;background:none;padding:2px 4px;color:var(--muted);font-size:.8rem;min-height:0}
+.kds-c{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--card);color:var(--text);font:inherit;font-size:.84rem;font-weight:500;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
+.kds-c.cat{font-weight:700}.kds-c small{color:var(--muted);font-weight:500}.kds-c.sel{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}.kds-c.sel small{color:inherit}
+.kds-c.chg{box-shadow:inset 3px 0 0 var(--warn)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kds-ps{display:flex;flex-wrap:wrap;gap:4px;padding-left:22px}
+.kds-e{margin:0;font-size:.82rem;color:var(--muted)}
+.kds-s.over{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.kds.picking .kds-s{cursor:pointer}
+.kds-ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;padding:6px 10px;border-radius:7px;background:var(--accent);color:var(--accent-text);font-size:.84rem;font-weight:700;box-shadow:var(--shadow)}
+body.kds-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -234,7 +252,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();const m=$('msg');m.c
 $('edit').addEventListener('click',()=>{$('done').hidden=true;form.hidden=false;window.scrollTo(0,0)});
 
 /* ---------- the portal: progress the team has published, and sign-offs ---------- */
-const SIGN={menu:['Your menu','Check every item, size and price. Approve it, or tell us what to change.'],plan:['Your POS pages','How the buttons are laid out on the POS screen.'],golive:['Ready to go live','Confirm you’re ready on the day.']};
+const SIGN={menu:['Your menu','Check every item, size and price. Approve it, or tell us what to change.'],plan:['Your POS pages','How the buttons are laid out on the POS screen.'],kds:['Your kitchen screens','Which dishes and drinks show on each kitchen screen.'],golive:['Ready to go live','Confirm you’re ready on the day.']};
 const money=v=>v===''||v==null?'':'$'+(+v).toFixed(2);
 const dfmt=d=>d?new Date(d+'T00:00').toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
 let PORTAL=null,APPROVALS={},NAME='',REVISION=null;try{NAME=localStorage.getItem('mh.intake.name')||''}catch(e){}
@@ -242,15 +260,16 @@ function partBody(k,b){if(k==='menu'){const by=new Map();(b.items||[]).forEach((
     return'<p class="muted" style="margin:0">'+(b.items||[]).length+' lines in '+by.size+' categories</p>'+[...by].map(([c,L])=>'<details class="pcat"><summary><b>'+esc(c)+'</b> <span class="muted">'+L.length+'</span></summary><table class="ptbl"><tbody>'+
       L.map(([n,sz,pr])=>'<tr><td>'+esc(n)+(sz?' <span class="muted">'+esc(sz)+'</span>':'')+'</td><td class="pr">'+esc(money(pr))+'</td></tr>').join('')+'</tbody></table></details>').join('')}
   if(k==='plan'&&b.layout)return'<div class="pos" id="posed"></div>';
+  if(k==='kds')return'<div class="kds" id="kdsed"></div>';
   if(k==='plan')return(b.pages||[]).map(([pg,L])=>'<details class="pcat"><summary><b>'+esc(pg)+'</b> <span class="muted">'+L.length+' buttons</span></summary><div class="pbtns">'+L.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></details>').join('');
   return'<p style="margin:0">'+esc(b.statement||'')+'</p>'}
 function partHtml(k){const part=PORTAL[k];if(!part)return'';const a=APPROVALS[k],stale=a&&a.ver!==part.ver,[t,sub]=SIGN[k];
   const st=!a?'':a.decision==='approve'&&!stale?'<p class="pst ok">'+ic('circle-check')+'Approved by '+esc(a.name)+' on '+new Date(a.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+'</p>':
     a.decision==='approve'?'<p class="pst warn">'+ic('info')+'Changed since '+esc(a.name)+' approved it. Please check it again.</p>':'<p class="pst warn">'+ic('pencil')+esc(a.name)+' asked for changes: “'+esc(a.note)+'”</p>';
-  const lay=k==='plan'&&part.body&&part.body.layout;
-  return'<section class="card psign" data-k="'+k+'"><h2>'+esc(t)+'</h2><p style="margin:0">'+esc(lay?'This is how your POS screen will look. Check every page. You can move buttons, rename them and change their colours, then send your version back to us.':sub)+'</p>'+st+'<div class="pbody'+(lay?' lay':'')+'">'+partBody(k,part.body||{})+'</div>'+
+  const lay=k==='plan'&&part.body&&part.body.layout||k==='kds';
+  return'<section class="card psign" data-k="'+k+'"><h2>'+esc(t)+'</h2><p style="margin:0">'+esc(k==='kds'?'This is what shows on each kitchen screen when an order comes through. If a dish should go to a different screen, move it there, then send your version back to us.':lay?'This is how your POS screen will look. Check every page. You can move buttons, rename them and change their colours, then send your version back to us.':sub)+'</p>'+st+'<div class="pbody'+(lay?' lay':'')+'">'+partBody(k,part.body||{})+'</div>'+
     '<div class="grid"><label class="f">Your name<input data-f="name" value="'+esc(NAME)+'" autocomplete="name"></label></div><label class="f">Note<small>Required if you’re asking for changes</small><textarea data-f="note"></textarea></label>'+
-    '<div class="prow">'+(lay?'<button type="button" class="go" data-ap="revise" id="pos-send" disabled>'+ic('send')+'Send my changes</button>':'')+'<button type="button" class="'+(lay?'sec':'go')+'" data-ap="approve">'+ic('check')+(k==='golive'?'We’re ready':lay?'Approve as it is':'Approve')+'</button><button type="button" class="sec" data-ap="changes">Ask for changes</button></div><p class="msg" data-f="msg" role="status" aria-live="polite"></p></section>'}
+    '<div class="prow">'+(lay?'<button type="button" class="go" data-ap="revise" id="'+(k==='kds'?'kds-send':'pos-send')+'" disabled>'+ic('send')+'Send my changes</button>':'')+'<button type="button" class="'+(lay?'sec':'go')+'" data-ap="approve">'+ic('check')+(k==='golive'?'We’re ready':lay?'Approve as it is':'Approve')+'</button><button type="button" class="sec" data-ap="changes">Ask for changes</button></div><p class="msg" data-f="msg" role="status" aria-live="polite"></p></section>'}
 function drawPortal(){const el=$('portal');if(!PORTAL){el.hidden=true;return}el.hidden=false;const P=PORTAL,stg=P.stages||[],ix=Math.max(0,stg.indexOf(P.stageName)),pr=P.progress||{};
   el.innerHTML='<section class="card"><h2>'+ic('list-checks')+'Where your setup is up to</h2>'+
     '<ol class="pstages">'+stg.map((x,i)=>'<li class="'+(i<ix?'done':i===ix?'on':'')+'">'+esc(x)+'</li>').join('')+'</ol>'+
@@ -258,12 +277,18 @@ function drawPortal(){const el=$('portal');if(!PORTAL){el.hidden=true;return}el.
     (pr.total?'<div class="prog"><div class="bar"><i style="width:'+Math.round(pr.done/pr.total*100)+'%"></i></div><span>'+pr.done+' of '+pr.total+' setup steps done</span></div>':'')+
     (P.steps&&P.steps.length?'<details><summary>Setup steps</summary><ul class="psteps">'+P.steps.map(([t,s])=>'<li class="'+(s==='done'?'done':'')+'">'+(s==='done'?ic('circle-check'):ic('clock'))+esc(t)+'</li>').join('')+'</ul></details>':'')+
     '<p class="muted" style="margin:0;font-size:.85rem">Updated '+new Date(P.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+(P.contact?' by '+esc(P.contact):'')+'. Your details and files are further down.</p></section>'+
-    ['menu','plan','golive'].map(partHtml).join('');if($('posed'))posInit()}
+    ['menu','plan','kds','golive'].map(partHtml).join('');if($('posed'))posInit();if($('kdsed'))kdsInit()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ap]');if(!b)return;const sec=b.closest('[data-k]'),k=sec.dataset.k,m=sec.querySelector('[data-f="msg"]');
   const name=sec.querySelector('[data-f="name"]').value.trim(),note=sec.querySelector('[data-f="note"]').value.trim(),decision=b.dataset.ap;m.className='msg';
   if(!name){m.className='msg err';m.textContent='Type your name first.';sec.querySelector('[data-f="name"]').focus();return}
   if(decision==='changes'&&!note){m.className='msg err';m.textContent='Say what needs changing in the note.';sec.querySelector('[data-f="note"]').focus();return}
+  if(decision==='approve'&&k==='kds'&&KDIRTY&&!confirm('You’ve moved dishes but haven’t sent your changes. Approve our version anyway?'))return;
   if(decision==='approve'&&k==='plan'&&PDIRTY&&!confirm('You’ve changed the layout but haven’t sent your changes. Approve our version anyway?'))return;
+  if(decision==='revise'&&k==='kds'){sec.querySelectorAll('button').forEach(x=>x.disabled=true);m.textContent='Sending your changes…';
+    try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'kds',name,note,kds:KL,ver:PORTAL.kds.ver})});
+      APPROVALS=j.approvals||APPROVALS;KREV=j.revision||KREV;NAME=name;try{localStorage.setItem('mh.intake.name',name);localStorage.removeItem(KKEY())}catch(x){}drawPortal();
+      const s2=document.querySelector('[data-k="kds"] [data-f="msg"]');if(s2){s2.className='msg ok';s2.textContent='Thanks, we’ve got your changes. Your Oolio contact will update the kitchen screens and let you know.'}}
+    catch(err){m.className='msg err';m.textContent=err.message;sec.querySelectorAll('button').forEach(x=>x.disabled=false);kdsStatus()}return}
   if(decision==='revise'){sec.querySelectorAll('button').forEach(x=>x.disabled=true);m.textContent='Sending your changes…';
     try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,note,layout:PL,ver:PORTAL.plan.ver})});
       APPROVALS=j.approvals||APPROVALS;REVISION=j.revision||REVISION;NAME=name;try{localStorage.setItem('mh.intake.name',name);localStorage.removeItem(PKEY())}catch(x){}drawPortal();
@@ -379,6 +404,75 @@ document.addEventListener('pointerup',e=>{if(!pdrag)return;const d=pdrag,t=d.mov
   setTimeout(()=>{pdrag=null},0)});
 document.addEventListener('pointercancel',()=>{pdEnd();pdrag=null});
 
+/* ---------- the kitchen screens (KDS) editor ----------
+   The team's routing (portal.kds.body: {screens: [{id, name, loc, type, pp}], items: [{k, n, cat, c, pp}]}): a dish shows
+   on every screen that has one of its printer profiles (pp). The venue sees each screen with its dishes by category, and
+   drags a dish or a whole category to another screen (or taps it, then taps the screen). Moving takes the dish off the
+   profiles of the screen it came from and gives it one of the new screen's; "Show on both" keeps the old one too.
+   Edits save on this device until "Send my changes" sends the whole routing back (/revise, what: kds). */
+let KL=null,KBASE=null,KSEL=null,KDIRTY=false,KUNDO=[],KOPEN=new Set(),KCOPY=false,KREV=null,kdrag=null;
+const KKEY=()=>'mh.intake.kds.'+token+'.'+(PORTAL&&PORTAL.kds?PORTAL.kds.ver:0);
+const kf=s=>String(s||'').toLowerCase().trim(),kHas=(a,x)=>a.some(y=>kf(y)===kf(x));
+const kOn=(it,s)=>it.pp.some(p=>kHas(s.pp,p));
+function kdsInit(){const part=PORTAL.kds;KBASE=part.body;let d=null;try{d=JSON.parse(localStorage.getItem(KKEY())||'null')}catch(e){}
+  const rev=KREV&&KREV.ver===part.ver?KREV.kds:null;KL=clone(d||rev||KBASE);KDIRTY=!!d;KUNDO=[];KSEL=null;kdsDraw()}
+function kdsKeep(){KDIRTY=true;try{localStorage.setItem(KKEY(),JSON.stringify(KL))}catch(e){}}
+function kdsStatus(){const b=$('kds-send');if(b)b.disabled=!KDIRTY;const st=$('kds-st');if(!st)return;
+  st.textContent=KDIRTY?'You’ve made changes that aren’t sent yet. They’re saved on this device.':KREV&&PORTAL.kds&&KREV.ver===PORTAL.kds.ver?'This is the version you sent us on '+new Date(KREV.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+'.':''}
+function kdsDraw(){const el=$('kdsed');if(!el||!KL)return;el.classList.toggle('picking',!!KSEL);
+  const base=new Map((KBASE.items||[]).map(x=>[x.k,x.pp.slice().sort().join('|')]));
+  const chip=(cls,id,label,extra,chg)=>'<button type="button" class="kds-c'+cls+(KSEL&&KSEL.id===id?' sel':'')+(chg?' chg':'')+'" data-kk="'+esc(id)+'">'+label+(extra||'')+(chg?'<span class="vh"> (moved by you)</span>':'')+'</button>';
+  const list=(items,sid)=>{if(!items.length)return'<p class="kds-e">'+(sid?'Nothing shows here yet. Drop a dish here.':'Every dish shows on a screen.')+'</p>';
+    const by=new Map();items.forEach(it=>{const c=it.cat||'Other';(by.get(c)||by.set(c,[]).get(c)).push(it)});
+    return[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,L])=>{const ok=sid+'|'+c,open=KOPEN.has(ok),n=L.reduce((t,x)=>t+(x.c||1),0);
+      return'<div class="kds-cat"><div class="kds-cr"><button type="button" class="kds-tw" data-kt="'+esc(ok)+'" aria-expanded="'+open+'" aria-label="Show the dishes in '+esc(c)+'">'+(open?'▾':'▸')+'</button>'+
+        chip(' cat','c|'+sid+'|'+c,esc(c),' <small>'+n+'</small>',L.some(x=>base.get(x.k)!==x.pp.slice().sort().join('|')))+'</div>'+
+        (open?'<div class="kds-ps">'+L.map(it=>chip('','i|'+sid+'|'+it.k,esc(it.n),it.c>1?' <small>'+it.c+'</small>':'',base.get(it.k)!==it.pp.slice().sort().join('|'))).join('')+'</div>':'')+'</div>'}).join('')};
+  const none=KL.items.filter(it=>!KL.screens.some(s=>kOn(it,s)));
+  el.innerHTML='<div class="kds-top"><p class="pos-help">Drag a dish, or a whole category, to the screen that makes it. Or tap it, then tap the screen. Tap ▸ to see the dishes in a category.</p>'+
+    '<label class="kds-copy"><input type="checkbox" id="kds-copy"'+(KCOPY?' checked':'')+'> Show on both screens</label></div>'+
+    '<div class="kds-g">'+KL.screens.map(s=>{const L=KL.items.filter(it=>kOn(it,s));
+      return'<section class="kds-s'+(s.type==='Expo'?' expo':'')+'" data-ks="'+esc(s.id)+'"><h3>'+esc(s.name)+' <span class="kds-t">'+(s.type==='Expo'?'Pass':'Prep')+'</span>'+(s.loc?'<small>'+esc(s.loc)+'</small>':'')+'</h3>'+
+        '<p class="kds-e">'+L.reduce((t,x)=>t+(x.c||1),0)+' dishes'+(s.type==='Expo'?' · shows every docket until it’s served':'')+'</p>'+list(L,s.id)+'</section>'}).join('')+
+      (none.length||KSEL?'<section class="kds-s none" data-ks=""><h3>Not on any screen</h3><p class="kds-e">These print on paper only, or nowhere. Drop a dish here to take it off its screen.</p>'+list(none,'')+'</section>':'')+'</div>'+
+    '<div class="prow"><button type="button" class="sec" id="kds-undo"'+(KUNDO.length?'':' disabled')+'>'+ic('rotate-ccw')+'Undo</button><button type="button" class="sec" id="kds-reset">Start again from our version</button></div><p class="pos-st" id="kds-st" aria-live="polite"></p>';
+  kdsStatus()}
+// move what kk names (one dish, or a category as shown on one screen) to screen sid ('' = off every screen)
+function kdsMove(kk,sid){const [t,from,...rest]=kk.split('|'),key=rest.join('|');if(from===sid)return;
+  const F=KL.screens.find(s=>s.id===from),T=KL.screens.find(s=>s.id===sid);
+  const items=t==='i'?KL.items.filter(x=>x.k===key):KL.items.filter(x=>(x.cat||'Other')===key&&(F?kOn(x,F):!KL.screens.some(s=>kOn(x,s))));
+  if(!items.length)return;KUNDO.push(JSON.stringify(KL));if(KUNDO.length>60)KUNDO.shift();
+  if(T&&!T.pp.length)T.pp.push(T.name);// a screen with nothing routed to it yet gets a profile named after it
+  items.forEach(it=>{let np=it.pp.slice();if(F&&(!KCOPY||!T))np=np.filter(p=>!kHas(F.pp,p));if(T&&!np.some(p=>kHas(T.pp,p)))np.push(T.pp[0]);it.pp=np});
+  KSEL=null;kdsKeep();kdsDraw()}
+document.addEventListener('click',e=>{const el=$('kdsed');if(!el||!el.contains(e.target))return;
+  if(Date.now()<KNOCLICK)return;
+  const tw=e.target.closest('[data-kt]');if(tw){const k=tw.dataset.kt;KOPEN.has(k)?KOPEN.delete(k):KOPEN.add(k);kdsDraw();return}
+  if(e.target.closest('#kds-undo')){const u=KUNDO.pop();if(u){KL=JSON.parse(u);KSEL=null;kdsKeep();kdsDraw()}return}
+  if(e.target.closest('#kds-reset')){if(!confirm('Throw away your changes and start again from our version?'))return;KUNDO.push(JSON.stringify(KL));KL=clone(KBASE);KSEL=null;
+    try{localStorage.removeItem(KKEY())}catch(x){}KDIRTY=false;kdsDraw();return}
+  const c=e.target.closest('[data-kk]'),s=e.target.closest('[data-ks]');
+  if(KSEL&&s&&s.dataset.ks!==KSEL.from){kdsMove(KSEL.id,s.dataset.ks);return}
+  if(c){const id=c.dataset.kk;KSEL=KSEL&&KSEL.id===id?null:{id,from:id.split('|')[1]};kdsDraw();return}
+  if(KSEL){KSEL=null;kdsDraw()}});
+document.addEventListener('change',e=>{if(e.target.id==='kds-copy')KCOPY=e.target.checked});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&KSEL&&$('kdsed')){KSEL=null;kdsDraw()}});
+let KNOCLICK=0;
+document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const c=e.target.closest('#kdsed [data-kk]');if(c)kdrag={id:c.dataset.kk,x:e.clientX,y:e.clientY,el:c,moved:false}});
+const kdsAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest?t.closest('#kdsed [data-ks]'):null};
+document.addEventListener('pointermove',e=>{if(!kdrag)return;
+  if(!kdrag.moved){if(Math.hypot(e.clientX-kdrag.x,e.clientY-kdrag.y)<8)return;kdrag.moved=true;document.body.classList.add('kds-dragging');
+    const g=kdrag.g=document.createElement('div');g.className='kds-ghost';g.textContent=kdrag.el.textContent;document.body.appendChild(g);
+    // show the "Not on any screen" box as a place to drop
+    if(!document.querySelector('#kdsed .kds-s.none')){KSEL={id:kdrag.id,from:kdrag.id.split('|')[1]};kdsDraw();KSEL=null}}
+  e.preventDefault();kdrag.g.style.transform='translate('+(e.clientX+10)+'px,'+(e.clientY+10)+'px)';
+  if(e.clientY<60)scrollBy(0,-14);else if(e.clientY>innerHeight-60)scrollBy(0,14);
+  document.querySelectorAll('#kdsed .over').forEach(x=>x.classList.remove('over'));const t=kdsAt(e);if(t&&t.dataset.ks!==kdrag.id.split('|')[1])t.classList.add('over')},{passive:false});
+function kdEnd(){if(!kdrag)return;if(kdrag.g)kdrag.g.remove();document.body.classList.remove('kds-dragging');document.querySelectorAll('#kdsed .over').forEach(x=>x.classList.remove('over'))}
+document.addEventListener('pointerup',e=>{if(!kdrag)return;const d=kdrag,t=d.moved?kdsAt(e):null;kdEnd();kdrag=null;
+  if(d.moved){KNOCLICK=Date.now()+250;if(t)kdsMove(d.id,t.dataset.ks);else kdsDraw()}});
+document.addEventListener('pointercancel',()=>{kdEnd();kdrag=null;kdsDraw()});
+
 /* ---------- start ---------- */
 (async()=>{if(!token){block('This link isn’t complete. Check you copied all of it from your email.');return}
   try{const j=await api('');LIM=j.limits||LIM;FILES=(j.files||[]).slice();
@@ -388,7 +482,7 @@ document.addEventListener('pointercancel',()=>{pdEnd();pdrag=null});
     if(d&&(!j.submittedAt||Object.keys(d).length)){fill(d);$('saved').textContent='Your draft is back'}
     if(j.data&&!j.data.trading&&j.venue)form.elements.trading.value=j.venue;
     if(!j.data&&j.venue&&!form.elements.trading.value)form.elements.trading.value=j.venue;
-    PORTAL=j.portal||null;APPROVALS=j.approvals||{};REVISION=j.revision||null;drawPortal();
+    PORTAL=j.portal||null;APPROVALS=j.approvals||{};REVISION=j.revision||null;KREV=j.kdsRevision||null;drawPortal();
     $('loading').hidden=true;form.hidden=false;drawFiles();
     if(j.submittedAt){$('saved').textContent='Sent '+new Date(j.submittedAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}}
   catch(e){block(e.message)}})();

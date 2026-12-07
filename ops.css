@@ -204,3 +204,10 @@ body.kr-dragging #lx-routing [data-drop]{outline:1px dashed color-mix(in srgb,va
 .kr-ghost[data-copy="1"]::after{content:"+";font-weight:800;margin-left:4px}
 #lx-routing.kr-filedrop .vr-main{outline:3px dashed var(--accent);outline-offset:-6px;border-radius:12px}
 @media (max-width:820px){.kr-grid{grid-template-columns:1fr}.kr-scol{position:static;max-height:none;overflow:visible}}
+.kr-vl{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:10px 14px;display:grid;gap:6px}
+.kr-vl h2{font-size:1rem;margin:0;display:flex;gap:6px;align-items:center}.kr-vl h2 .ic{width:16px;height:16px;color:var(--accent)}.kr-vl p{margin:0;font-size:.9rem}
+.kr-vl .lx-row button{display:inline-flex;gap:6px;align-items:center}.kr-vl .lx-row .ic{width:15px;height:15px}
+.kr-tag{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.kr-tag.ok{color:var(--ok);border-color:var(--ok)}.kr-tag.warn{color:var(--warn);border-color:var(--warn)}
+.kr-rev{border:1px solid var(--warn);border-radius:10px;padding:8px 12px;display:grid;gap:6px;background:color-mix(in srgb,var(--warn) 6%,var(--card))}
+.kr-rev ul{margin:0;padding-left:18px;font-size:.85rem;max-height:220px;overflow:auto}
