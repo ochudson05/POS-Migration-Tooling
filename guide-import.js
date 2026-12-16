@@ -16,7 +16,7 @@ const g=id=>document.getElementById(id),OV=window.OolioVenues;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=s=>String(s==null?'':s).replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
 const IC=n=>window.mhIcon?window.mhIcon(n):'';
-const STANDARD='the 9 numbered sections of the Breeze setup guide (tested on Glendon St Cafe 30 Nov and Baaia 1 Dec 2026)';
+const STANDARD='the 9 numbered sections of the Breeze setup guide, plus the optional section 10 Quote and pricing (tested on Glendon St Cafe 30 Nov and Baaia 1 Dec 2026)';
 const MARK='From setup guide';
 const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
 const cut=(s,n)=>{s=clean(s);return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s};
@@ -46,7 +46,9 @@ const SECTIONS_=[
  {id:'diagrams',n:6,t:'Simple visual diagrams',h:/diagram/i,opt:true},
  {id:'training',n:7,t:'Front-end and back-office training plan',h:/training/i},
  {id:'launch',n:8,t:'Launch readiness and handover',h:/launch|readiness|handover/i,alt:['readiness','handover']},
- {id:'sources',n:9,t:'Sources and missing information',h:/sources/i}];
+ {id:'sources',n:9,t:'Sources and missing information',h:/sources/i},
+ // section 10 was added to the Breeze prompt on 17 Dec 2026 (quoted plan, add-ons and devices); older guides don't have it, so it's optional
+ {id:'pricing',n:10,t:'Quote and pricing',h:/quote and pricing|pricing/i,opt:true,quiet:true}];
 // what each row is about, by section (matched against the row's first cell)
 const ROWS={
  glance:{products:/oolio products|which oolio|products/i,service:/service model|ordering channels|order types|channels|dine-in/i,online:/online store|\bqr\b/i,delivery:/^delivery/i,pos:/fixed pos|tablets/i,pay:/payments|mpos/i,expect:/expectation/i,stage:/stage/i,dates:/dates/i,block:/blockers/i},
@@ -140,7 +142,7 @@ function check(html){const doc=new DOMParser().parseFromString(html,'text/html')
   const title=clean((doc.querySelector('h1')||{}).textContent||doc.title),tm=title.match(/^(.+?)\s+[-–—]\s+Oolio Setup and Training Guide\s+[-–—]\s+(.+)$/i);
   if(!tm){errors.push('The title isn’t “<Venue> - Oolio Setup and Training Guide - <date>”'+(title?' (it says “'+cut(title,80)+'”)':'')+'. This doesn’t look like a setup guide from the Breeze prompt.');return{ok:false,errors,warnings,R,found,want}}
   R.name=clean(tm[1]);R.dateText=clean(tm[2]);R.date=isoOf(R.dateText);if(!R.date)warnings.push('The date in the title (“'+R.dateText+'”) couldn’t be read.');
-  SECTIONS_.forEach(s=>{if(!s.opt)want.sec++;const el=sectionOf(doc,s);if(!el){(s.opt?warnings:errors).push('Section '+s.n+' (“'+s.t+'”) is missing.');return}
+  SECTIONS_.forEach(s=>{if(!s.opt)want.sec++;const el=sectionOf(doc,s);if(!el){if(s.quiet)return;(s.opt?warnings:errors).push('Section '+s.n+' (“'+s.t+'”) is missing.');return}
     if(!s.opt)found.sec++;R.sec[s.id]=el;const TB=R.tabs[s.id]=tablesOf(el);
     R.rows[s.id]=TB.flatMap(tb=>tb.rows.map(r=>({label:r.cells[0]||'',val:r.cells.slice(1).join(' '),cells:r.cells,el:r.el,tb})))});
   const H=R.tabs.hardware||[],L=R.tabs.launch||[],Tn=R.tabs.training||[];
@@ -151,8 +153,40 @@ function check(html){const doc=new DOMParser().parseFromString(html,'text/html')
   R.tab.gates=L.find(tb=>tb!==R.tab.dates&&tb.head.some(h=>/owner/i.test(h)))||null;
   if(!errors.length){const miss=[];KEYS.forEach(([what,test,lose])=>{let ok=false;try{ok=test(R)}catch(e){}if(ok)found.keys++;else miss.push([what,lose])});
     if(found.keys<Math.ceil(KEYS.length*.6))errors.push('Only '+found.keys+' of '+KEYS.length+' key details could be found. Missing: '+miss.map(m=>m[0]).join('; ')+'.');
-    else miss.forEach(([what,lose])=>warnings.push('Couldn’t find '+what+': '+lose+'.'))}
+    else miss.forEach(([what,lose])=>warnings.push('Couldn’t find '+what+': '+lose+'.'));
+    if(R.sec.pricing&&!pricingOf(R))warnings.push('Section 10 (Quote and pricing) is there but no quoted figures could be read from it: the Pricing calculator won’t be filled.')}
   return{ok:!errors.length,errors,warnings,R,found,want}}
+
+/* ---------- 10. quote and pricing (feeds the Pricing calculator under Venues) ----------
+   Three tables, found by their row labels: plan details (Plan, Quoted plan price, Venues on the quote, Discounts, Set-up fee,
+   Billing), add-ons (Item | Quoted? | Quoted price) and devices (Item | Quantity | Quoted price each). Amounts are only read
+   when written with a $; "Not quoted" stays blank, never zero. Returns null when the guide has no pricing section. */
+const moneyIn=s=>{const m=String(s||'').match(/\$\s?(\d[\d,]*(?:\.\d+)?)/);return m?+m[1].replace(/,/g,''):null};
+const PRC_ADD={wait:/wait ?list/i,inv:/inventory/i,acc:/accounting|rostering/i,res:/reservation|booking/i,tpo:/third[- ]party|uber|doordash/i,table:/table mode/i,courses:/courses|covers/i,print:/advanced print/i};
+const PRC_DEV={mpos:/mpos/i,kiosk:/kiosk/i,kds:/kds|kitchen display/i,menu:/menu board/i,pos:/pos\b/i};
+const quotedYes=s=>/^\s*(yes|quoted|included|y\b|\$)/i.test(s)&&!/not (quoted|mentioned|in the)/i.test(s);
+function pricingOf(R){const rows=R.rows&&R.rows.pricing;if(!rows||!rows.length)return null;
+  const P={plan:'',venues:0,disc:0,setup:0,features:{},addons:{},dev:{},text:{},monthly:null};let hit=0;
+  const by=re=>rows.find(r=>re.test(r.label));
+  const pl=by(/^(oolio )?(plan|package)\b/i);if(pl){P.plan=/full/i.test(pl.val)?'full':/core/i.test(pl.val)?'core':'';P.text.plan=cut(pl.val,120);hit++}
+  const pr=rows.find(r=>/plan/i.test(r.label)&&/price|cost|fee/i.test(r.label));
+  if(pr){P.text.planPrice=cut(pr.val,160);const a=moneyIn(pr.val);if(a!=null){P.monthly=/day/i.test(pr.val)?Math.round(a*30.4*100)/100:/year|annual/i.test(pr.val)?Math.round(a/12*100)/100:a;hit++}}
+  const vn=by(/\bvenues?\b/i);if(vn){const m=vn.val.match(/\d+/);if(m)P.venues=+m[0]}
+  const dc=by(/discount|special/i);if(dc){P.text.discount=cut(dc.val,200);const m=dc.val.match(/(\d+(?:\.\d+)?)\s*%/);if(m&&!/not (quoted|in)/i.test(dc.val))P.disc=+m[1]}
+  const su=by(/set-?up/i);if(su){P.text.setup=cut(su.val,160);const a=moneyIn(su.val);if(a!=null)P.setup=a}
+  const bl=by(/billing|term/i);if(bl)P.text.billing=cut(bl.val,200);
+  const sr=by(/quote source|source/i);if(sr)P.text.source=cut(sr.val,200);
+  rows.forEach(r=>{const lab=r.label,c1=r.cells[1]||'',c2=r.cells[2]||'';
+    if(/^(plan|oolio plan|package)\b/i.test(lab)||/plan.*(price|cost|fee)|venues?\b|discount|special|set-?up|billing|term|source/i.test(lab))return;
+    const ak=Object.keys(PRC_ADD).find(k=>PRC_ADD[k].test(lab));
+    if(ak){const on=quotedYes(c1);if(/^(table|courses|print)$/.test(ak))P.features[ak]=on;else P.addons[ak]=on;if(on)hit++;if(c2)(P.text.addonPrice=P.text.addonPrice||{})[ak]=cut(c2,60);return}
+    const dk=Object.keys(PRC_DEV).find(k=>PRC_DEV[k].test(lab));
+    if(dk&&!/other/i.test(lab)){const m=c1.match(/\d+/);if(m){P.dev[dk]=(P.dev[dk]||0)+ +m[0];hit++}}});
+  return hit?P:null}
+const PRC_NAME={core:'Oolio Core',full:'Oolio Full Service'};
+const prcSummary=p=>!p?'':[PRC_NAME[p.plan]||'plan not stated',p.venues>1?p.venues+' venues':'',p.monthly!=null?'$'+p.monthly+'/month quoted':'',
+  (n=>n?n+' add-on'+(n>1?'s':''):'')(Object.values(p.addons||{}).filter(Boolean).length+Object.values(p.features||{}).filter(Boolean).length),
+  (n=>n?n+' device'+(n>1?'s':''):'')(Object.values(p.dev||{}).reduce((a,b)=>a+b,0))].filter(Boolean).join(', ');
 
 /* ---------- turning the guide into venue values ---------- */
 function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},notes:{},flags:{},trsNotes:{},actions:[],sources:[],group:{},people:[],staff:[]};
@@ -266,6 +300,8 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
       const m=AMAP.find(([re])=>re.test(gate));V.actions.push({t:cut(gate,180)+(own&&!/^owner to confirm\.?$/i.test(own)?' ('+cut(own,90)+')':'')+(before?' · before '+cut(before.replace(/^before\s+/i,''),60):''),who,step:m?m[1]:'trc-qs'})})}
   const tests=R.sec.launch?[...R.sec.launch.querySelectorAll('ul li, ol li')].map(T).filter(Boolean):[];if(tests.length)note('trn-ready','Test and sign-off checklist',tests.map(x=>cut(x,160)).join(' / '));
   const def=R.sec.launch?[...R.sec.launch.querySelectorAll('p')].map(T).find(p=>/^deferred|follow-up/i.test(p)):'';if(def)note('fu-recap','',def);
+  /* 10. quote and pricing */
+  V.pricing=pricingOf(R);
   /* 9. sources */
   if(R.sec.sources)linksIn(R.sec.sources).forEach(([t,u])=>{if(/^https?:/.test(u)&&!V.sources.some(x=>x[1]===u))V.sources.push([t||u,u])});
   const tk=V.sources.find(([t,u])=>/\/0-5\/\d+$/.test(u)&&!/kyc|payment|online/i.test(t))||V.sources.find(([t,u])=>/\/0-5\/\d+$/.test(u));if(tk)V.group.csp=tk[1];
@@ -316,6 +352,7 @@ function plan(o,V,G){const items=[],D=V.date?new Date(V.date+'T00:00').toLocaleD
     (P.trs=P.trs||{}).actions=(trs.actions||[]).concat(newA.map((a,i)=>({id:'a'+now.toString(36)+i+Math.random().toString(36).slice(2,4),t:a.t,who:a.who,due:'',step:a.step,done:0,at:now,by:me})))},{on:true,note:1});
   if(G){if(V.owner)add('Organisation','Organisation contact',G.contact||'',contact,(P,GP)=>{if(GP)GP.contact=contact});
     if(V.groupNotes)add('Organisation','Organisation notes (who’s who)',G.notes?'(adds to the note)':'',V.groupNotes,(P,GP)=>{if(GP)GP.notes=mergeNote(G.notes,V.groupNotes,D)},{on:true,note:1})}
+  if(V.pricing)add('Pricing','Quoted pricing (feeds the Pricing calculator)',prcSummary(o.pricing),prcSummary(V.pricing),P=>{P.pricing=Object.assign({},V.pricing,{at:Date.now(),from:'guide',date:V.date})});
   add('Venue record','Guide on file',o.guide?(o.guide.title||'')+' (imported '+new Date(o.guide.at).toLocaleDateString('en-AU')+')':'',V.name+' – '+V.dateText+(V.sources.length?' · '+V.sources.length+' source links':''),P=>{P.guide={at:Date.now(),title:V.name+' - Oolio Setup and Training Guide - '+V.dateText,date:V.date,file:V.file||'',sources:V.sources.slice(0,30),standard:STANDARD}},{on:true});
   return items}
 

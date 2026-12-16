@@ -312,7 +312,7 @@ LAUNCHER_HTML = SPRITE + """
 <header class="lx-bar">
   <button type="button" class="lx-brand" data-go=""><span class="lx-logo">""" + ic("utensils") + """</span>Menu Hauler</button>
   <nav class="lx-tabs" aria-label="Tools">
-    <button type="button" class="lx-tab" data-go="venues">""" + ic("search") + """<span>Venues</span></button>
+    <button type="button" class="lx-tab lx-tmenu" id="lx-vtools" data-tool="venues" data-views="venues pricing" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-vmenu">""" + ic("search") + """<span>Venues</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-ctools" data-tool="converter" data-views="converter menuupdate" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-cmenu">""" + ic("file-spreadsheet") + """<span>Menu Converter</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-ptools" data-tool="photos" data-views="photos photoedit" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-pmenu">""" + ic("images") + """<span>Photo Tools</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab" data-go="venue">""" + ic("store") + """<span>Restaurant Lookup</span></button>
@@ -325,6 +325,10 @@ LAUNCHER_HTML = SPRITE + """
     <button type="button" class="lx-tab lx-tmenu" id="lx-pltools" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="lx-plmenu">""" + ic("layout-grid") + """<span>Page Planner</span>""" + ic("chevron-down", "lx-chev") + """</button>
   </nav>
   <label class="lx-venue"><span>Venue</span><select id="lx-venue" aria-label="Venue you are working on"><option value="">Loading venues…</option></select></label>
+  <div class="lx-menu" id="lx-vmenu" role="menu" aria-label="Venues" hidden>
+    <button type="button" role="menuitem" data-go="venues">""" + ic("search") + """<span><b>Venues</b><small>Find any saved venue and see where it’s up to</small></span></button>
+    <button type="button" role="menuitem" data-go="pricing">""" + ic("calculator") + """<span><b>Pricing</b><small>Rough monthly Oolio cost for a venue, filled from its HubSpot quote</small></span></button>
+  </div>
   <div class="lx-menu" id="lx-cmenu" role="menu" aria-label="Menu Converter" hidden>
     <button type="button" role="menuitem" data-go="converter">""" + ic("file-spreadsheet") + """<span><b>Menu Converter</b><small>Turn a menu into an Oolio One import</small></span></button>
     <button type="button" role="menuitem" data-go="menuupdate">""" + ic("file-check") + """<span><b>Menu Update</b><small>Compare a venue’s Oolio products with its new menu</small></span></button>
@@ -442,6 +446,7 @@ LAUNCHER_HTML = SPRITE + """
 <div id="lx-team" hidden><main id="tm-root"></main></div>
 <div id="lx-guides" hidden><main id="gd-root"></main></div>
 <div id="lx-routing" hidden><main class="vr-main" id="vr-routing"></main></div>
+<div id="lx-pricing" hidden><main id="pc-root"></main></div>
 <div id="lx-conv" hidden>
 """ + conv_body + """
 </div>
@@ -480,7 +485,7 @@ LAUNCHER_HTML = SPRITE + """
 
 LAUNCHER_JS = r"""
 (()=>{
-  const g=id=>document.getElementById(id),views={'':g('lx-home'),venues:g('lx-vs'),converter:g('lx-conv'),photos:g('lx-pf'),venue:g('lx-rf'),setup:g('lx-st'),training:g('lx-ts'),word:g('lx-iw'),photoedit:g('lx-pe'),menuupdate:g('lx-mu'),map:g('lx-map'),hypercare:g('lx-hc'),team:g('lx-team'),routing:g('lx-routing'),guides:g('lx-guides')};
+  const g=id=>document.getElementById(id),views={'':g('lx-home'),venues:g('lx-vs'),converter:g('lx-conv'),photos:g('lx-pf'),venue:g('lx-rf'),setup:g('lx-st'),training:g('lx-ts'),word:g('lx-iw'),photoedit:g('lx-pe'),menuupdate:g('lx-mu'),map:g('lx-map'),hypercare:g('lx-hc'),team:g('lx-team'),routing:g('lx-routing'),guides:g('lx-guides'),pricing:g('lx-pricing')};
   const LEGAL=[...document.querySelectorAll('#lx-legal .lg-doc')].map(a=>a.id.slice(3));LEGAL.forEach(k=>{views[k]=g('lx-legal')});
   const onClaude=!!(window.claude&&window.claude.use)||/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
   let pfReady=false,checked=false,mapReady=false;
@@ -504,7 +509,7 @@ LAUNCHER_JS = r"""
   window.addEventListener('hashchange',show);window.addEventListener('popstate',show);
   // Photo Tools and Page Planner: tabs that open a small menu. Each menu sits outside the scrolling tab row
   // so it isn't clipped, and is placed under its tab each time it opens.
-  const MENUS=[['lx-ctools','lx-cmenu'],['lx-ptools','lx-pmenu'],['lx-stools','lx-smenu'],['lx-pltools','lx-plmenu']],items=m=>[...m.querySelectorAll('[role="menuitem"]')].filter(x=>!x.hidden);
+  const MENUS=[['lx-vtools','lx-vmenu'],['lx-ctools','lx-cmenu'],['lx-ptools','lx-pmenu'],['lx-stools','lx-smenu'],['lx-pltools','lx-plmenu']],items=m=>[...m.querySelectorAll('[role="menuitem"]')].filter(x=>!x.hidden);
   function closeMenu(){MENUS.forEach(([bi,mi])=>{const m=g(mi),b=g(bi);if(m&&!m.hidden){m.hidden=true;b.setAttribute('aria-expanded','false')}})}
   function openMenu(bi,mi,focus){closeMenu();const m=g(mi),b=g(bi),r=b.getBoundingClientRect(),z=+getComputedStyle(document.body).zoom||1;
     m.hidden=false;b.setAttribute('aria-expanded','true');const w=m.offsetWidth;
@@ -547,7 +552,7 @@ page = (
     + "<script>\nconst PF_HTML=" + pf_js + ";\nconst MAP_HTML=" + map_js + ";\n" + LAUNCHER_JS + "</script>\n"
     + "<script>" + (HERE / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
     + "<script>" + (HERE / "venue-search.js").read_text(encoding="utf-8") + "</script>\n"
-    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("guides.js", "venue-record.js", "kds-router.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
+    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("guides.js", "venue-record.js", "kds-router.js", "pricing.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
 )
 
 full = (
