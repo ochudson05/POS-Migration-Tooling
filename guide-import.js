@@ -195,7 +195,7 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
   if(row(R,'hardware','xero')||/xero|sevenrooms|nowbookit|deputy/i.test(gl('products')))V.flags.integ=true;
   /* 4. hardware */
   const devs=[];let pos=0;const prn=[];
-  const hwOf=s=>/ipad/i.test(s)?'iPad':/15\.6|touch pc/i.test(s)?'Oolio 15.6" Touch PC':/sunmi/i.test(s)?(/8\.7/.test(s)?'Sunmi 8.7" NFC (roaming)':'Sunmi 15.6"'):/l3|handheld/i.test(s)?'L3 handheld':/android|lenovo|galaxy tab|tab p\d/i.test(s)?'11" Android tablet':/windows/i.test(s)?'Windows':'Other';
+  const hwOf=s=>/ipad/i.test(s)?'iPad':/15\.6|touch pc/i.test(s)?'Oolio 15.6" Touch PC':/\bl3\b/i.test(s)?'L3 handheld':/sunmi|c ?pad/i.test(s)?(/8\.7/.test(s)?'Sunmi CPad 8.7" NFC (roaming)':/\b11\b|c ?pad/i.test(s)?'Sunmi CPad 11" NFC':'Sunmi 15.6"'):/l3|handheld/i.test(s)?'L3 handheld':/android|lenovo|galaxy tab|tab p\d/i.test(s)?'11" Android tablet':/windows/i.test(s)?'Windows':'Other';
   const title=s=>clean(s).split(' ').filter(Boolean).map(w=>/^ipad$/i.test(w)?'iPad':/^(kds|pos)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
   const txtAll=T(R.sec.menu)+' '+T(R.sec.scope)+' '+T(R.sec.hardware);
   const dk=txtAll.match(/((?:[A-Z][A-Za-z]+(?: [A-Z][a-z]+)*)(?:\s*\/\s*[A-Z][A-Za-z]+(?: [A-Z][a-z]+)*)+)\s+as\s+(?:\w+\s+)?separate dockets/)||txtAll.match(/dockets?\s*\(((?:[A-Z][\w ]+)(?:\s*\/\s*[A-Z][\w ]+)+)\)/);

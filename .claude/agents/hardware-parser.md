@@ -54,12 +54,15 @@ area ("Oolio S80 Thermal Printer"), use the port schedule's model.
 
 ## Naming (as the Setup Tracker does)
 - Locations in Title Case without "location |": "Restaurant Floor", "Food Pick Up Area".
-- POS (touch PCs, tablets on stands, all-in-ones used for ordering, handhelds/L3/8.7" NFC roaming devices - Sunmi
-  roaming devices are POS, not MPOS): numbered across the venue in diagram order (left to right, top to bottom),
+- POS (touch PCs, tablets on stands, all-in-ones used for ordering, 8.7" NFC roaming devices - the Sunmi
+  8.7" CPad and the other Sunmi models T3, D3, V3 all run the regular POS, so roaming ones are POS, not MPOS):
+  numbered across the venue in diagram order (left to right, top to bottom),
   name `POS <n> <Location> – <short hardware>`, sales prefix = n, profile `<Location> POS`. Spares: `POS <n> Spare`.
 - KDS screens (incl. an all-in-one / tablet at a pass or pick-up area "for KDS bump"): `KDS <Location>` (or the
   station it serves, e.g. `KDS Pizza`), profile `<Location> KDS`.
-- MPOS only for a terminal running the mPOS app or pay-at-table on its own. "Integrated EFTPOS" (even with the
+- The Sunmi L3 handheld is the usual Oolio One MPOS device: Type MPOS by default, name `MPOS <Location> – L3`
+  (no POS # or sales prefix), profile `<Location> MPOS`. Only call an L3 a POS if the diagram clearly says it runs
+  the regular POS. Other MPOS only for a terminal running the mPOS app or pay-at-table on its own. "Integrated EFTPOS" (even with the
   Pay@Table app) is an EFTPOS terminal paired with a POS: Type EFTPOS, name `EFTPOS <station>`.
 - Printers: named after what staff call them (Coffee, Pizza, Pass) or their location/station, numbered when there
   are several ("Kitchen 1", "Kitchen 2"; "Bar 1".."Bar 4" following the stations). Impact when it says impact,
