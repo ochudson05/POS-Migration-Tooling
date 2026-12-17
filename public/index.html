@@ -5863,7 +5863,7 @@ const ROLE_PRESETS=[
 const STAGES=[['pre','Pre-config'],['ready','Ready for training'],['trained','Training done'],['follow','Follow-ups'],['done','Complete']];
 const TZ=['Australia/Sydney','Australia/Melbourne','Australia/Brisbane','Australia/Adelaide','Australia/Perth','Australia/Hobart','Australia/Darwin','Pacific/Auckland'];
 const TZ_BY_STATE={NSW:'Australia/Sydney',ACT:'Australia/Sydney',VIC:'Australia/Melbourne',QLD:'Australia/Brisbane',SA:'Australia/Adelaide',WA:'Australia/Perth',TAS:'Australia/Hobart',NT:'Australia/Darwin'};
-const HW=['Oolio 15.6" Touch PC','Sunmi 15.6"','Sunmi CPad 11" NFC','Sunmi CPad 8.7" NFC (roaming)','L3 handheld','11" Android tablet','iPad','21.5" KDS screen','NUC PC + monitor','Windows','Other'];
+const HW=['Oolio 15.6" Touch PC','Sunmi 15.6"','Sunmi D3 Pro 15.6" (trial)','Sunmi D3 Mini 10.1" (trial)','Sunmi CPad 11" NFC','Sunmi CPad 8.7" NFC (roaming)','L3 handheld','11" Android tablet','iPad','21.5" KDS screen','NUC PC + monitor','Windows','Other'];
 const USES=['','Dockets','Receipts'];// '' = dockets and receipts
 const ROLES=['POS','MPOS','Kiosk','KDS','Customer display'];
 // every venue gets a device and profile for Oolio support staff, on top of what the site diagram needs
@@ -6266,6 +6266,8 @@ const DG_SHOP=[
   {n:'Ubiquiti UniFi U6 Pro access point',k:'network',re:/\bu6\b|unifi|ubiquiti|access ?point|\bwap\b/},
   {n:'Network switch',k:'network',re:/\d+[- ]?port|\bswitch\b/},
   {n:'Modem / router',k:'network',shop:0,re:/modem|router/},
+  {n:'Sunmi D3 Pro 15.6" (trial)',k:'pos',re:/\bd ?3 ?pro\b/},
+  {n:'Sunmi D3 Mini 10.1" (trial)',k:'pos',re:/\bd ?3 ?mini\b|\bd3\b/},
   {n:'10.1" Customer Facing Display',k:'customer_display',re:/10\.1"|customer[- ]?facing|\bcfd\b/},
   {n:'Flip Top Cash Drawer',k:'drawer',re:/flip ?top/},
   {n:'Heavy Duty Cash Drawer',k:'drawer',shop:0,re:/heavy ?duty/},
@@ -10400,7 +10402,7 @@ function read(R){const V={name:R.name,date:R.date,dateText:R.dateText,steps:{},n
   if(row(R,'hardware','xero')||/xero|sevenrooms|nowbookit|deputy/i.test(gl('products')))V.flags.integ=true;
   /* 4. hardware */
   const devs=[];let pos=0;const prn=[];
-  const hwOf=s=>/ipad/i.test(s)?'iPad':/15\.6|touch pc/i.test(s)?'Oolio 15.6" Touch PC':/\bl3\b/i.test(s)?'L3 handheld':/sunmi|c ?pad/i.test(s)?(/8\.7/.test(s)?'Sunmi CPad 8.7" NFC (roaming)':/\b11\b|c ?pad/i.test(s)?'Sunmi CPad 11" NFC':'Sunmi 15.6"'):/l3|handheld/i.test(s)?'L3 handheld':/android|lenovo|galaxy tab|tab p\d/i.test(s)?'11" Android tablet':/windows/i.test(s)?'Windows':'Other';
+  const hwOf=s=>/ipad/i.test(s)?'iPad':/15\.6|touch pc/i.test(s)?'Oolio 15.6" Touch PC':/\bl3\b/i.test(s)?'L3 handheld':/\bd ?3 ?pro\b/i.test(s)?'Sunmi D3 Pro 15.6" (trial)':/\bd ?3\b|d ?3 ?mini/i.test(s)?'Sunmi D3 Mini 10.1" (trial)':/sunmi|c ?pad/i.test(s)?(/8\.7/.test(s)?'Sunmi CPad 8.7" NFC (roaming)':/\b11\b|c ?pad/i.test(s)?'Sunmi CPad 11" NFC':'Sunmi 15.6"'):/l3|handheld/i.test(s)?'L3 handheld':/android|lenovo|galaxy tab|tab p\d/i.test(s)?'11" Android tablet':/windows/i.test(s)?'Windows':'Other';
   const title=s=>clean(s).split(' ').filter(Boolean).map(w=>/^ipad$/i.test(w)?'iPad':/^(kds|pos)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
   const txtAll=T(R.sec.menu)+' '+T(R.sec.scope)+' '+T(R.sec.hardware);
   const dk=txtAll.match(/((?:[A-Z][A-Za-z]+(?: [A-Z][a-z]+)*)(?:\s*\/\s*[A-Z][A-Za-z]+(?: [A-Z][a-z]+)*)+)\s+as\s+(?:\w+\s+)?separate dockets/)||txtAll.match(/dockets?\s*\(((?:[A-Z][\w ]+)(?:\s*\/\s*[A-Z][\w ]+)+)\)/);

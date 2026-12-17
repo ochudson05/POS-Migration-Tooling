@@ -230,7 +230,7 @@ const ROLE_PRESETS=[
 const STAGES=[['pre','Pre-config'],['ready','Ready for training'],['trained','Training done'],['follow','Follow-ups'],['done','Complete']];
 const TZ=['Australia/Sydney','Australia/Melbourne','Australia/Brisbane','Australia/Adelaide','Australia/Perth','Australia/Hobart','Australia/Darwin','Pacific/Auckland'];
 const TZ_BY_STATE={NSW:'Australia/Sydney',ACT:'Australia/Sydney',VIC:'Australia/Melbourne',QLD:'Australia/Brisbane',SA:'Australia/Adelaide',WA:'Australia/Perth',TAS:'Australia/Hobart',NT:'Australia/Darwin'};
-const HW=['Oolio 15.6" Touch PC','Sunmi 15.6"','Sunmi CPad 11" NFC','Sunmi CPad 8.7" NFC (roaming)','L3 handheld','11" Android tablet','iPad','21.5" KDS screen','NUC PC + monitor','Windows','Other'];
+const HW=['Oolio 15.6" Touch PC','Sunmi 15.6"','Sunmi D3 Pro 15.6" (trial)','Sunmi D3 Mini 10.1" (trial)','Sunmi CPad 11" NFC','Sunmi CPad 8.7" NFC (roaming)','L3 handheld','11" Android tablet','iPad','21.5" KDS screen','NUC PC + monitor','Windows','Other'];
 const USES=['','Dockets','Receipts'];// '' = dockets and receipts
 const ROLES=['POS','MPOS','Kiosk','KDS','Customer display'];
 // every venue gets a device and profile for Oolio support staff, on top of what the site diagram needs
@@ -633,6 +633,8 @@ const DG_SHOP=[
   {n:'Ubiquiti UniFi U6 Pro access point',k:'network',re:/\bu6\b|unifi|ubiquiti|access ?point|\bwap\b/},
   {n:'Network switch',k:'network',re:/\d+[- ]?port|\bswitch\b/},
   {n:'Modem / router',k:'network',shop:0,re:/modem|router/},
+  {n:'Sunmi D3 Pro 15.6" (trial)',k:'pos',re:/\bd ?3 ?pro\b/},
+  {n:'Sunmi D3 Mini 10.1" (trial)',k:'pos',re:/\bd ?3 ?mini\b|\bd3\b/},
   {n:'10.1" Customer Facing Display',k:'customer_display',re:/10\.1"|customer[- ]?facing|\bcfd\b/},
   {n:'Flip Top Cash Drawer',k:'drawer',re:/flip ?top/},
   {n:'Heavy Duty Cash Drawer',k:'drawer',shop:0,re:/heavy ?duty/},

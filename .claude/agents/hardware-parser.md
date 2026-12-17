@@ -39,7 +39,7 @@ the full model when the diagram only gives shorthand or a vague name. The same l
 |---|---|
 | POS | All In One Terminal - Oolio Black 15.6" ("Oolio-B 15.6\" Black Touch PC", "15.6\" Oolio-B") |
 | POS or KDS | All In One Terminal 21.5" Touch Screen, no base (SKU OOLIOKDS21: usually a KDS at a pass / pick-up) |
-| Tablets | Android Tablet 11", Android Tablet 12.7", Oolio CPad 11" with NFC ("oPad 11\""), Oolio CPad 8.7" with NFC (handheld). Tablets in a Roaming area are handhelds |
+| Tablets | Sunmi D3 Pro 15.6" (trial, 2027), Sunmi D3 Mini 10.1" (trial, 2027; desktop POS with built-in printer), Android Tablet 11", Android Tablet 12.7", Oolio CPad 11" with NFC ("oPad 11\""), Oolio CPad 8.7" with NFC (handheld). Tablets in a Roaming area are handhelds |
 | Printers, thermal | S80 ("s80"), S70, Epson TM-m30III, Epson TM-T82IV (receipt) |
 | Printers, impact | M300 (kitchen, serial), Epson TM-U220B. "Impact" anywhere = impact |
 | Customer display | Oolio Black Customer Facing Display 10.1" |
