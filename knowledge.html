@@ -159,6 +159,7 @@ button.primary{background:var(--accent);color:var(--accent-text);border-color:va
     <button data-go="#/graph">Graph</button>
     <button data-go="#/questions">Open questions</button>
     <button data-go="#/add" id="nav-add" hidden>Add notes</button>
+    <button data-go="#/new" id="nav-new" hidden>New note</button>
     <button id="refresh" title="Re-read the notes from your vault folder" hidden>Connect to vault</button>
     <button id="syncb" hidden title="Sync with menuhauler.com now">Sync</button>
     <button id="theme" title="Light / dark" aria-label="Switch light or dark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
@@ -341,6 +342,58 @@ function viewHome(){
 }
 function fmtDate(s){const d=new Date(s);return isNaN(d)?s:d.toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"short"})}
 
+/* edit a note on the website: saved to D1 as src 'web', then the vault takes it at the next sync (page open or the hourly task) */
+async function editNote(n){
+  let cur;try{cur=await apiCall("/api/kg/note?path="+encodeURIComponent(n.path))}catch(e){toast("Couldn't open the editor: "+e.message,null,8000);return}
+  if(!cur.found||!cur.canEdit){toast(cur.found?"This note can't be edited here.":"This note isn't on the website yet: sync first.",null,6000);return}
+  main().innerHTML=`<div class="content"><div class="card"><h2 style="margin:0 0 4px">Editing ${esc(n.title)}</h2>
+    <p class="muted" style="margin:0 0 10px">${esc(n.path)} · saved to menuhauler.com, then copied into your vault at the next sync${cur.src==="web"?" (an earlier edit is still waiting for the vault)":""}.</p>
+    <label class="field"><textarea id="ed" rows="28" spellcheck="true" style="font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical"></textarea></label>
+    <div class="actions"><a href="#" id="edsave">Save</a><a href="#" id="edcancel">Cancel</a><span class="muted" id="edmsg"></span></div></div></div>`;
+  const ta=$("#ed");ta.value=cur.md;ta.focus();
+  const back=()=>viewNote(n.id);
+  $("#edcancel").onclick=e=>{e.preventDefault();back()};
+  const save=async e=>{if(e)e.preventDefault();const b=$("#edsave");if(b.dataset.busy)return;b.dataset.busy=1;$("#edmsg").textContent="Saving…";
+    try{
+      const md=norm(ta.value);
+      if(md===norm(cur.md)){back();return}
+      const r=await apiCall("/api/kg/save",{path:n.path,md,base:cur.hash});
+      const rec=RAW.files.find(f=>f.path===(ROOT_PRE+n.path));if(rec)rec.text=md;
+      build(RAW);renderSide();viewNote(n.id);
+      toast("Saved. It reaches your vault at the next sync.",null,6000);
+      if(HANDLE)syncSoon(500)
+    }catch(err){delete b.dataset.busy;$("#edmsg").textContent=err.message}};
+  $("#edsave").onclick=save;
+  ta.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s")save(e)})}
+/* a new note made on the website: saved as src 'web' with no base, then the vault creates the file at the next sync */
+function viewNew(){
+  markSide(null);
+  const folders=[...new Set(DB.notes.map(n=>n.path.includes("/")?n.path.slice(0,n.path.lastIndexOf("/")):"").filter(f=>f&&!f.startsWith(KG_DIR.replace(/\/$/,""))&&!/^(Help Centre|OrderMate Help Centre)/.test(f)))].sort();
+  main().innerHTML=`<div class="content"><div class="card"><h2 style="margin:0 0 4px">New note</h2>
+    <p class="muted" style="margin:0 0 10px">Saved to menuhauler.com, then created in your vault at the next sync.</p>
+    <label class="field"><span>Folder</span><input id="nfolder" list="nfolders" placeholder="(top level)" autocomplete="off"><datalist id="nfolders">${folders.map(f=>`<option value="${esc(f)}">`).join("")}</datalist></label>
+    <label class="field"><span>Title</span><input id="ntitle" autocomplete="off" placeholder="e.g. Reporting training notes"></label>
+    <label class="field"><span>Note</span><textarea id="ed" rows="22" spellcheck="true" style="font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical"></textarea></label>
+    <div class="actions"><a href="#" id="edsave">Create</a><a href="#/" id="edcancel">Cancel</a><span class="muted" id="edmsg"></span></div></div></div>`;
+  const ta=$("#ed"),ti=$("#ntitle");ti.focus();
+  const save=async e=>{if(e)e.preventDefault();const b=$("#edsave"),msg=$("#edmsg");if(b.dataset.busy)return;
+    const title=ti.value.trim().replace(/[\\:*?"<>|\u0000-\u001f]/g," ").replace(/\s+/g," ").replace(/\.md$/i,"").trim();
+    const folder=$("#nfolder").value.trim().replace(/\\/g,"/").replace(/^\/+|\/+$/g,"");
+    if(!title){msg.textContent="Give it a title.";return}
+    if(folder.split("/").some(p=>!p||p===".."||p.startsWith("."))||folder.startsWith(KG_DIR.replace(/\/$/,""))){msg.textContent="That folder isn't allowed.";return}
+    const path=(folder?folder+"/":"")+title+".md";
+    if(DB.byId.has(path.slice(0,-3))){msg.textContent="A note with that name already exists.";return}
+    const text=ta.value.trim()?norm(ta.value):`---\ntype: note\ncreated: ${new Date().toISOString().slice(0,10)}\n---\n# ${title}\n\n`;
+    b.dataset.busy=1;msg.textContent="Saving…";
+    try{
+      await apiCall("/api/kg/save",{path,md:text,base:""});
+      RAW.files.push({path:ROOT_PRE+path,text});build(RAW);renderSide();
+      location.hash="#/note/"+encodeURIComponent(path.slice(0,-3));
+      toast("Created. It reaches your vault at the next sync.",null,6000);
+      if(HANDLE)syncSoon(500)
+    }catch(err){delete b.dataset.busy;msg.textContent=err.message}};
+  $("#edsave").onclick=save;
+  ta.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s")save(e)})}
 function viewNote(id){
   const n=DB.byId.get(id);
   if(!n){main().innerHTML=`<div class="content"><div class="card">No note “${esc(id)}”. <a href="#/">Home</a></div></div>`;return}
@@ -356,7 +409,7 @@ function viewNote(id){
       <h1>${esc(n.title)}</h1>
       ${n.summary?`<p class="sum">${esc(n.summary)}</p>`:""}
       <div>${n.type?`<span class="pill">${esc(n.type)}</span>`:""}${n.tags.map(t=>`<span class="pill">#${esc(t)}</span>`).join("")}${n.isHelp?"":n.source?`<span class="pill" title="Source">${esc(n.source)}</span>`:""}</div>
-      <div class="actions"><a href="${obs}">Open in Obsidian</a>${ext?`<a href="${esc(ext)}" target="_blank" rel="noopener">Open on help.oolio.com ↗</a>`:""}</div>
+      <div class="actions"><a href="${obs}">Open in Obsidian</a>${SYNC&&n.path&&!n.path.startsWith(KG_DIR)?`<a href="#" id="editb">Edit here</a>`:""}${ext?`<a href="${esc(ext)}" target="_blank" rel="noopener">Open on help.oolio.com ↗</a>`:""}</div>
       <div class="md">${md(n.isHelp?n.body:withTicks(n.body),n)}</div>
     </div>
     <div class="side">
@@ -366,6 +419,7 @@ function viewNote(id){
       ${n.broken.length?`<div class="card"><h3>Broken links</h3>${n.broken.map(b=>`<span class="pill warn">${esc(b)}</span>`).join("")}</div>`:""}
     </div></div></div>`;
   main().scrollTop=0;vaultImages();
+  const eb=$("#editb");if(eb)eb.onclick=e=>{e.preventDefault();editNote(n)};
   // checkboxes inside the note: the nth box is the nth task line
   const mine=DB.tasks.filter(t=>t.note===n);
   main().querySelectorAll(".md input.tick[data-t]").forEach(b=>{const t=mine[+b.dataset.t];if(!t)return;b.title="Tick to save into the note";
@@ -614,6 +668,7 @@ function route(){
   if(h==="#/graph")return viewGraph();
   if(h==="#/questions")return viewQuestions();
   if(h==="#/add"&&SYNC)return viewAdd();
+  if(h==="#/new"&&SYNC)return viewNew();
   markSide(null);viewHome();
 }
 let qt;
@@ -749,6 +804,20 @@ async function syncNow(manual){
     for(const n of idx.notes){if(n.src!=="site")continue;const f=files.get(n.path);if(!f||await sha(norm(await f.text()))!==n.hash)want.push(n.path)}
     let pulled=0;
     if(want.length){const full=await apiCall("/api/kg/list?src=site"),w=new Set(want);for(const n of full.notes)if(w.has(n.path)){await writeText(HANDLE,n.path,n.md);pulled++}}
+    // down: notes edited on the website. Written into the vault unless the vault copy changed too: then the website's text goes beside it
+    let edited=0;
+    const webs=idx.notes.filter(n=>n.src==="web");
+    if(webs.length){
+      const full=await apiCall("/api/kg/list?src=web"),acks=[];
+      for(const n of full.notes){
+        const f=files.get(n.path),local=f?await sha(norm(await f.text())):null;
+        if(local===n.hash){acks.push({path:n.path,hash:n.hash});continue}
+        const to=(!f||n.ref==="base:"+local)?n.path:n.path.slice(0,-3)+" (website edit).md";
+        await writeText(HANDLE,to,n.md);edited++;acks.push({path:n.path,hash:n.hash});
+        if(to!==n.path)toast("Both sides changed “"+n.path+"”: the website's version is saved beside it as “"+to+"”",null,12000)}
+      await apiCall("/api/kg/ack",{notes:acks});
+      if(edited){files.clear();const l2=[];await walk(HANDLE,"",l2);for(const x of l2)if(x.path.startsWith(ROOT_PRE))files.set(x.path.slice(ROOT_PRE.length),x.file)}
+    }
     // up: my notes
     const up=[],big=[];
     for(const[p,f]of files){if(skipUp(p))continue;const s=norm(await f.text());if(s.length>UP_MAX){big.push(p);continue}const h=await sha(s),x=server.get(p);if(!x||x.hash!==h)up.push({path:p,md:s})}
@@ -759,8 +828,8 @@ async function syncNow(manual){
     let pushed=0;const skipped=[...big];
     for(const[i,b]of batches.entries()){setSync(`Syncing… ${i+1}/${batches.length}`);const r=await apiCall("/api/kg/push",{notes:b,remove:i===0?remove:[]});pushed+=r.saved;skipped.push(...(r.skipped||[]))}
     LAST_SYNC=Date.now();store.set("kg-last",String(LAST_SYNC));
-    if(pulled){const y=main().scrollTop;await loadFrom(HANDLE,true);main().scrollTop=y}
-    const bits=[pushed?`${pushed} note${pushed===1?"":"s"} up`:"",remove.length?`${remove.length} removed from the website`:"",pulled?`${pulled} venue note${pulled===1?"":"s"} down`:""].filter(Boolean);
+    if(pulled||edited){const y=main().scrollTop;await loadFrom(HANDLE,true);main().scrollTop=y}
+    const bits=[edited?`${edited} website edit${edited===1?"":"s"} into the vault`:"",pushed?`${pushed} note${pushed===1?"":"s"} up`:"",remove.length?`${remove.length} removed from the website`:"",pulled?`${pulled} venue note${pulled===1?"":"s"} down`:""].filter(Boolean);
     if(manual||bits.length)toast(bits.length?"Synced: "+bits.join(", "):"Already in sync",null,5000);
     if(skipped.length)toast(`Not sent (too big or not allowed): ${skipped.slice(0,3).join(", ")}${skipped.length>3?"…":""}`,null,9000);
   }catch(e){console.error("sync failed",e);setSync("Sync failed","Click to try again: "+e.message);if(manual)toast("Couldn't sync: "+e.message,null,10000);return}
@@ -771,7 +840,7 @@ function start(){build(RAW);renderSide();route()}
 (async()=>{
   try{ME=await apiCall("/api/me")}catch(e){main().innerHTML=`<div class="content"><div class="card">${esc(e.message)}</div></div>`;return}
   SYNC=!!ME.kgSync;
-  $("#refresh").hidden=!SYNC;$("#nav-add").hidden=!SYNC;setSync();
+  $("#refresh").hidden=!SYNC;$("#nav-add").hidden=!SYNC;$("#nav-new").hidden=!SYNC;setSync();
   $("#syncb").onclick=()=>syncNow(true);
   try{const r=await apiCall("/api/kg/list");KG_DIR=r.venueDir||KG_DIR;RAW={built:new Date(r.now).toISOString(),files:r.notes.map(n=>({path:n.path,text:n.md})),live:false}}
   catch(e){toast("Couldn't load the notes: "+e.message,null,10000)}

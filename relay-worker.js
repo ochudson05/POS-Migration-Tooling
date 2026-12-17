@@ -1457,6 +1457,7 @@ async function planner(path, req, env, user, q) {
 /* ---------- the knowledge graph: the owner's Obsidian vault, plus one note per venue written from Setup Tracker ----------
    D1 table kg_notes, one row per note (path = where it lives in the vault, e.g. "Clients/AD Bakery.md"):
      src 'vault' = uploaded from the vault by the PLANNER accounts (the /knowledge page, or the hourly sync task on their PC)
+     src 'web'   = edited (or created) on the website, waiting for the vault to take it: /api/kg/save, then /api/kg/ack once written
      src 'site'  = written here from the venue records, under Menu Hauler/Venues/ (ref 'org:<venue id>'), pulled into the vault
    hash = SHA-256 of the text with LF line endings, so the page and the sync task can tell what changed.
    Venue notes are rewritten after every venue or organisation save (kgAfterSave) and before every read (kgRefresh). */
@@ -1481,11 +1482,15 @@ async function kg(path, req, env, user, q) {
   const DB = env.DB;
   if (path === 'list' || path === 'index') {
     await kgRefresh(env);
-    const src = ['site', 'vault'].includes(q.get('src')) ? q.get('src') : '';
-    const cols = path === 'list' ? 'path, md, hash, src, updated_at' : 'path, hash, src, updated_at';
+    const src = ['site', 'vault', 'web'].includes(q.get('src')) ? q.get('src') : '';
+    const cols = path === 'list' ? 'path, md, hash, src, ref, updated_at' : 'path, hash, src, ref, updated_at';
     const st = src ? DB.prepare('SELECT ' + cols + ' FROM kg_notes WHERE src = ?1 ORDER BY path').bind(src) : DB.prepare('SELECT ' + cols + ' FROM kg_notes ORDER BY path');
     const rows = (await st.all()).results || [];
-    return api({ now: Date.now(), sync: canSyncKg(user), venueDir: KG_DIR, notes: rows.map(r => ({ path: r.path, md: r.md, hash: r.hash, src: r.src, at: r.updated_at })) });
+    return api({ now: Date.now(), sync: canSyncKg(user), venueDir: KG_DIR, notes: rows.map(r => ({ path: r.path, md: r.md, hash: r.hash, src: r.src, ref: r.ref, at: r.updated_at })) });
+  }
+  if (path === 'note') {
+    const row = await DB.prepare('SELECT path, md, hash, src, updated_at, updated_by FROM kg_notes WHERE path = ?1').bind(String(q.get('path') || '')).first();
+    return api(row ? { found: true, canEdit: canSyncKg(user) && row.src !== 'site', path: row.path, md: row.md, hash: row.hash, src: row.src, at: row.updated_at, by: row.updated_by } : { found: false, canEdit: canSyncKg(user) });
   }
   if (req.method !== 'POST') return api({ error: 'Use POST.' }, 405);
   if (!canSyncKg(user)) return api({ error: 'Only the vault’s owner can change the knowledge graph.' }, 403);
@@ -1506,6 +1511,31 @@ async function kg(path, req, env, user, q) {
     for (const p of gone) if (typeof p === 'string' && !p.startsWith(KG_DIR)) st.push(DB.prepare("DELETE FROM kg_notes WHERE path = ?1 AND src = 'vault'").bind(p));
     if (st.length) await DB.batch(st);
     return api({ ok: true, saved: notes.length - skipped.length, removed: gone.length, skipped });
+  }
+  // an edit made on the website: src 'web' until the vault has it (ref = 'base:<hash of the text it was edited from>'), so a push from the PC can't overwrite it
+  if (path === 'save') {
+    const p = String(b.path || ''), md = kgNorm(b.md), base = String(b.base || '');
+    if (!KG_PATH.test(p) || p.startsWith(KG_DIR)) return api({ error: 'That note can’t be edited here.' }, 400);
+    if (md.length > KG_NOTE_MAX) return api({ error: 'That note is too long.' }, 413);
+    const cur = await DB.prepare('SELECT hash, src, ref FROM kg_notes WHERE path = ?1').bind(p).first();
+    if (cur && cur.src === 'site') return api({ error: 'Venue notes are written from Setup Tracker, edit the venue there.' }, 403);
+    if (cur && !base) return api({ error: 'A note with that name already exists.', code: 'exists' }, 409);
+    if (cur && cur.hash !== base) return api({ error: 'This note changed since you opened it. Reload it and try again.', code: 'changed' }, 409);
+    if (!cur && base) return api({ error: 'This note no longer exists.', code: 'changed' }, 409);
+    const h = await kgHash(md);
+    // keep the text the vault last had as the base, if an earlier edit hasn't reached the vault yet
+    const ref = cur && cur.src === 'web' ? cur.ref : 'base:' + (cur ? cur.hash : '');
+    await DB.prepare("INSERT INTO kg_notes (path, md, hash, src, ref, updated_at, updated_by) VALUES (?1, ?2, ?3, 'web', ?4, ?5, ?6) " +
+      "ON CONFLICT(path) DO UPDATE SET md = ?2, hash = ?3, src = 'web', ref = ?4, updated_at = ?5, updated_by = ?6 WHERE kg_notes.src IN ('vault', 'web')").bind(p, md, h, ref, Date.now(), user.email).run();
+    return api({ ok: true, hash: h });
+  }
+  // the vault has written a website edit: hand the note back to the vault
+  if (path === 'ack') {
+    const st = [];
+    for (const n of (Array.isArray(b.notes) ? b.notes : []).slice(0, 200))
+      st.push(DB.prepare("UPDATE kg_notes SET src = 'vault', ref = NULL WHERE path = ?1 AND src = 'web' AND hash = ?2").bind(String(n.path || ''), String(n.hash || '')));
+    if (st.length) await DB.batch(st);
+    return api({ ok: true });
   }
   if (path === 'rebuild') { await kgRefresh(env, true); return api({ ok: true }); }
   return api({ error: 'Unknown address.' }, 404);
