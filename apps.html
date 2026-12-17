@@ -698,7 +698,7 @@ html.oolio-hosted:not(.oolio-claude) .site-claude,html.oolio-hosted.oolio-claude
 .pe-stage canvas{max-width:100%;height:auto;display:block;box-shadow:0 1px 6px rgb(0 0 0/.18);cursor:grab;touch-action:none}
 .pe-stage canvas.drag{cursor:grabbing}
 .pe-stage canvas[data-mode=erase],.pe-stage canvas[data-mode=restore]{cursor:none}
-.pe-stage canvas[data-mode=wand],.pe-stage canvas[data-mode=pick]{cursor:crosshair}
+.pe-stage canvas[data-mode=wand],.pe-stage canvas[data-mode=pick],.pe-stage canvas[data-mode=eyedrop]{cursor:crosshair}
 .pe-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.45);color:#fff;border-radius:10px;font-weight:600;text-align:center;padding:20px}
 .pe-empty{color:var(--muted);text-align:center;font-size:.92rem;max-width:36ch}
 .pe-tools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
@@ -717,6 +717,14 @@ html.oolio-hosted:not(.oolio-claude) .site-claude,html.oolio-hosted.oolio-claude
 .pe-swatch{display:inline-block;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);vertical-align:middle}
 .pe-mode{display:grid;gap:6px}
 .pe-mode .pe-seg button{min-width:72px}
+/* colour picker (eyedropper): reads HEX and RGB */
+.pe-eye{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.pe-eyelive{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--muted);min-height:34px;margin:0 0 4px}
+.pe-eyelist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.pe-eyeit{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.pe-eyeit .pe-swatch{width:40px;height:40px}
+.pe-eyeln{display:flex;gap:8px;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pe-eyeln code{font:600 .85rem ui-monospace,Consolas,monospace;color:var(--text)}
 /* Oolio online ordering preview: sizes copied from ordering.oolio.io's own CSS */
 .pe-oo{background:#121212;color:#f1f1f1;border-radius:10px;padding:16px;display:grid;gap:8px;font-family:Inter,system-ui,sans-serif;overflow:hidden}
 .pe-oo-cap{font-size:.78rem;color:#a7a7a7;margin:0 0 8px}
@@ -1980,10 +1988,18 @@ Double Shot=60</textarea></div>
           <button type="button" data-mode="erase" aria-pressed="false" data-need disabled>Erase</button>
           <button type="button" data-mode="restore" aria-pressed="false" data-need disabled>Restore</button>
           <button type="button" data-mode="wand" aria-pressed="false" data-need disabled>Magic erase</button>
-          <button type="button" data-mode="pick" aria-pressed="false" data-need disabled>Pick colour</button>
+          <button type="button" data-mode="pick" aria-pressed="false" data-need disabled>Pick to recolour</button>
+          <button type="button" data-mode="eyedrop" aria-pressed="false" data-need disabled>Colour picker</button>
         </div>
         <label class="pe-zoom" id="pe-brushrow" hidden>Brush size<input type="range" id="pe-brush" min="4" max="120" value="30"><output id="pe-brushv">30</output></label>
         <p class="pe-hint" id="pe-modehint">Move: drag to position the photo inside the frame.</p>
+<div class="pe-eye" id="pe-eye" hidden>
+          <label class="pe-f">Sample
+            <select id="pe-eyesz"><option value="1">One pixel</option><option value="3">Average of 3 × 3</option><option value="5" selected>Average of 5 × 5</option><option value="9">Average of 9 × 9</option></select>
+          </label>
+          <div class="pe-eyelive" id="pe-eyelive" aria-live="polite">Move over the photo, then click to keep a colour.</div>
+          <ul class="pe-eyelist" id="pe-eyelist"></ul>
+        </div>
       </div>
       <details class="pe-adj" open>
         <summary>Remove background</summary>
@@ -7954,11 +7970,32 @@ $('pe-rr').onclick=()=>{st.rot=(st.rot+90)%360;if(st.preset==='orig')origSize();
 $('pe-fl').onclick=()=>{st.flip=!st.flip;st.ox=-st.ox;draw()};
 $('pe-rs').onclick=()=>{if(!st.src)return;pushUndo();st.src=clone(st.orig);st.rot=0;st.flip=false;resetCols();syncAdj();if(st.preset==='orig')origSize();touch();centre();msg('Back to the photo as it was added (Undo brings your edits back).')};
 
-const HINTS={move:'Move: drag to position the photo inside the frame.',erase:'Erase: paint over anything to make it see-through. Shift + mouse wheel changes the brush size.',
+/* ---------- colour picker: reads the photo's own colours and shows HEX and RGB ---------- */
+const eyeHist=[],rgbS=c=>'rgb('+c.join(', ')+')';
+function eyeAt(e){if(!st.src)return null;const q=toSrc(outPt(e)),x=Math.floor(q.x),y=Math.floor(q.y);if(x<0||y<0||x>=st.src.width||y>=st.src.height)return null;
+  const n=parseInt($('pe-eyesz').value,10)||1,h=n>>1,x0=Math.max(0,x-h),y0=Math.max(0,y-h),x1=Math.min(st.src.width,x+h+1),y1=Math.min(st.src.height,y+h+1),d=ctx2(st.src).getImageData(x0,y0,x1-x0,y1-y0).data;
+  let r=0,g=0,b=0,w=0;for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;r+=d[i]*a;g+=d[i+1]*a;b+=d[i+2]*a;w+=a}
+  if(w<d.length/4*.2)return{clear:true};return[Math.round(r/w),Math.round(g/w),Math.round(b/w)]}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+function eyeLine(label,text){const row=document.createElement('div'),c=document.createElement('code'),b=document.createElement('button');row.className='pe-eyeln';c.textContent=text;
+  b.type='button';b.className='pe-sec pe-sm';b.textContent='Copy';b.setAttribute('aria-label','Copy '+label+' '+text);
+  b.onclick=async()=>{const ok=await copyText(text);msg(ok?'Copied '+text+'.':'Couldn’t copy here; select the text and copy it.',!ok)};row.append(c,b);return row}
+function eyeShow(){const ul=$('pe-eyelist');ul.textContent='';
+  eyeHist.forEach(c=>{const li=document.createElement('li'),sw=document.createElement('span'),box=document.createElement('div');li.className='pe-eyeit';sw.className='pe-swatch';sw.style.background=hex(c);box.append(eyeLine('HEX',hex(c)),eyeLine('RGB',rgbS(c)));li.append(sw,box);ul.appendChild(li)});
+  $('pe-eye').hidden=!(st.mode==='eyedrop'||eyeHist.length)}
+cv.addEventListener('pointermove',e=>{if(st.mode!=='eyedrop')return;const c=eyeAt(e),l=$('pe-eyelive');l.textContent='';
+  if(!c){l.textContent='Move over the photo, then click to keep a colour.';return}
+  if(c.clear){l.textContent='See-through here; nothing to read.';return}
+  const sw=document.createElement('span');sw.className='pe-swatch';sw.style.background=hex(c);const t=document.createElement('span');t.textContent=hex(c)+'  ·  '+rgbS(c);l.append(sw,t)});
+cv.addEventListener('pointerdown',e=>{if(st.mode!=='eyedrop'||!st.src)return;const c=eyeAt(e);if(!c)return;
+  if(c.clear){msg('That spot is see-through; pick a coloured part of the photo.',true);return}
+  if(!eyeHist.length||eyeHist[0].join()!==c.join())eyeHist.unshift(c);eyeHist.length=Math.min(eyeHist.length,6);eyeShow();msg('Picked '+hex(c)+' and '+rgbS(c)+'. Use Copy to take either one.')});
+$('pe-eyesz').addEventListener('change',()=>msg('Sample size changed; click the photo again.'));
+const HINTS={eyedrop:'Colour picker: click anywhere on the photo to read its colour as HEX and RGB. It reads the photo itself, before any colour changes below.',move:'Move: drag to position the photo inside the frame.',erase:'Erase: paint over anything to make it see-through. Shift + mouse wheel changes the brush size.',
   restore:'Restore: paint to bring back parts of the original photo that were removed.',wand:'Magic erase: click a colour to remove it and everything touching it that’s a similar colour (set by Tolerance below).',
   pick:'Pick colour: click the colour you want to change.'};
 function setMode(m){st.mode=m;st.hover=null;cv.dataset.mode=m;document.querySelectorAll('#pe [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  $('pe-brushrow').hidden=!(m==='erase'||m==='restore');$('pe-modehint').textContent=HINTS[m];draw()}
+  $('pe-brushrow').hidden=!(m==='erase'||m==='restore');eyeShow();$('pe-modehint').textContent=HINTS[m];draw()}
 document.querySelectorAll('#pe [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 function setBrush(v){st.brush=Math.round(Math.max(4,Math.min(120,v)));$('pe-brush').value=st.brush;$('pe-brushv').textContent=st.brush;remember();draw()}
 $('pe-brush').addEventListener('input',e=>setBrush(+e.target.value));
