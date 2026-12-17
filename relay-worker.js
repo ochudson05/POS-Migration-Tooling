@@ -237,7 +237,7 @@ async function authLogout(req, env, u) {
   return new Response(null, { status: 303, headers: { Location: '/login', 'Set-Cookie': 'mh_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'Cache-Control': 'no-store' } });
 }
 // pages anyone can open: the sign-in itself, the policies and security.txt
-const PUBLIC = path => path === '/login' || path === '/login.html' || path === '/intake' || path === '/intake.html' || path.startsWith('/intake/') || path.startsWith('/legal') || path.startsWith('/.well-known/') || path === '/favicon.ico' || path === '/robots.txt';
+const PUBLIC = path => path === '/login' || path === '/login.html' || path === '/intake' || path === '/intake.html' || path.startsWith('/intake/') || path.startsWith('/preview/') || path.startsWith('/legal') || path.startsWith('/.well-known/') || path === '/favicon.ico' || path === '/robots.txt';
 const nameOf = email => email.split('@')[0].split(/[._-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 /* ---------- shared records (D1) ---------- */
@@ -1419,6 +1419,12 @@ async function handle(req, env) {
     // the knowledge graph (public/knowledge.html): the PLANNER accounts and people the owner has ticked
     if (/^\/knowledge(\.html)?\/?$/.test(u.pathname) && !canKnow(viewer))
       return new Response('<!DOCTYPE html><meta charset="utf-8"><title>Not allowed · Menu Hauler</title><p style="font:16px system-ui;padding:24px">This page isn’t available on your account. <a href="/">Back to Menu Hauler</a></p>', { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    // customer previews (public/preview/<private folder>/): open to anyone with the link, never listed by search engines
+    if (u.pathname.startsWith('/preview/') && env.ASSETS) {
+      const r = await env.ASSETS.fetch(req), h = new Headers(r.headers);
+      h.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+    }
     if (env.ASSETS) return env.ASSETS.fetch(req);
     return out({ error: 'Unknown address.' }, 404);
 }
