@@ -140,6 +140,32 @@ kbd{font:inherit;font-size:.78rem;padding:1px 6px;border:1px solid var(--line);b
 @keyframes mh-toast-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @keyframes mh-toast-out{to{opacity:0;transform:translateY(10px)}}
 
+/* ---------- festive touches (class mh-xmas on <html>; shell.js turns it on 1 Dec to 6 Jan or when asked) ---------- */
+.mh-xmas .lx-bar{--xr:#e53935;--xg:#43a047;--xy:#fbc02d;--xb:#1e88e5}
+/* two strings of lights hanging under the app bar, the two sets blinking in turn */
+.mh-xmas .lx-bar::before,.mh-xmas .lx-bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;z-index:2}
+.mh-xmas .lx-bar::before{background:
+  radial-gradient(circle at 8px 8px,var(--xr) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,
+  radial-gradient(circle at 44px 8px,var(--xb) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,
+  linear-gradient(color-mix(in srgb,var(--text,#444) 35%,transparent),color-mix(in srgb,var(--text,#444) 35%,transparent)) 0 0/100% 1px no-repeat;
+  filter:drop-shadow(0 0 3px rgba(255,120,120,.6));animation:mh-twinkle 2.4s ease-in-out infinite}
+.mh-xmas .lx-bar::after{background:
+  radial-gradient(circle at 26px 8px,var(--xg) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,
+  radial-gradient(circle at 62px 8px,var(--xy) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x;
+  filter:drop-shadow(0 0 3px rgba(255,220,120,.6));animation:mh-twinkle 2.4s ease-in-out -1.2s infinite}
+@keyframes mh-twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+/* the tab marker turns Christmas red */
+.mh-xmas .lx-ind{box-shadow:inset 0 -2px 0 #d32f2f}
+/* a Santa hat on the logo */
+.mh-xmas .lx-logo{position:relative;overflow:visible}
+.mh-xmas .lx-logo::before{content:"";position:absolute;left:-3px;top:-8px;width:20px;height:13px;background:#d32f2f;border-radius:90% 10% 0 0/100% 40% 0 0;transform:rotate(-14deg);box-shadow:0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.08);z-index:1}
+.mh-xmas .lx-logo::after{content:"";position:absolute;left:-6px;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);z-index:2}
+/* falling snow */
+.mh-snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+.mh-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,160,220,.7),0 0 0 .5px rgba(120,160,220,.35);animation:mh-fall linear infinite}
+@keyframes mh-fall{to{transform:translate(var(--dx,0),calc(100vh + 24px))}}
+@media print{.mh-snow,.mh-xmas .lx-bar::before,.mh-xmas .lx-bar::after{display:none}}
+
 /* ---------- less motion when asked (the setting, or the device) ---------- */
 html.mh-still *,html.mh-still *::before,html.mh-still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -146,6 +146,7 @@ th{font-weight:600}
 <tr><td>Menu feeds (me&amp;u / Mr Yum, Hungry Hungry)</td><td>Reading a venue’s online ordering menu</td><td>The venue’s menu address</td><td>Australia</td></tr>
 <tr><td>Google Fonts, cdnjs, jsDelivr</td><td>The page’s font and code libraries</td><td>Your IP address and browser, when the page loads</td><td>Global</td></tr>
 <tr><td>Hugging Face</td><td>The background-removal model, downloaded once the first time you use “Remove background (AI)” in Photo Editor. Your photo isn’t sent: it stays in your browser</td><td>Your IP address and browser</td><td>USA</td></tr>
+<tr><td>Hugging Face</td><td>The image-upscaling model, downloaded once the first time you use the AI method in Upscale and GIF. Your photo isn’t sent: it stays in your browser</td><td>Your IP address and browser</td><td>USA</td></tr>
 <tr><td>Anthropic</td><td>Hosting the claude.ai copy and reading menus with Claude there when you allow it; on the website, reading menus with Claude only for people the site owner has switched it on for</td><td>The menu text or picture: under your own Claude account on claude.ai, under the team’s API account on the website</td><td>USA</td></tr>
 </tbody></table></div>
 <p>We may also disclose information when the law requires it, or to deal with a security incident.</p>
@@ -338,6 +339,8 @@ th{font-weight:600}
 <tr><td>docx 8.5.0 (Dolan Miu)</td><td>Making Word files in Image to Word</td><td>MIT</td></tr>
 <tr><td>Transformers.js 3.8.1 (Hugging Face) with ONNX Runtime Web (Microsoft)</td><td>Running the background-removal model in your browser (Photo Editor)</td><td>Apache 2.0; MIT</td></tr>
 <tr><td>ormbg model (Maximilian Schirrmacher), ONNX copy from Hugging Face</td><td>Finding the subject when Photo Editor removes a background</td><td>Apache 2.0</td></tr>
+<tr><td>Swin2SR model (Conde, Choi, Burchi, Timofte), ONNX copy from Hugging Face</td><td>Sharpening and enlarging photos in Upscale and GIF</td><td>Apache 2.0</td></tr>
+<tr><td>gifenc (Matt DesLauriers)</td><td>Building the slideshow GIF in your browser (Upscale and GIF)</td><td>MIT</td></tr>
 <tr><td>Lucide icons 0.460.0</td><td>The icons</td><td>ISC (parts from Feather, MIT)</td></tr>
 <tr><td>Inter typeface (Rasmus Andersson)</td><td>The page font</td><td>SIL Open Font License 1.1</td></tr>
 </tbody></table></div>
@@ -357,5 +360,29 @@ th{font-weight:600}
 </main>
 <footer class="lx-foot"><p>© 2026 Oscar Hudson · ABN 60 219 896 086</p><nav aria-label="Legal and policies"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#use">Acceptable Use Policy</a><a href="#cookies">Cookies and Browser Storage</a><a href="#disclaimer">Disclaimer</a><a href="#ai">Use of AI</a><a href="#accessibility">Accessibility</a><a href="#security">Security</a><a href="#credits">Credits and Licences</a><a href="#contact">Contact and Business Details</a></nav></footer>
 <script>(()=>{const ks=[...document.querySelectorAll('.lg-doc')].map(a=>a.id.slice(3));function show(){let v=location.hash.slice(1);if(!ks.includes(v))v=ks[0];document.querySelectorAll('.lg-doc').forEach(a=>{a.hidden=a.id!=='lg-'+v});document.querySelectorAll('.lx-lnav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.title=document.getElementById('lg-'+v).dataset.title+' · Menu Hauler';window.scrollTo(0,0)}window.addEventListener('hashchange',show);show()})();</script>
+<script>/* Menu Hauler festive touches for the pages that don't load shell.js (sign-in, admin, planner, intake, knowledge, policies).
+   String lights along the top edge and falling snow, on by itself 1 Dec to 6 Jan. Same device setting as the launcher:
+   localStorage "mh.settings".festive = 'on' | 'off' (anything else = automatic). build_apps.py puts this before </body>. */
+(()=>{let s={};try{s=JSON.parse(localStorage.getItem('mh.settings')||'{}')||{}}catch(e){}
+const d=new Date(),m=d.getMonth();
+if(!(s.festive==='on'||(s.festive!=='off'&&(m===11||(m===0&&d.getDate()<=6)))))return;
+const still=s.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st=document.createElement('style');
+st.textContent='.mhx-lights{position:fixed;left:0;right:0;top:0;height:14px;z-index:60;pointer-events:none}'+
+'.mhx-lights i{position:absolute;inset:0}'+
+'.mhx-lights .a{background:radial-gradient(circle at 8px 6px,#e53935 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,radial-gradient(circle at 44px 6px,#1e88e5 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,linear-gradient(rgba(120,120,120,.45),rgba(120,120,120,.45)) 0 0/100% 1px no-repeat;filter:drop-shadow(0 0 3px rgba(255,120,120,.6))}'+
+'.mhx-lights .b{background:radial-gradient(circle at 26px 6px,#43a047 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,radial-gradient(circle at 62px 6px,#fbc02d 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x;filter:drop-shadow(0 0 3px rgba(255,220,120,.6))}'+
+(still?'':'.mhx-lights .a{animation:mhx-t 2.4s ease-in-out infinite}.mhx-lights .b{animation:mhx-t 2.4s ease-in-out -1.2s infinite}@keyframes mhx-t{0%,100%{opacity:1}50%{opacity:.35}}'+
+'.mhx-snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:55}.mhx-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,160,220,.7),0 0 0 .5px rgba(120,160,220,.35);animation:mhx-f linear infinite}@keyframes mhx-f{to{transform:translate(var(--dx,0),calc(100vh + 24px))}}')+
+'@media print{.mhx-lights,.mhx-snow{display:none}}';
+document.head.appendChild(st);
+const L=document.createElement('div');L.className='mhx-lights';L.setAttribute('aria-hidden','true');L.innerHTML='<i class="a"></i><i class="b"></i>';document.body.appendChild(L);
+if(still)return;
+const S=document.createElement('div');S.className='mhx-snow';S.setAttribute('aria-hidden','true');
+const n=innerWidth<700?18:34;let h='';
+for(let i=0;i<n;i++){const z=3+Math.random()*5,dur=9+Math.random()*10;
+  h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z.toFixed(1)+'px;height:'+z.toFixed(1)+'px;opacity:'+(.45+Math.random()*.5).toFixed(2)+';animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+(-Math.random()*dur).toFixed(1)+'s;--dx:'+(Math.random()*60-30).toFixed(0)+'px"></i>'}
+S.innerHTML=h;document.body.appendChild(S)})();
+</script>
 </body>
 </html>

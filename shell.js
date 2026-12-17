@@ -7,7 +7,7 @@
 const g=id=>document.getElementById(id),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const ic=(n,c)=>'<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true" focusable="false"><use href="#i-'+n+'"/></svg>';
 window.mhIcon=ic;
-const TOOLS=[{k:'venues',n:'Venues',i:'search'},{k:'pricing',n:'Pricing',i:'calculator',a:'venues'},{k:'converter',n:'Menu Converter',i:'file-spreadsheet'},{k:'menuupdate',n:'Menu Update',i:'file-check',a:'converter'},{k:'photos',n:'Photo Finder',i:'images'},{k:'photoedit',n:'Photo Editor',i:'crop',a:'photos'},{k:'venue',n:'Restaurant Lookup',i:'store'},
+const TOOLS=[{k:'venues',n:'Venues',i:'search'},{k:'pricing',n:'Pricing',i:'calculator',a:'venues'},{k:'converter',n:'Menu Converter',i:'file-spreadsheet'},{k:'menuupdate',n:'Menu Update',i:'file-check',a:'converter'},{k:'photos',n:'Photo Finder',i:'images'},{k:'photoedit',n:'Photo Editor',i:'crop',a:'photos'},{k:'photoup',n:'Upscale and GIF',i:'sparkles',a:'photos'},{k:'venue',n:'Restaurant Lookup',i:'store'},
   {k:'setup',n:'Setup Tracker',i:'list-checks'},{k:'training',n:'Training Session',i:'presentation'},{k:'hypercare',n:'Hypercare',i:'life-buoy'},{k:'team',n:'Team',i:'users'},{k:'word',n:'Image to Word',i:'scan-text'},{k:'guides',n:'Guides',i:'book-open'}];
 window.mhTools=TOOLS;
 // a view that shares another tool's access (a: the Photo Editor uses the Photo Finder's "photos")
@@ -44,7 +44,25 @@ function setTheme(t,from){const run=()=>{S.theme=typeof t==='function'?t():t;sav
 function drawQuick(){const b=g('mh-theme');if(!b)return;const d=effective()==='dark';b.innerHTML=ic(d?'sun':'moon');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'}
 mq.addEventListener('change',()=>{if(!S.theme||S.theme==='system'){drawQuick();drawSettings()}});
 function applySize(){const z=+S.size||1;if(z===1)root.style.removeProperty('--mh-zoom');else root.style.setProperty('--mh-zoom',String(z));requestAnimationFrame(moveInd)}
-function applyMotion(){root.classList.toggle('mh-still',S.motion==='reduce');syncFrame()}
+function applyMotion(){root.classList.toggle('mh-still',S.motion==='reduce');syncFrame();drawSnow()}
+
+/* ---------- festive touches: string lights, a Santa hat on the logo and falling snow, on by itself 1 Dec to 6 Jan ---------- */
+// S.festive: undefined/'auto' = only in the season, 'on' = always, 'off' = never
+const season=()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=6)};
+const festive=()=>S.festive==='on'||(S.festive!=='off'&&season());
+let snow=null;
+function drawSnow(){
+  const on=festive()&&!still();
+  if(!on){if(snow){snow.remove();snow=null}return}
+  if(snow)return;
+  snow=document.createElement('div');snow.className='mh-snow';snow.setAttribute('aria-hidden','true');
+  const n=innerWidth<700?18:34;let h='';
+  for(let i=0;i<n;i++){const s=3+Math.random()*5,l=Math.random()*100,dur=9+Math.random()*10,del=-Math.random()*dur,dr=(Math.random()*60-30).toFixed(0);
+    h+='<i style="left:'+l.toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;opacity:'+(.45+Math.random()*.5).toFixed(2)+';animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+del.toFixed(1)+'s;--dx:'+dr+'px"></i>'}
+  snow.innerHTML=h;document.body.appendChild(snow)}
+function applyFestive(){root.classList.toggle('mh-xmas',festive());drawSnow();
+  if(festive()){try{if(!sessionStorage.getItem('mh.xmasHi')){sessionStorage.setItem('mh.xmasHi','1');setTimeout(()=>toast('Happy holidays from Menu Hauler! 🎄'),900)}}catch(e){}}}
+applyFestive();
 
 /* ---------- start page, tab marker and view animation (the launcher calls mhAfterShow after each view change) ---------- */
 const allowed=k=>{const m=window.MH_ME;return!(m&&m.tools&&!m.tools.includes(acc(k)))};
@@ -62,7 +80,7 @@ window.mhAfterShow=(v,el)=>{moveInd();
 addEventListener('resize',()=>requestAnimationFrame(moveInd));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 // each tool's own heading gets its icon (again whenever a tool redraws its page)
-const HEADS=[['lx-vs','search','venues'],['lx-pricing','calculator','venues'],['lx-conv','file-spreadsheet','converter'],['lx-rf','store','venue'],['lx-st','list-checks','setup'],['lx-ts','presentation','training'],['lx-iw','scan-text','word'],['lx-pe','crop','photos'],['lx-mu','file-check','converter'],['lx-hc','life-buoy','hypercare'],['lx-team','users','team'],['lx-routing','route','setup'],['lx-guides','book-open','guides']];
+const HEADS=[['lx-vs','search','venues'],['lx-pricing','calculator','venues'],['lx-conv','file-spreadsheet','converter'],['lx-rf','store','venue'],['lx-st','list-checks','setup'],['lx-ts','presentation','training'],['lx-iw','scan-text','word'],['lx-pe','crop','photos'],['lx-pu','sparkles','photos'],['lx-mu','file-check','converter'],['lx-hc','life-buoy','hypercare'],['lx-team','users','team'],['lx-routing','route','setup'],['lx-guides','book-open','guides']];
 function heads(){HEADS.forEach(([id,i,k])=>{const h=g(id)&&g(id).querySelector('h1');if(h&&!h.querySelector('.mh-hico'))h.insertAdjacentHTML('afterbegin','<span class="mh-hico t-'+k+'">'+ic(i)+'</span>')})}
 heads();let headQ=false;
 const mo=new MutationObserver(()=>{if(!headQ){headQ=true;requestAnimationFrame(()=>{headQ=false;heads()})}});
@@ -86,6 +104,7 @@ function sheet(){let d=g('mh-set');if(d)return d;d=document.createElement('dialo
     if(t.name==='mh-theme')setTheme(t.value,t.closest('label'));
     else if(t.name==='mh-size'){S.size=+t.value;save();applySize()}
     else if(t.id==='mh-motion'){S.motion=t.checked?'reduce':'system';save();applyMotion()}
+    else if(t.id==='mh-festive'){S.festive=t.checked?'on':'off';save();applyFestive()}
     else if(t.id==='mh-start'){S.start=t.value;save();toast('Start page saved.')}});
   d.addEventListener('cancel',e=>{e.preventDefault();close()});
   return d}
@@ -135,7 +154,8 @@ function drawSettings(){const body=g('mh-set-body');if(!body)return;const m=Obje
       '<div class="mh-field"><span class="mh-lbl">Theme</span>'+seg('mh-theme',theme,[['light','Light','sun'],['dark','Dark','moon'],['system','System','monitor']])+
         '<small>'+(theme==='system'?'Following your device: '+effective()+' right now.':'Always '+theme+' on this device.')+'</small></div>'+
       '<div class="mh-field"><span class="mh-lbl">Text size</span>'+seg('mh-size',+S.size||1,[[0.9,'Smaller'],[1,'Default'],[1.1,'Larger']])+'</div>'+
-      '<label class="mh-sw"><input type="checkbox" id="mh-motion" role="switch"'+(S.motion==='reduce'?' checked':'')+'><span class="mh-track" aria-hidden="true"></span><span>Reduce animations<small>Turns off slides, fades and the theme reveal.</small></span></label></section>'+
+      '<label class="mh-sw"><input type="checkbox" id="mh-motion" role="switch"'+(S.motion==='reduce'?' checked':'')+'><span class="mh-track" aria-hidden="true"></span><span>Reduce animations<small>Turns off slides, fades and the theme reveal.</small></span></label>'+
+      '<label class="mh-sw"><input type="checkbox" id="mh-festive" role="switch"'+(festive()?' checked':'')+'><span class="mh-track" aria-hidden="true"></span><span>Festive touches<small>String lights, snow and a Santa hat. On by itself from 1 Dec to 6 Jan.</small></span></label></section>'+
     '<section><h3>'+ic('layout-grid')+'Start page</h3><div class="mh-field"><label class="mh-lbl" for="mh-start">When I open Menu Hauler, show</label><select id="mh-start">'+
       [['home','Home (my venues)'],['last','The last tool I used']].concat(avail.map(t=>[t.k,t.n])).map(([v,l])=>'<option value="'+v+'"'+((S.start||'home')===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div></section>'+
     '<section><details class="mh-bz"'+(S.bzOpen?' open':'')+'><summary><h3>'+ic('sparkles')+'HubSpot Breeze AI prompts'+ic('chevron-right','mh-bz-chev')+'</h3></summary>'+
@@ -159,7 +179,7 @@ async function act(a,b){
     if(ok){const btn=b.closest('.mh-bz-item').querySelector('.mh-btn');btn.innerHTML=ic('check')+'Copied';btn.classList.add('done');setTimeout(()=>{btn.innerHTML=ic('copy')+'Copy';btn.classList.remove('done')},1800);toast('Prompt copied. Paste it into Breeze.')}
     else toast('Couldn’t copy. Select the text and copy it yourself.','err');return}
   if(a==='clear'){const ks=cacheKeys();ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});toast('Cleared '+ks.length+' saved lookups and page reads.');drawSettings();return}
-  if(a==='reset'){const last=S.last;S={last};save();applyTheme();applySize();applyMotion();drawSettings();toast('Settings reset to the defaults.');return}
+  if(a==='reset'){const last=S.last;S={last};save();applyTheme();applySize();applyMotion();applyFestive();drawSettings();toast('Settings reset to the defaults.');return}
   if(a==='signout-all'){if(!confirm('Sign out on every device, including this one?'))return;b.disabled=true;
     try{await fetch('/api/account/signout-all',{method:'POST',credentials:'same-origin'});location.href='/login'}catch(e){toast('Couldn’t sign out everywhere. Try again.','err');b.disabled=false}}}
 

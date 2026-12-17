@@ -13,6 +13,8 @@ Menu Hauler loads the libraries below from public CDNs at run time. Each one is 
 | Transformers.js (@huggingface/transformers) | 3.8.1 | cdn.jsdelivr.net | Apache License 2.0 | © Hugging Face |
 | ONNX Runtime Web (loaded by Transformers.js) | bundled | cdn.jsdelivr.net | MIT License | © Microsoft Corporation |
 | ormbg background-removal model (onnx-community/ormbg-ONNX, uint8) | current | huggingface.co | Apache License 2.0 | © Maximilian Schirrmacher |
+| Swin2SR upscaling model (Xenova/swin2SR-classical-sr-x2-64, uint8) | current | huggingface.co | Apache License 2.0 | © Conde, Choi, Burchi and Timofte (Swin2SR authors) |
+| gifenc (GIF encoder) | 1.0.3 | cdn.jsdelivr.net | MIT License | © Matt DesLauriers |
 | Lucide icons | 0.460.0 | copied into icons.svg (built in) | ISC License; parts from Feather under MIT | © Lucide Contributors; © Cole Bemis (Feather) |
 | Inter typeface | current | fonts.googleapis.com | SIL Open Font License 1.1 | © The Inter Project Authors |
 

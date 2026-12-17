@@ -7,5 +7,6 @@ const r=document.documentElement;
 if(!r.hasAttribute('data-mh-host'))r.setAttribute('data-mh-host',r.getAttribute('data-theme')||'');
 if(s.theme==='light'||s.theme==='dark')r.setAttribute('data-theme',s.theme);
 if(s.motion==='reduce')r.classList.add('mh-still');
+{const d=new Date(),m=d.getMonth();if(s.festive==='on'||(s.festive!=='off'&&(m===11||(m===0&&d.getDate()<=6))))r.classList.add('mh-xmas')}
 if(+s.size&&+s.size!==1)r.style.setProperty('--mh-zoom',String(+s.size));
 })();

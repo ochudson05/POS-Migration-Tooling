@@ -13,6 +13,7 @@ const r=document.documentElement;
 if(!r.hasAttribute('data-mh-host'))r.setAttribute('data-mh-host',r.getAttribute('data-theme')||'');
 if(s.theme==='light'||s.theme==='dark')r.setAttribute('data-theme',s.theme);
 if(s.motion==='reduce')r.classList.add('mh-still');
+{const d=new Date(),m=d.getMonth();if(s.festive==='on'||(s.festive!=='off'&&(m===11||(m===0&&d.getDate()<=6))))r.classList.add('mh-xmas')}
 if(+s.size&&+s.size!==1)r.style.setProperty('--mh-zoom',String(+s.size));
 })();
 </script>
@@ -1056,6 +1057,32 @@ kbd{font:inherit;font-size:.78rem;padding:1px 6px;border:1px solid var(--line);b
 .mh-toast.out{animation:mh-toast-out .35s ease-in forwards}
 @keyframes mh-toast-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @keyframes mh-toast-out{to{opacity:0;transform:translateY(10px)}}
+
+/* ---------- festive touches (class mh-xmas on <html>; shell.js turns it on 1 Dec to 6 Jan or when asked) ---------- */
+.mh-xmas .lx-bar{--xr:#e53935;--xg:#43a047;--xy:#fbc02d;--xb:#1e88e5}
+/* two strings of lights hanging under the app bar, the two sets blinking in turn */
+.mh-xmas .lx-bar::before,.mh-xmas .lx-bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;z-index:2}
+.mh-xmas .lx-bar::before{background:
+  radial-gradient(circle at 8px 8px,var(--xr) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,
+  radial-gradient(circle at 44px 8px,var(--xb) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,
+  linear-gradient(color-mix(in srgb,var(--text,#444) 35%,transparent),color-mix(in srgb,var(--text,#444) 35%,transparent)) 0 0/100% 1px no-repeat;
+  filter:drop-shadow(0 0 3px rgba(255,120,120,.6));animation:mh-twinkle 2.4s ease-in-out infinite}
+.mh-xmas .lx-bar::after{background:
+  radial-gradient(circle at 26px 8px,var(--xg) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,
+  radial-gradient(circle at 62px 8px,var(--xy) 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x;
+  filter:drop-shadow(0 0 3px rgba(255,220,120,.6));animation:mh-twinkle 2.4s ease-in-out -1.2s infinite}
+@keyframes mh-twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+/* the tab marker turns Christmas red */
+.mh-xmas .lx-ind{box-shadow:inset 0 -2px 0 #d32f2f}
+/* a Santa hat on the logo */
+.mh-xmas .lx-logo{position:relative;overflow:visible}
+.mh-xmas .lx-logo::before{content:"";position:absolute;left:-3px;top:-8px;width:20px;height:13px;background:#d32f2f;border-radius:90% 10% 0 0/100% 40% 0 0;transform:rotate(-14deg);box-shadow:0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.08);z-index:1}
+.mh-xmas .lx-logo::after{content:"";position:absolute;left:-6px;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);z-index:2}
+/* falling snow */
+.mh-snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+.mh-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,160,220,.7),0 0 0 .5px rgba(120,160,220,.35);animation:mh-fall linear infinite}
+@keyframes mh-fall{to{transform:translate(var(--dx,0),calc(100vh + 24px))}}
+@media print{.mh-snow,.mh-xmas .lx-bar::before,.mh-xmas .lx-bar::after{display:none}}
 
 /* ---------- less motion when asked (the setting, or the device) ---------- */
 html.mh-still *,html.mh-still *::before,html.mh-still *::after{animation:none!important;transition:none!important}
@@ -2552,7 +2579,25 @@ function setTheme(t,from){const run=()=>{S.theme=typeof t==='function'?t():t;sav
 function drawQuick(){const b=g('mh-theme');if(!b)return;const d=effective()==='dark';b.innerHTML=ic(d?'sun':'moon');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'}
 mq.addEventListener('change',()=>{if(!S.theme||S.theme==='system'){drawQuick();drawSettings()}});
 function applySize(){const z=+S.size||1;if(z===1)root.style.removeProperty('--mh-zoom');else root.style.setProperty('--mh-zoom',String(z));requestAnimationFrame(moveInd)}
-function applyMotion(){root.classList.toggle('mh-still',S.motion==='reduce');syncFrame()}
+function applyMotion(){root.classList.toggle('mh-still',S.motion==='reduce');syncFrame();drawSnow()}
+
+/* ---------- festive touches: string lights, a Santa hat on the logo and falling snow, on by itself 1 Dec to 6 Jan ---------- */
+// S.festive: undefined/'auto' = only in the season, 'on' = always, 'off' = never
+const season=()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=6)};
+const festive=()=>S.festive==='on'||(S.festive!=='off'&&season());
+let snow=null;
+function drawSnow(){
+  const on=festive()&&!still();
+  if(!on){if(snow){snow.remove();snow=null}return}
+  if(snow)return;
+  snow=document.createElement('div');snow.className='mh-snow';snow.setAttribute('aria-hidden','true');
+  const n=innerWidth<700?18:34;let h='';
+  for(let i=0;i<n;i++){const s=3+Math.random()*5,l=Math.random()*100,dur=9+Math.random()*10,del=-Math.random()*dur,dr=(Math.random()*60-30).toFixed(0);
+    h+='<i style="left:'+l.toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;opacity:'+(.45+Math.random()*.5).toFixed(2)+';animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+del.toFixed(1)+'s;--dx:'+dr+'px"></i>'}
+  snow.innerHTML=h;document.body.appendChild(snow)}
+function applyFestive(){root.classList.toggle('mh-xmas',festive());drawSnow();
+  if(festive()){try{if(!sessionStorage.getItem('mh.xmasHi')){sessionStorage.setItem('mh.xmasHi','1');setTimeout(()=>toast('Happy holidays from Menu Hauler! 🎄'),900)}}catch(e){}}}
+applyFestive();
 
 /* ---------- start page, tab marker and view animation (the launcher calls mhAfterShow after each view change) ---------- */
 const allowed=k=>{const m=window.MH_ME;return!(m&&m.tools&&!m.tools.includes(acc(k)))};
@@ -2594,6 +2639,7 @@ function sheet(){let d=g('mh-set');if(d)return d;d=document.createElement('dialo
     if(t.name==='mh-theme')setTheme(t.value,t.closest('label'));
     else if(t.name==='mh-size'){S.size=+t.value;save();applySize()}
     else if(t.id==='mh-motion'){S.motion=t.checked?'reduce':'system';save();applyMotion()}
+    else if(t.id==='mh-festive'){S.festive=t.checked?'on':'off';save();applyFestive()}
     else if(t.id==='mh-start'){S.start=t.value;save();toast('Start page saved.')}});
   d.addEventListener('cancel',e=>{e.preventDefault();close()});
   return d}
@@ -2643,7 +2689,8 @@ function drawSettings(){const body=g('mh-set-body');if(!body)return;const m=Obje
       '<div class="mh-field"><span class="mh-lbl">Theme</span>'+seg('mh-theme',theme,[['light','Light','sun'],['dark','Dark','moon'],['system','System','monitor']])+
         '<small>'+(theme==='system'?'Following your device: '+effective()+' right now.':'Always '+theme+' on this device.')+'</small></div>'+
       '<div class="mh-field"><span class="mh-lbl">Text size</span>'+seg('mh-size',+S.size||1,[[0.9,'Smaller'],[1,'Default'],[1.1,'Larger']])+'</div>'+
-      '<label class="mh-sw"><input type="checkbox" id="mh-motion" role="switch"'+(S.motion==='reduce'?' checked':'')+'><span class="mh-track" aria-hidden="true"></span><span>Reduce animations<small>Turns off slides, fades and the theme reveal.</small></span></label></section>'+
+      '<label class="mh-sw"><input type="checkbox" id="mh-motion" role="switch"'+(S.motion==='reduce'?' checked':'')+'><span class="mh-track" aria-hidden="true"></span><span>Reduce animations<small>Turns off slides, fades and the theme reveal.</small></span></label>'+
+      '<label class="mh-sw"><input type="checkbox" id="mh-festive" role="switch"'+(festive()?' checked':'')+'><span class="mh-track" aria-hidden="true"></span><span>Festive touches<small>String lights, snow and a Santa hat. On by itself from 1 Dec to 6 Jan.</small></span></label></section>'+
     '<section><h3>'+ic('layout-grid')+'Start page</h3><div class="mh-field"><label class="mh-lbl" for="mh-start">When I open Menu Hauler, show</label><select id="mh-start">'+
       [['home','Home (my venues)'],['last','The last tool I used']].concat(avail.map(t=>[t.k,t.n])).map(([v,l])=>'<option value="'+v+'"'+((S.start||'home')===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div></section>'+
     '<section><details class="mh-bz"'+(S.bzOpen?' open':'')+'><summary><h3>'+ic('sparkles')+'HubSpot Breeze AI prompts'+ic('chevron-right','mh-bz-chev')+'</h3></summary>'+
@@ -2667,7 +2714,7 @@ async function act(a,b){
     if(ok){const btn=b.closest('.mh-bz-item').querySelector('.mh-btn');btn.innerHTML=ic('check')+'Copied';btn.classList.add('done');setTimeout(()=>{btn.innerHTML=ic('copy')+'Copy';btn.classList.remove('done')},1800);toast('Prompt copied. Paste it into Breeze.')}
     else toast('Couldn’t copy. Select the text and copy it yourself.','err');return}
   if(a==='clear'){const ks=cacheKeys();ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});toast('Cleared '+ks.length+' saved lookups and page reads.');drawSettings();return}
-  if(a==='reset'){const last=S.last;S={last};save();applyTheme();applySize();applyMotion();drawSettings();toast('Settings reset to the defaults.');return}
+  if(a==='reset'){const last=S.last;S={last};save();applyTheme();applySize();applyMotion();applyFestive();drawSettings();toast('Settings reset to the defaults.');return}
   if(a==='signout-all'){if(!confirm('Sign out on every device, including this one?'))return;b.disabled=true;
     try{await fetch('/api/account/signout-all',{method:'POST',credentials:'same-origin'});location.href='/login'}catch(e){toast('Couldn’t sign out everywhere. Try again.','err');b.disabled=false}}}
 

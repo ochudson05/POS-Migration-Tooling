@@ -298,7 +298,9 @@ body.gd-drag .gd-layout{outline:2px dashed var(--t-guides);outline-offset:6px}
 .pc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .pc-row:first-of-type{border-top:0}
 .pc-row label{flex:1}.pc-row small{display:block;color:var(--muted);font-size:.78rem}
-.pc-row input[type=number]{width:84px;text-align:right}
+.pc-row input[type=number]{width:84px;flex:none;text-align:right}
+.pc-row select{width:auto;min-width:170px;max-width:55%;flex:none}
+.pc-row label{min-width:0}
 .pc-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .pc-step{display:flex;align-items:center;gap:6px}.pc-step span{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
 .pc-step button{width:30px;height:30px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-size:1rem}

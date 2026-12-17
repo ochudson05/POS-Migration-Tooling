@@ -80,6 +80,15 @@ pe_script = pep.index("<script>", pe_body_start)
 pe_body = pep[pe_body_start:pe_script].strip()
 pe_js = pep[pe_script + len("<script>"):pep.rindex("</script>")]
 
+# Upscale and GIF (under Photo Tools) runs in the top page too; ids and classes start pu-
+pup = (HERE / "photo-upscale.html").read_text(encoding="utf-8")
+pu_css, _ = between(pup, "<style>", "</style>")
+pu_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", pu_css, flags=re.S)
+pu_body_start = pup.index("<body>") + len("<body>")
+pu_script = pup.index("<script>", pu_body_start)
+pu_body = pup[pu_body_start:pu_script].strip()
+pu_js = pup[pu_script + len("<script>"):pup.rindex("</script>")]
+
 # Menu Update (under the Menu Converter tab) runs in the top page too; ids and classes start mu-
 mup = (HERE / "menu-update.html").read_text(encoding="utf-8")
 mu_css, _ = between(mup, "<style>", "</style>")
@@ -98,6 +107,7 @@ SHELL_CSS = (HERE / "shell.css").read_text(encoding="utf-8")
 SHELL_JS = (HERE / "shell.js").read_text(encoding="utf-8")
 # the venue record, routing map, Hypercare, Team and search everything (venue-record.js, hypercare.js, team-views.js, global-search.js)
 OPS_CSS = (HERE / "ops.css").read_text(encoding="utf-8")
+FESTIVE = "<script>" + (HERE / "festive-lite.js").read_text(encoding="utf-8") + "</script>\n"
 BOOT = "<script>" + (HERE / "theme-boot.js").read_text(encoding="utf-8") + "</script>"
 def ic(name, cls=""):
     return '<svg class="ic' + (" " + cls if cls else "") + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'
@@ -314,7 +324,7 @@ LAUNCHER_HTML = SPRITE + """
   <nav class="lx-tabs" aria-label="Tools">
     <button type="button" class="lx-tab lx-tmenu" id="lx-vtools" data-tool="venues" data-views="venues pricing" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-vmenu">""" + ic("search") + """<span>Venues</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-ctools" data-tool="converter" data-views="converter menuupdate" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-cmenu">""" + ic("file-spreadsheet") + """<span>Menu Converter</span>""" + ic("chevron-down", "lx-chev") + """</button>
-    <button type="button" class="lx-tab lx-tmenu" id="lx-ptools" data-tool="photos" data-views="photos photoedit" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-pmenu">""" + ic("images") + """<span>Photo Tools</span>""" + ic("chevron-down", "lx-chev") + """</button>
+    <button type="button" class="lx-tab lx-tmenu" id="lx-ptools" data-tool="photos" data-views="photos photoedit photoup" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-pmenu">""" + ic("images") + """<span>Photo Tools</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab" data-go="venue">""" + ic("store") + """<span>Restaurant Lookup</span></button>
     <button type="button" class="lx-tab lx-tmenu" id="lx-stools" data-tool="setup" data-views="setup routing" aria-haspopup="menu" aria-expanded="false" aria-controls="lx-smenu">""" + ic("list-checks") + """<span>Setup Tracker</span>""" + ic("chevron-down", "lx-chev") + """</button>
     <button type="button" class="lx-tab" data-go="training">""" + ic("presentation") + """<span>Training Session</span></button>
@@ -340,6 +350,7 @@ LAUNCHER_HTML = SPRITE + """
   <div class="lx-menu" id="lx-pmenu" role="menu" aria-label="Photo Tools" hidden>
     <button type="button" role="menuitem" data-go="photos">""" + ic("images") + """<span><b>Photo Finder</b><small>Free photos for every product on a menu</small></span></button>
     <button type="button" role="menuitem" data-go="photoedit">""" + ic("crop") + """<span><b>Photo Editor</b><small>Resize and crop one photo to the right size</small></span></button>
+    <button type="button" role="menuitem" data-go="photoup">""" + ic("sparkles") + """<span><b>Upscale and GIF</b><small>Make small photos sharper with AI, or join photos into a slideshow GIF</small></span></button>
   </div>
   <!-- Page Planner is its own page (/planner) on the website; hosted.js shows this tab to people who can use it -->
   <div class="lx-menu" id="lx-plmenu" role="menu" aria-label="Page Planner" hidden>
@@ -465,6 +476,9 @@ LAUNCHER_HTML = SPRITE + """
 <div id="lx-pe" hidden>
 """ + pe_body + """
 </div>
+<div id="lx-pu" hidden>
+""" + pu_body + """
+</div>
 <div id="lx-mu" hidden>
 """ + mu_body + """
 </div>
@@ -485,7 +499,7 @@ LAUNCHER_HTML = SPRITE + """
 
 LAUNCHER_JS = r"""
 (()=>{
-  const g=id=>document.getElementById(id),views={'':g('lx-home'),venues:g('lx-vs'),converter:g('lx-conv'),photos:g('lx-pf'),venue:g('lx-rf'),setup:g('lx-st'),training:g('lx-ts'),word:g('lx-iw'),photoedit:g('lx-pe'),menuupdate:g('lx-mu'),map:g('lx-map'),hypercare:g('lx-hc'),team:g('lx-team'),routing:g('lx-routing'),guides:g('lx-guides'),pricing:g('lx-pricing')};
+  const g=id=>document.getElementById(id),views={'':g('lx-home'),venues:g('lx-vs'),converter:g('lx-conv'),photos:g('lx-pf'),venue:g('lx-rf'),setup:g('lx-st'),training:g('lx-ts'),word:g('lx-iw'),photoedit:g('lx-pe'),photoup:g('lx-pu'),menuupdate:g('lx-mu'),map:g('lx-map'),hypercare:g('lx-hc'),team:g('lx-team'),routing:g('lx-routing'),guides:g('lx-guides'),pricing:g('lx-pricing')};
   const LEGAL=[...document.querySelectorAll('#lx-legal .lg-doc')].map(a=>a.id.slice(3));LEGAL.forEach(k=>{views[k]=g('lx-legal')});
   const onClaude=!!(window.claude&&window.claude.use)||/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
   let pfReady=false,checked=false,mapReady=false;
@@ -538,7 +552,7 @@ page = (
     '<meta name="claude:viewport-fit-sides" content="cover">\n'
     '<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>\n'
     + FONT + "\n"
-    "<style>" + conv_css + LAUNCHER_CSS + LEGAL_CSS + rl_css + st_css + ts_css + iw_css + pe_css + mu_css + THEME + SHELL_CSS + OPS_CSS + "</style>\n"
+    "<style>" + conv_css + LAUNCHER_CSS + LEGAL_CSS + rl_css + st_css + ts_css + iw_css + pe_css + pu_css + mu_css + THEME + SHELL_CSS + OPS_CSS + "</style>\n"
     + LAUNCHER_HTML
     + "<script>" + SHELL_JS + "</script>\n"
     + "<script>" + (HERE / "menu-knowledge.js").read_text(encoding="utf-8") + "</script>\n"
@@ -548,6 +562,7 @@ page = (
     + "<script>" + ts_js + "</script>\n"
     + "<script>" + iw_js + "</script>\n"
     + "<script>" + pe_js + "</script>\n"
+    + "<script>" + pu_js + "</script>\n"
     + "<script>" + mu_js + "</script>\n"
     + "<script>\nconst PF_HTML=" + pf_js + ";\nconst MAP_HTML=" + map_js + ";\n" + LAUNCHER_JS + "</script>\n"
     + "<script>" + (HERE / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
@@ -578,7 +593,7 @@ standalone = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">
     "document.querySelectorAll('.lg-doc').forEach(a=>{a.hidden=a.id!=='lg-'+v});document.querySelectorAll('.lx-lnav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});"
     "document.title=document.getElementById('lg-'+v).dataset.title+' · Menu Hauler';window.scrollTo(0,0)}window.addEventListener('hashchange',show);show()})();</script>\n</body>\n</html>\n")
 (HERE / "public" / "legal").mkdir(exist_ok=True)
-(HERE / "public" / "legal" / "index.html").write_bytes(standalone.replace("\r\n", "\n").encode("utf-8"))
+(HERE / "public" / "legal" / "index.html").write_bytes(standalone.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 (HERE / "public" / ".well-known").mkdir(exist_ok=True)
 sec = ("# Security contact for Menu Hauler (RFC 9116)\n" + ("Contact: mailto:" + B["email"] + "\n" if B["email"] else "") +
        "Contact: " + B["site"] + "/legal/#security\nPolicy: " + B["site"] + "/legal/#security\nPreferred-Languages: en\n"
@@ -627,32 +642,32 @@ login = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<me
     "catch(err){msg(err.message);g('lg-b2').disabled=false}};"
     "g('lg-back').onclick=()=>{g('lg-f2').hidden=true;g('lg-f1').hidden=false;msg('');g('lg-email').focus()};"
     "})();</script>\n</body>\n</html>\n")
-(HERE / "public" / "login.html").write_bytes(login.replace("\r\n", "\n").encode("utf-8"))
+(HERE / "public" / "login.html").write_bytes(login.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "login.html")
 
 # public/admin.html: people, permissions and activity (admin.html; relay-worker.js serves it at /admin to the owner and admins only)
 adm = (HERE / "admin.html").read_text(encoding="utf-8")
 adm = adm.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "admin.html").write_bytes(adm.replace("\r\n", "\n").encode("utf-8"))
+(HERE / "public" / "admin.html").write_bytes(adm.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "admin.html")
 
 # public/planner.html: the POS Page Planner (page-planner.html; relay-worker.js serves it at /planner to the PLANNER accounts only)
 ppl = (HERE / "page-planner.html").read_text(encoding="utf-8")
 ppl = ppl.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "planner.html").write_bytes(ppl.replace("\r\n", "\n").encode("utf-8"))
+(HERE / "public" / "planner.html").write_bytes(ppl.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "planner.html")
 
 # public/intake.html: the customer intake form (intake.html; relay-worker.js serves it at /intake/<token> without sign-in)
 itk = (HERE / "intake.html").read_text(encoding="utf-8")
 itk = itk.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "intake.html").write_bytes(itk.replace("\r\n", "\n").encode("utf-8"))
+(HERE / "public" / "intake.html").write_bytes(itk.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "intake.html")
 
 # public/knowledge.html: the knowledge graph of the Obsidian vault (knowledge.html; relay-worker.js serves it at /knowledge
 # to the PLANNER accounts and to people the owner ticks on /admin). Its own CSS (with the Oolio colours restated), so only the font and theme boot are added.
 kgp = (HERE / "knowledge.html").read_text(encoding="utf-8")
 kgp = kgp.replace("<style>", FONT + "\n" + BOOT + "\n<style>", 1)
-(HERE / "public" / "knowledge.html").write_bytes(kgp.replace("\r\n", "\n").encode("utf-8"))
+(HERE / "public" / "knowledge.html").write_bytes(kgp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "knowledge.html")
 
 # kg-steps.js: the Setup Tracker checklist (sections, steps, field names, stages, flags) for relay-worker.js, which writes
