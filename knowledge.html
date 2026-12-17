@@ -760,9 +760,12 @@ async function refresh(){
     if(HANDLE&&CAN_WRITE){await loadFrom(HANDLE,true);toast("Reloaded");return}
     let h=HANDLE||await idbGet("vault");
     if(h&&!await perm(h,"read",true))h=null;
-    if(!h){h=await window.showDirectoryPicker({id:"oolio-vault",mode:"readwrite"});await idbSet("vault",h)}
+    const pick=async()=>{const p=await window.showDirectoryPicker({id:"oolio-vault",mode:"readwrite"});await idbSet("vault",p);return p};
+    if(!h)h=await pick();
     CAN_WRITE=await perm(h,"readwrite",true);
-    await loadFrom(h,true);
+    // a folder saved earlier that isn't the vault: forget it and ask again, instead of failing the same way every time
+    try{await loadFrom(h,true)}
+    catch(e){if(!/00 Index/.test(e.message))throw e;toast("The saved folder isn't the vault. Pick C:\\obsidian\\OOLIO.",null,6000);h=await pick();CAN_WRITE=await perm(h,"readwrite",true);await loadFrom(h,true)}
     toast(CAN_WRITE?`Connected: ${DB.notes.length} notes. Updates automatically and ticks save into your notes`:"Connected read-only: ticking needs you to choose Allow / Edit files",null,6000);
   }catch(e){console.error(e);if(e.name!=="AbortError")toast("Couldn't open the folder: "+e.message,null,10000)}
 }
