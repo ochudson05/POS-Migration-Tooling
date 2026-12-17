@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upscale and GIF</title>
+<style>
+/*BASE: only used when this file is opened on its own; the launcher has the same tokens*/
+:root{box-sizing:border-box;--bg:#f7f6f3;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--line:#e2e0da;--accent:#c4410c;--accent-text:#fff;--ok:#1a7f4b;--warn:#a15c00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161614;--card:#222220;--text:#f1f0ec;--muted:#9c9b94;--line:#37362f;--accent:#ff7a3d;--accent-text:#1a1a18;--ok:#4cc38a;--warn:#f0b45a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161614;--card:#222220;--text:#f1f0ec;--muted:#9c9b94;--line:#37362f;--accent:#ff7a3d;--accent-text:#1a1a18;--ok:#4cc38a;--warn:#f0b45a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+/*END BASE*/
+.pu *,.pu *::before,.pu *::after{box-sizing:border-box}
+.pu [hidden]{display:none!important}
+.pu{max-width:1180px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pu h1{font-size:1.5rem;margin:0 0 4px;text-wrap:balance}
+.pu h2{font-size:1.05rem;margin:0 0 10px}
+.pu .pu-sub{color:var(--muted);margin:0 0 18px;max-width:75ch}
+.pu button{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-text);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:0}
+.pu button.pu-sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+.pu button.pu-sm{font-size:.85rem;padding:5px 10px}
+.pu button:disabled{opacity:.5;cursor:default}
+.pu button:focus-visible,.pu input:focus-visible,.pu select:focus-visible,.pu label.pu-drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pu input[type=number],.pu select{font:inherit;font-size:.92rem;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+.pu input[type=color]{width:42px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.pu input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.pu-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.pu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.pu-grid{grid-template-columns:minmax(0,1fr)}}
+.pu-stack{display:grid;gap:16px;min-width:0}
+.pu-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pu-f{display:grid;gap:4px;font-size:.82rem;color:var(--muted);margin:0 0 12px}
+.pu-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pu-drop{position:relative;display:grid;place-items:center;text-align:center;gap:4px;border:2px dashed var(--line);border-radius:12px;padding:22px 14px;cursor:pointer;color:var(--muted);font-size:.9rem}
+.pu-drop strong{color:var(--text);font-size:1rem}
+.pu-drop.over{border-color:var(--accent);background:var(--bg)}
+.pu-drop input{position:absolute;width:1px;height:1px;opacity:0}
+.pu-list{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.pu-it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg)}
+@media (max-width:560px){.pu-it{grid-template-columns:56px minmax(0,1fr)}.pu-btns{grid-column:1/-1;justify-content:flex-start}}
+.pu-it img{width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--card)}
+.pu-it b{display:block;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pu-it small{color:var(--muted);font-size:.78rem}
+.pu-it .pu-ok{color:var(--ok);font-weight:600}
+.pu-btns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pu-hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.pu-msg{font-size:.88rem;min-height:1.3em;margin:8px 0 0;color:var(--ok)}
+.pu-msg.err{color:var(--warn)}
+.pu-bar{height:8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:8px 0 0}
+.pu-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.pu-prev{display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.pu-prev img{max-width:100%;max-height:460px;display:block;box-shadow:0 1px 6px rgb(0 0 0/.18)}
+.pu-info{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+.pu-info b{color:var(--text)}
+</style>
+</head>
+<body>
+<main class="pu" id="pu">
+  <h1>Upscale and GIF</h1>
+  <p class="pu-sub">Make small or blurry photos bigger and sharper with AI, then join several into one slideshow GIF with a pause between each. Everything happens in your browser; your photos are not uploaded anywhere.</p>
+  <div class="pu-grid">
+    <div class="pu-stack">
+      <section class="pu-card" aria-labelledby="pu-h1">
+        <h2 id="pu-h1">1. Photos</h2>
+        <label class="pu-drop" id="pu-drop">
+          <strong>Drop photos here</strong>
+          <span>or click to choose one or more. You can also paste one (Ctrl+V).</span>
+          <span class="pu-hint">JPG, PNG, WebP, GIF (first frame), BMP or AVIF. For the GIF, the order below is the order they play.</span>
+          <input type="file" id="pu-file" accept="image/*" multiple>
+        </label>
+        <ul class="pu-list" id="pu-list"></ul>
+        <p class="pu-msg" id="pu-msg0" role="status"></p>
+      </section>
+    </div>
+    <div class="pu-stack">
+      <section class="pu-card" aria-labelledby="pu-h2">
+        <h2 id="pu-h2">2. Upscale</h2>
+        <div class="pu-two">
+          <label class="pu-f">Method
+            <select id="pu-method">
+              <option value="ai">AI (sharper, slower, 2×)</option>
+              <option value="fast">Fast (smooth resize, no AI)</option>
+            </select>
+          </label>
+          <label class="pu-f">Make it
+            <select id="pu-scale"></select>
+          </label>
+        </div>
+        <p class="pu-hint" id="pu-mnote"></p>
+        <div class="pu-row" style="margin-top:12px">
+          <button type="button" id="pu-go" disabled>Upscale all</button>
+          <button type="button" class="pu-sec" id="pu-cancel" hidden>Stop</button>
+        </div>
+        <div class="pu-bar" id="pu-bar" hidden><i id="pu-barfill"></i></div>
+        <p class="pu-msg" id="pu-msg1" role="status"></p>
+        <p class="pu-hint">Upscaling makes a photo bigger and cleaner, but it cannot bring back text or fine detail that was never in the small photo, such as tiny lettering on a logo.</p>
+      </section>
+      <section class="pu-card" aria-labelledby="pu-h3">
+        <h2 id="pu-h3">3. Make a GIF</h2>
+        <div class="pu-two">
+          <label class="pu-f">Seconds each photo stays up
+            <input type="number" id="pu-delay" min="0.1" max="600" step="0.5" value="20">
+          </label>
+          <label class="pu-f">Biggest file size (MB)
+            <input type="number" id="pu-max" min="0.2" max="50" step="0.1" value="3">
+          </label>
+        </div>
+        <div class="pu-two">
+          <label class="pu-f">Start from
+            <select id="pu-wide">
+              <option value="0">The biggest size that fits</option>
+              <option value="1080">1080 px wide</option>
+              <option value="720">720 px wide</option>
+              <option value="540">540 px wide</option>
+            </select>
+          </label>
+          <label class="pu-f">If a photo is a different shape
+            <select id="pu-fit"><option value="contain">Fit it, fill the gaps</option><option value="cover">Crop it to fill</option></select>
+          </label>
+        </div>
+        <div class="pu-row" style="margin-bottom:12px"><label class="pu-f" style="margin:0;display:flex;gap:8px;align-items:center">Gap colour <input type="color" id="pu-bg" value="#ffffff"></label></div>
+        <p class="pu-hint">Uses the upscaled version of each photo if you made one, and shrinks the GIF automatically until it is under the size limit. It plays over and over.</p>
+        <div class="pu-row" style="margin-top:12px">
+          <button type="button" id="pu-gif" disabled>Make GIF</button>
+          <button type="button" class="pu-sec" id="pu-dl" disabled>Download GIF</button>
+        </div>
+        <p class="pu-msg" id="pu-msg2" role="status"></p>
+        <div class="pu-prev" id="pu-prev" hidden><img id="pu-img" alt="Preview of the finished GIF"></div>
+        <p class="pu-info" id="pu-ginfo"></p>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),MAXEDGE=3000,AIMAX=500;/* the AI is slow on a computer's processor, so only photos up to AIMAX px on the long side use it */
+const small=i=>Math.max(i.src.width,i.src.height)<=AIMAX;
+const st={items:[],nid:1,gif:null,run:null};
+const kb=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB';
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const ctx2=c=>c.getContext('2d',{willReadFrequently:true});
+function msg(i,t,err){const e=$('pu-msg'+i);e.textContent=t||'';e.classList.toggle('err',!!err)}
+function bar(p){const b=$('pu-bar');b.hidden=p==null;if(p!=null)$('pu-barfill').style.width=Math.round(p*100)+'%'}
+async function save(blob,name){let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob});return true}catch(e){if(e&&e.code!=='declined')msg(2,'The file couldn’t be saved here ('+(e.message||e.code||'unavailable')+').',true);return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return true}
+const base=n=>n.replace(/\.[^.]+$/,'');
+
+/* ---------- photos ---------- */
+async function addFiles(files){
+  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+  if(!list.length){msg(0,'Those don’t look like photos. Try JPG, PNG or WebP.',true);return}
+  msg(0,'');
+  for(const f of list){
+    try{const bm=await createImageBitmap(f),ow=bm.width,oh=bm.height,k=Math.min(1,MAXEDGE/Math.max(ow,oh)),c=mk(ow*k,oh*k),x=ctx2(c);
+      x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+      st.items.push({id:st.nid++,name:f.name||'photo.png',src:c,up:null,ow,oh,thumb:c.toDataURL('image/jpeg',.5)})}
+    catch(e){msg(0,'“'+(f.name||'A photo')+'” couldn’t be opened.',true)}}
+  render()}
+function render(){
+  const ul=$('pu-list');ul.textContent='';
+  st.items.forEach((it,i)=>{const li=document.createElement('li');li.className='pu-it';
+    const im=new Image();im.src=it.thumb;im.alt='';
+    const mid=document.createElement('div'),nm=document.createElement('b'),sm=document.createElement('small');
+    nm.textContent=it.name;nm.title=it.name;
+    sm.textContent=it.ow+' × '+it.oh+' px';
+    if(it.up){const s=document.createElement('span');s.className='pu-ok';s.textContent=' → '+it.up.width+' × '+it.up.height+' upscaled';sm.appendChild(s)}
+    mid.append(nm,sm);
+    const b=document.createElement('div');b.className='pu-btns';
+    const btn=(t,l,fn,dis)=>{const x=document.createElement('button');x.type='button';x.className='pu-sec pu-sm';x.textContent=t;x.setAttribute('aria-label',l);x.disabled=!!dis;x.onclick=fn;b.appendChild(x)};
+    btn('↑','Move earlier',()=>mv(i,-1),i===0);btn('↓','Move later',()=>mv(i,1),i===st.items.length-1);
+    if(it.up)btn('Save','Save the upscaled photo',()=>saveUp(it));
+    btn('✕','Remove',()=>{st.items.splice(i,1);st.gif=null;render()});
+    li.append(im,mid,b);ul.appendChild(li)});
+  const n=st.items.length;$('pu-go').disabled=!n||!!st.run;$('pu-gif').disabled=n<1||!!st.run;$('pu-dl').disabled=!st.gif;
+  fillScale()}
+function mv(i,d){const j=i+d;if(j<0||j>=st.items.length)return;[st.items[i],st.items[j]]=[st.items[j],st.items[i]];st.gif=null;render()}
+async function saveUp(it){
+  const png=await new Promise(r=>it.up.toBlob(r,'image/png'));let b=png,ext='png';
+  if(png.size>8*1048576){b=await new Promise(r=>it.up.toBlob(r,'image/jpeg',.92));ext='jpg'}
+  if(await save(b,base(it.name)+'-upscaled.'+ext))msg(1,'Saved “'+base(it.name)+'-upscaled.'+ext+'” ('+kb(b.size)+').')}
+
+/* ---------- upscale ---------- */
+function fillScale(){const sel=$('pu-scale'),ai=$('pu-method').value==='ai',cur=sel.value;
+  const opts=ai?[['2','2× bigger']]:[['1.5','1.5× bigger'],['2','2× bigger'],['3','3× bigger'],['4','4× bigger']];
+  if(sel.options.length!==opts.length||sel.options[0].value!==opts[0][0]){sel.textContent='';opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)});if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur}
+  let est='';if(ai&&st.items.length){const sm=st.items.filter(small),big=st.items.length-sm.length,t=sm.reduce((n,i)=>n+Math.ceil(i.src.width/96)*Math.ceil(i.src.height/96),0),m=Math.max(1,Math.round(t*10/60));
+    est=(sm.length?' The '+sm.length+' small photo'+(sm.length===1?'':'s')+' will take roughly '+m+' minute'+(m===1?'':'s')+' on this computer.':'')+(big?' '+big+' photo'+(big===1?' is':'s are')+' bigger than '+AIMAX+' px, so '+(big===1?'it gets':'they get')+' the Fast method instead.':'')}
+  $('pu-mnote').textContent=ai?'AI: a small image-sharpening model (Swin2SR, about 20 MB) downloads the first time. It is slow, so it only runs on photos up to '+AIMAX+' px on the long side; bigger ones use Fast.'+est:'Fast: no download, instant, a clean smooth enlargement with a touch of sharpening. Good when the photo is already sharp.'}
+$('pu-method').addEventListener('change',fillScale);
+
+const AIW=`import {pipeline,RawImage,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+env.allowLocalModels=false;let up=null;
+const pc=p=>{if(p.status==='progress'&&/onnx/.test(p.file||''))postMessage({type:'dl',p:p.progress||0,total:p.total||0})};
+self.onmessage=async e=>{const m=e.data;try{
+  if(!up)up=await pipeline('image-to-image','Xenova/swin2SR-classical-sr-x2-64',{device:'wasm',dtype:'uint8',progress_callback:pc});
+  postMessage({type:'run'});
+  const w=m.w,h=m.h,src=new Uint8ClampedArray(m.data),W=w*2,H=h*2,out=new Uint8ClampedArray(W*H*4),T=96,P=12,cols=Math.ceil(w/T),total=cols*Math.ceil(h/T);let n=0;
+  for(let ty=0;ty<h;ty+=T)for(let tx=0;tx<w;tx+=T){
+    const x0=Math.max(0,tx-P),y0=Math.max(0,ty-P),x1=Math.min(w,tx+T+P),y1=Math.min(h,ty+T+P),tw=x1-x0,th=y1-y0,rgb=new Uint8ClampedArray(tw*th*3);
+    for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const s=((y0+y)*w+x0+x)*4,d=(y*tw+x)*3;rgb[d]=src[s];rgb[d+1]=src[s+1];rgb[d+2]=src[s+2]}
+    let r=await up(new RawImage(rgb,tw,th,3));if(Array.isArray(r))r=r[0];
+    const ch=r.channels,ow=r.width,cx1=Math.min(w,tx+T),cy1=Math.min(h,ty+T);
+    for(let y=ty*2;y<cy1*2;y++)for(let x=tx*2;x<cx1*2;x++){const s=((y-y0*2)*ow+(x-x0*2))*ch,d=(y*W+x)*4;out[d]=r.data[s];out[d+1]=r.data[s+1];out[d+2]=r.data[s+2];out[d+3]=255}
+    n++;postMessage({type:'prog',n,total})}
+  postMessage({type:'done',w:W,h:H,data:out},[out.buffer]);
+}catch(err){postMessage({type:'err',msg:String(err&&err.message||err)})}};`;
+let aiW=null;
+function aiUp(canvas,onProg,onStatus){return new Promise((res,rej)=>{
+  if(!aiW){try{aiW=new Worker(URL.createObjectURL(new Blob([AIW],{type:'text/javascript'})),{type:'module'})}catch(e){rej(new Error('This browser can’t run the AI here. Try Chrome or Edge, or the Fast method.'));return}
+    aiW.onerror=e=>{e.preventDefault&&e.preventDefault();aiW=null;rej(new Error('The AI couldn’t start ('+(e.message||'the model library didn’t load; check the internet connection')+')'))}}
+  const w=canvas.width,h=canvas.height,id=ctx2(canvas).getImageData(0,0,w,h);
+  aiW.onmessage=e=>{const m=e.data;
+    if(m.type==='dl')onStatus('Downloading the AI model, first time only… '+Math.round(m.p)+'%'+(m.total?' of '+kb(m.total):''));
+    else if(m.type==='run')onStatus('Upscaling…');
+    else if(m.type==='prog')onProg(m.n/m.total);
+    else if(m.type==='err')rej(new Error(m.msg));
+    else if(m.type==='done'){const o=mk(m.w,m.h);ctx2(o).putImageData(new ImageData(new Uint8ClampedArray(m.data),m.w,m.h),0,0);res(o)}};
+  aiW.postMessage({w,h,data:id.data.buffer},[id.data.buffer])})}
+function fastUp(canvas,k){let c=canvas,cur=1;
+  while(cur<k-1e-6){const step=Math.min(2,k/cur),n=mk(c.width*step,c.height*step),x=ctx2(n);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,n.width,n.height);c=n;cur*=step}
+  // gentle unsharp mask so the enlargement is not soft
+  const w=c.width,h=c.height,x=ctx2(c),id=x.getImageData(0,0,w,h),o=mk(w,h),ox=ctx2(o);ox.filter='blur(1.2px)';ox.drawImage(c,0,0);const bl=ox.getImageData(0,0,w,h).data,d=id.data,A=.6;
+  for(let i=0;i<d.length;i+=4){for(let j=0;j<3;j++){const v=d[i+j]+A*(d[i+j]-bl[i+j]);d[i+j]=v<0?0:v>255?255:v}}
+  x.putImageData(id,0,0);return c}
+function stop(){if(aiW){aiW.terminate();aiW=null}st.run=null;$('pu-cancel').hidden=true;bar(null);render()}
+$('pu-cancel').onclick=()=>{if(st.run){st.run.cancel=true;stop();msg(1,'Stopped. Photos already finished keep their upscaled version.')}};
+$('pu-go').onclick=async()=>{
+  if(st.run||!st.items.length)return;const run=st.run={cancel:false},ai=$('pu-method').value==='ai',k=parseFloat($('pu-scale').value)||2;
+  $('pu-go').disabled=true;$('pu-gif').disabled=true;$('pu-cancel').hidden=false;st.gif=null;$('pu-dl').disabled=true;msg(1,'');
+  const want=i=>ai&&small(i)?'ai':'fast'+(ai?2:k),todo=st.items.filter(i=>!i.up||i.upMethod!==want(i)),n=todo.length;let done=0,fastN=0;
+  try{for(const it of todo){
+    if(run.cancel)return;const lab='Photo '+(done+1)+' of '+n+': ';bar(done/n);
+    if(want(it)==='ai'){it.up=await aiUp(it.src,p=>{bar((done+p)/n);msg(1,lab+'upscaling… '+Math.round(p*100)+'%')},t=>msg(1,lab+t))}
+    else{msg(1,lab+'upscaling…');await new Promise(r=>setTimeout(r,20));it.up=fastUp(it.src,ai?2:k);fastN++}
+    it.upMethod=want(it);done++;render()}
+    bar(1);msg(1,'Done: '+done+' photo'+(done===1?'':'s')+' upscaled'+(ai&&fastN?' ('+fastN+' too big for the AI, so done with Fast)':'')+'. Use Save on any photo, or make the GIF below.')}
+  catch(e){if(!run.cancel)msg(1,'The upscale failed: '+(e&&e.message||e)+(ai?' You can try the Fast method.':''),true)}
+  finally{if(st.run===run){st.run=null;$('pu-cancel').hidden=true;setTimeout(()=>{if(!st.run)bar(null)},900);render()}}};
+
+/* ---------- GIF (gifenc, MIT) ---------- */
+let genc=null;
+async function loadEnc(){if(!genc)genc=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');return genc}
+function frameAt(src,w,h,fit,bg){const c=mk(w,h),x=ctx2(c);x.fillStyle=bg;x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';
+  const k=fit==='cover'?Math.max(w/src.width,h/src.height):Math.min(w/src.width,h/src.height),dw=src.width*k,dh=src.height*k;
+  x.drawImage(src,(w-dw)/2,(h-dh)/2,dw,dh);return x.getImageData(0,0,w,h).data}
+function encode(srcs,w,h,fit,bg,delay){const {GIFEncoder,quantize,applyPalette}=genc,g=GIFEncoder();
+  for(const s of srcs){const rgba=frameAt(s,w,h,fit,bg),pal=quantize(rgba,256,{format:'rgb565'}),idx=applyPalette(rgba,pal,'rgb565');g.writeFrame(idx,w,h,{palette:pal,delay})}
+  g.finish();return g.bytes()}
+$('pu-gif').onclick=async()=>{
+  if(st.run||!st.items.length)return;st.run={cancel:false};$('pu-gif').disabled=true;$('pu-go').disabled=true;$('pu-dl').disabled=true;st.gif=null;msg(2,'Loading the GIF maker…');
+  try{await loadEnc();
+    const srcs=st.items.map(i=>i.up||i.src),first=srcs[0],delay=Math.max(100,Math.round((parseFloat($('pu-delay').value)||20)*1000)),cap=Math.max(.2,parseFloat($('pu-max').value)||3)*1048576,
+      fit=$('pu-fit').value,bg=$('pu-bg').value,startW=parseInt($('pu-wide').value,10)||first.width;
+    let w=Math.min(startW,first.width),tries=0,bytes=null,h=0;
+    for(;;){h=Math.round(w*first.height/first.width);msg(2,'Building the GIF at '+w+' × '+h+' px…');await new Promise(r=>setTimeout(r,30));
+      bytes=encode(srcs,w,h,fit,bg,delay);tries++;
+      if(bytes.length<=cap||w<=240||tries>=8)break;
+      w=Math.max(240,Math.floor(w*Math.min(.92,Math.sqrt(cap*.94/bytes.length))/2)*2)}
+    const blob=new Blob([bytes],{type:'image/gif'});
+    if(st.gif&&st.gif.url)URL.revokeObjectURL(st.gif.url);
+    st.gif={blob,url:URL.createObjectURL(blob),w,h};$('pu-img').src=st.gif.url;$('pu-prev').hidden=false;
+    const over=blob.size>cap,nm=Math.max(1,srcs.length);
+    $('pu-ginfo').innerHTML='<b>'+w+' × '+h+' px</b>, <b>'+kb(blob.size)+'</b>, '+nm+' photo'+(nm===1?'':'s')+', '+(delay/1000)+' s each, loops forever.'+(srcs.some((s,i)=>st.items[i].up)?'':' (Not upscaled: use step 2 first for a sharper result.)');
+    msg(2,over?'It is still over the size limit at the smallest size. Try fewer photos or a higher limit.':'GIF ready.',over)}
+  catch(e){msg(2,'The GIF couldn’t be made: '+(e&&e.message||e)+' (the GIF library loads from the internet; check the connection).',true)}
+  finally{st.run=null;render()}};
+$('pu-dl').onclick=async()=>{if(!st.gif)return;const nm=(st.items.length>1?'slideshow':base(st.items[0]?.name||'photo'))+'.gif';
+  if(await save(st.gif.blob,nm))msg(2,'Saved “'+nm+'” ('+kb(st.gif.blob.size)+').')};
+
+/* ---------- intake ---------- */
+const drop=$('pu-drop');
+$('pu-file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+document.addEventListener('paste',e=>{if(!$('pu')||!$('pu').offsetParent)return;const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length)addFiles(fs)});
+render();
+})();
+</script>
+</body>
+</html>
