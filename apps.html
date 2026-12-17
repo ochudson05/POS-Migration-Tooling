@@ -1993,11 +1993,13 @@ Double Shot=60</textarea></div>
         </div>
         <label class="pe-zoom" id="pe-brushrow" hidden>Brush size<input type="range" id="pe-brush" min="4" max="120" value="30"><output id="pe-brushv">30</output></label>
         <p class="pe-hint" id="pe-modehint">Move: drag to position the photo inside the frame.</p>
-<div class="pe-eye" id="pe-eye" hidden>
+<div class="pe-eye" id="pe-eye">
+          <h3 style="margin:0 0 8px">Colour picker</h3>
+          <div class="pe-row" style="margin-bottom:10px"><button type="button" id="pe-eyego" data-need disabled>Pick a colour from the photo</button></div>
           <label class="pe-f">Sample
             <select id="pe-eyesz"><option value="1">One pixel</option><option value="3">Average of 3 × 3</option><option value="5" selected>Average of 5 × 5</option><option value="9">Average of 9 × 9</option></select>
           </label>
-          <div class="pe-eyelive" id="pe-eyelive" aria-live="polite">Move over the photo, then click to keep a colour.</div>
+          <div class="pe-eyelive" id="pe-eyelive" aria-live="polite">Load a photo, press “Pick a colour from the photo”, then click anywhere on it. HEX and RGB show here.</div>
           <ul class="pe-eyelist" id="pe-eyelist"></ul>
         </div>
       </div>
@@ -7982,7 +7984,8 @@ function eyeLine(label,text){const row=document.createElement('div'),c=document.
   b.onclick=async()=>{const ok=await copyText(text);msg(ok?'Copied '+text+'.':'Couldn’t copy here; select the text and copy it.',!ok)};row.append(c,b);return row}
 function eyeShow(){const ul=$('pe-eyelist');ul.textContent='';
   eyeHist.forEach(c=>{const li=document.createElement('li'),sw=document.createElement('span'),box=document.createElement('div');li.className='pe-eyeit';sw.className='pe-swatch';sw.style.background=hex(c);box.append(eyeLine('HEX',hex(c)),eyeLine('RGB',rgbS(c)));li.append(sw,box);ul.appendChild(li)});
-  $('pe-eye').hidden=!(st.mode==='eyedrop'||eyeHist.length)}
+  $('pe-eyego').setAttribute('aria-pressed',String(st.mode==='eyedrop'))}
+$('pe-eyego').onclick=()=>setMode('eyedrop');
 cv.addEventListener('pointermove',e=>{if(st.mode!=='eyedrop')return;const c=eyeAt(e),l=$('pe-eyelive');l.textContent='';
   if(!c){l.textContent='Move over the photo, then click to keep a colour.';return}
   if(c.clear){l.textContent='See-through here; nothing to read.';return}
