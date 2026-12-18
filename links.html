@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer links · Menu Hauler</title>
+<!-- build_apps.py adds the Inter font and oolio-theme.css here and writes public/links.html
+     (relay-worker.js serves it at /links to everyone signed in; saving needs edit access) -->
+<style>
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg,#f6f7f9);color:var(--text,#111);font:15px/1.5 var(--f-body,system-ui,sans-serif)}
+.lk-top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));background:var(--bar,#222);color:var(--bar-text,#fff);border-bottom:1px solid var(--bar-line,transparent)}
+.lk-top b{display:inline-flex;align-items:center;gap:9px;font-size:1rem}.lk-top .sp{flex:1}
+.lk-top a{color:var(--bar-text,#fff);text-decoration:none;font-weight:600;font-size:.9rem;padding:5px 10px;border-radius:var(--r,6px);display:inline-flex;align-items:center;gap:6px}.lk-top a:hover{background:var(--bar-hover,#333)}
+.lk-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--mark,var(--bar-text,#fff));color:var(--mark-text,var(--bar,#222))}
+.ic{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1280px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 64px;display:grid;gap:18px}
+h1{font-size:1.45rem;margin:0}h2{font-size:1.08rem;margin:0 0 10px;display:flex;gap:8px;align-items:center}h3{font-size:.95rem;margin:14px 0 6px}
+.muted{color:var(--muted,#667)}.small{font-size:.85rem}
+.card{background:var(--card,#fff);border:1px solid var(--line,#dde);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.grow{flex:1;min-width:200px}
+.two{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:1000px){.two{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-size:.86rem;font-weight:600}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line,#ccd);border-radius:8px;background:var(--card,#fff);color:inherit;width:100%}
+input[type=checkbox],input[type=radio]{width:auto}input[type=color]{width:56px;height:38px;padding:2px}
+textarea{min-height:90px}
+button{font:inherit;cursor:pointer}
+.sec{background:transparent;border:1px solid var(--line,#ccd);color:inherit;padding:7px 12px;border-radius:8px}
+.go{background:var(--accent,#673ab6);color:var(--accent-text,#fff);border:0;padding:9px 16px;border-radius:8px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin:0;font-size:.9rem;font-weight:600}.msg.err{color:var(--bad,#c62828)}.msg.ok{color:var(--ok,#2e7d32)}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft,#ece6f7);color:var(--accent,#673ab6)}.chip.ok{background:#e3f4e5;color:#2e7d32}.chip.warn{background:#fdf0d5;color:#8a5a00}
+.blk{display:grid;gap:6px}.blk label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line,#dde);border-radius:10px;cursor:pointer}.blk label.on{border-color:var(--accent,#673ab6);background:var(--accent-soft,#f3effa)}.blk label b{display:block}.blk label span{font-size:.84rem;color:var(--muted,#667)}
+.ord{display:grid;gap:4px;margin:0;padding:0;list-style:none}.ord li{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line,#dde);border-radius:8px}.ord li span{flex:1}.ord button{padding:2px 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#dde);vertical-align:top}.tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#667)}
+.rev{border:1px solid var(--line,#dde);border-radius:12px;padding:12px;display:grid;gap:8px}
+.frames{display:flex;flex-wrap:wrap;gap:6px}
+.fr{justify-self:start;border:1px solid var(--line,#dde);border-radius:12px;overflow:hidden;background:#fff;max-width:100%}.fr iframe{display:block;border:0;height:720px;max-width:100%}
+.pre{background:var(--bg,#f6f7f9);border-radius:8px;padding:8px 10px;font-size:.84rem;overflow:auto;max-height:160px}
+</style>
+</head>
+<body>
+<header class="lk-top"><b><span class="lk-logo"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-utensils"/></svg></span>Menu Hauler</b><span>Customer links</span><span class="sp"></span><a href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-house"/></svg>Back to the tools</a></header>
+<main>
+  <div><h1>Customer links</h1><p class="muted" style="margin:4px 0 0">Choose what each venue sees on its private link: its details form, previews of its till and online store, a menu editor, sign-offs and more. Then see exactly what they will see.</p></div>
+  <section class="card"><h2>1. Venue and link</h2>
+    <div class="row"><label class="f grow">Venue<select id="lk-v"><option value="">Loading venues…</option></select></label></div>
+    <div id="lk-link"></div>
+  </section>
+  <div id="lk-body" hidden>
+    <div class="two">
+      <section class="card"><h2>2. What the venue sees</h2>
+        <div class="row small"><span class="muted">Start from:</span><button type="button" class="sec" data-pre="prework">Pre-work</button><button type="button" class="sec" data-pre="training">Training</button><button type="button" class="sec" data-pre="golive">Go-live</button><button type="button" class="sec" data-pre="all">Everything</button></div>
+        <div id="lk-blocks" class="blk"></div>
+        <h3>Order on the page</h3><ol id="lk-order" class="ord"></ol>
+        <p class="small muted" style="margin:0">The details form always comes after these blocks, in its own order.</p>
+      </section>
+      <section class="card"><h2>3. Words and dates</h2>
+        <label class="f">What we need from the venue<small class="muted">One per line. The venue ticks each one.</small><textarea id="lk-needs" placeholder="Send photos of your food&#10;Send your logo&#10;Tell us your brand colours"></textarea></label>
+        <div class="row"><label class="f grow">Training date<input id="lk-d-training" placeholder="Tuesday 12 January 2027, 9:30AM"></label><label class="f grow">Hardware install<input id="lk-d-install" placeholder="Monday 18 January 2027, 10:00AM"></label><label class="f grow">Go-live<input id="lk-d-golive" placeholder="To be confirmed"></label></div>
+        <div class="row"><label class="f grow">Contact name<input id="lk-h-name"></label><label class="f grow">Phone<input id="lk-h-phone" placeholder="1300 166 546"></label><label class="f grow">Email<input id="lk-h-email" placeholder="help@oolio.com"></label></div>
+        <div class="row"><button type="button" class="go" id="lk-save">Save what the venue sees</button><span class="msg" id="lk-save-m" role="status" aria-live="polite"></span></div>
+      </section>
+    </div>
+    <section class="card"><h2>4. Previews and menu editor</h2>
+      <p class="muted small" style="margin:0">The till and online store previews, and the menu editor, are drawn from a preview pack. Build it from the venue's Oolio import. Everything stays on the venue's link; nothing is sent to Oolio.</p>
+      <div id="lk-pack-s"></div>
+      <div class="two">
+        <div class="card" style="border-style:dashed">
+          <h3 style="margin-top:0">Menu</h3>
+          <label class="f">Oolio One import file (CSV)<small class="muted">The "combined" import with products, sizes, prices and descriptions</small><input type="file" id="lk-f-import" accept=".csv,text/csv"></label>
+          <label class="f">Modifier groups file (CSV)<small class="muted">Group, modifier, price, required, maximum, linked products</small><input type="file" id="lk-f-groups" accept=".csv,text/csv"></label>
+          <label class="f">Till layout (optional)<small class="muted">A layout file from demo-builder. Without one, the till is laid out by category.</small><input type="file" id="lk-f-layout" accept=".json,application/json"></label>
+        </div>
+        <div class="card" style="border-style:dashed">
+          <h3 style="margin-top:0">Brand</h3>
+          <div class="row"><label class="f grow">Venue name<input id="lk-b-name"></label><label class="f grow">Address<input id="lk-b-addr"></label></div>
+          <div class="row"><label class="f">Accent colour<input type="color" id="lk-b-col" value="#673ab6"></label><label class="f grow">Logo<small class="muted">Sits on the accent colour at the top of the store</small><input type="file" id="lk-f-logo" accept="image/*"></label><label class="f grow">Or a banner picture<small class="muted">Replaces the logo block</small><input type="file" id="lk-f-banner" accept="image/*"></label></div>
+          <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lk-b-clr"> Remove the logo and banner I saved before</label>
+        </div>
+      </div>
+      <div class="row"><button type="button" class="go" id="lk-build">Build and save the preview</button><span class="msg" id="lk-build-m" role="status" aria-live="polite"></span></div>
+      <div id="lk-warn"></div>
+    </section>
+    <section class="card"><h2>5. Changes from the venue</h2><div id="lk-revs"></div></section>
+    <section class="card"><h2>6. What the venue sees</h2>
+      <div class="row small"><span class="muted">Size:</span><button type="button" class="sec" data-w="390">Phone</button><button type="button" class="sec" data-w="820">Tablet</button><button type="button" class="sec" data-w="1100">Computer</button><button type="button" class="sec" id="lk-reload">Reload</button><a id="lk-open" class="small" target="_blank" rel="noopener">Open in a new tab</a></div>
+      <div class="fr" id="lk-fr"></div>
+    </section>
+  </div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+/* ---------- the blocks a venue's link can show ([id, name, what it is, group]) ---------- */
+const BLOCKS=[['welcome','Welcome and dates','A greeting, the training, install and go-live dates','Start'],['progress','Setup progress','Where the setup is up to (from the Setup Tracker)','Start'],['needs','What we need from you','Your list, with a tick for each','Start'],['contact','Contact card','Who to call or email','Start'],
+ ['form_biz','Form: your business','Trading name, ABN, address, hours','Details form'],['form_contact','Form: main contact','Who we talk to, preferred go-live date','Details form'],['form_menu','Form: menu files','Upload menus and notes','Details form'],['form_look','Form: logo, photos, colours','Logo, food photos, brand colours, floor plan','Details form'],['form_staff','Form: staff','The staff list','Details form'],['form_more','Form: anything else','Questions and other files','Details form'],
+ ['preview_till','Try your till','Interactive till laid out like theirs','Try it'],['preview_store','Try your online store','Interactive online store from their menu','Try it'],['editor','Menu editor','Change names, descriptions, prices and hide items, then send','Try it'],
+ ['layout','POS page layout','The page layout editor from the Page Planner','Setup screens'],['kds','Kitchen screens','KDS routing from the KDS routing tool','Setup screens'],['signoffs','Sign-offs','Approve the menu and go-live','Setup screens'],['guides','Guides','Step-by-step guides shared with this venue','Setup screens']];
+const PRESETS={prework:['welcome','needs','form_biz','form_contact','form_menu','form_look','form_staff','form_more','progress','contact'],training:['welcome','progress','preview_till','preview_store','editor','layout','kds','signoffs','guides','contact'],golive:['welcome','progress','preview_till','preview_store','signoffs','guides','contact'],all:BLOCKS.map(b=>b[0])};
+
+/* ---------- pure helpers (also exposed as window.LK for the test page) ---------- */
+function parseCsv(t){t=String(t||'').replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+function csvObjects(t){const R=parseCsv(t);if(!R.length)return[];const H=R[0].map(h=>h.trim());return R.slice(1).map(r=>Object.fromEntries(H.map((h,i)=>[h,(r[i]||'').trim()])))}
+const col=(r,...ks)=>{for(const k of ks)if(r[k]!=null&&r[k]!=='')return r[k];return''};
+const PAL=['#673ab6','#2196f3','#ff5722','#e91e63','#9c27b0','#009688','#4caf50','#ff9800'];
+// a till laid out by category when the venue has no real layout file: one tab per category (the rest in "More"), 35 buttons per screen then the arrows
+function autoLayout(products){const cats=[];products.forEach(p=>{let c=cats.find(x=>x.n===p.cat);if(!c)cats.push(c={n:p.cat,L:[]});c.L.push(p.name)});
+  let tabs=cats;if(cats.length>8){tabs=cats.slice(0,7).concat([{n:'More',L:cats.slice(7).flatMap(c=>c.L)}])}
+  return{pages:tabs.map((t,i)=>{const c=PAL[i%PAL.length],cells=[];for(let k=0;k<t.L.length;k+=35){t.L.slice(k,k+35).forEach(n=>cells.push({t:'i',p:n,n:n.toUpperCase().slice(0,80),c}));while(cells.length%36!==35)cells.push(null);cells.push({t:'a'})}
+    return{id:'t'+i,name:t.n,parent:null,c,cells}})}}
+// the preview pack from the venue's Oolio import (+ modifier groups, optional layout): {pack, warnings, stats}
+function buildPack({importCsv,groupsCsv,layout,brand,existing}){const warnings=[],prods=new Map();
+  for(const r of csvObjects(importCsv)){const type=col(r,'Product Type*','Product Type').toLowerCase();if(type==='modifier'||type==='variant')continue;const name=col(r,'Product Name*','Product Name');if(!name)continue;
+    let p=prods.get(name);if(!p){p={name,cat:col(r,'Category*','Category')||'Other',desc:col(r,'Description'),price:0,sizes:[],mg:[]};prods.set(name,p)}
+    const price=parseFloat(col(r,'Sell Price*','Sell Price'))||0,vn=col(r,'Variant Name');if(vn)p.sizes.push({n:vn,p:price});else p.price=price}
+  const products=[...prods.values()];if(!products.length)throw new Error('No products found in the import file. Is it the Oolio One import?');
+  const groups=[];let cur=null;
+  for(const r of csvObjects(groupsCsv||'')){const gn=col(r,'Modifier Group');if(!gn)continue;
+    if(!cur||cur.name!==gn){cur={name:gn,req:/^y/i.test(col(r,'Required?')),max:parseInt(col(r,'Maximum'))||0,mods:[],links:col(r,'Linked Product(s)').split(', ').map(s=>s.trim()).filter(Boolean)};groups.push(cur)}
+    cur.mods.push({n:col(r,'Modifier'),p:parseFloat(col(r,'Price'))||0})}
+  const byName=new Map(products.map(p=>[p.name,p]));
+  groups.forEach((g,gi)=>{g.links.forEach(n=>{const p=byName.get(n);if(p)p.mg.push(gi);else warnings.push('Group “'+g.name+'” is linked to “'+n+'”, which is not in the import.')})});
+  const secs=[];products.forEach(p=>{let s=secs.find(x=>x.name===p.cat);if(!s)secs.push(s={name:p.cat,items:[]});s.items.push(p.name)});
+  let lay=layout&&Array.isArray(layout.pages)?layout:null;
+  if(lay){const seen=new Set();lay.pages.forEach(g=>g.cells.forEach(c=>{if(c&&c.t==='i'){if(byName.has(c.p))seen.add(c.p);else warnings.push('Till tile “'+c.n+'” has no product called “'+c.p+'”.')}}));
+    const miss=products.filter(p=>!seen.has(p.name));if(miss.length)warnings.push(miss.length+' product'+(miss.length===1?' is':'s are')+' not on the till layout: '+miss.slice(0,8).map(p=>p.name).join(', ')+(miss.length>8?'…':''))}
+  else lay=autoLayout(products);
+  const pack={brand:Object.assign({name:'',address:'',primary:'#673ab6',contrast:'white',logo:'',banner:''},existing&&existing.brand||{},brand||{}),menu:{products:products.map(p=>({name:p.name,cat:p.cat,desc:p.desc,price:p.price,sizes:p.sizes,mg:p.mg})),groups:groups.map(g=>({name:g.name,req:g.req,max:g.max,mods:g.mods}))},layout:{pages:lay.pages},secs};
+  return{pack,warnings,stats:{products:products.length,groups:groups.length,pages:lay.pages.length,sections:secs.length,auto:!(layout&&layout.pages)}}}
+const money=v=>'$'+(+v).toFixed(2);
+// what a venue's edits would change in the pack: rows {item, cat, field, old, nu, action}
+function diffEdits(pack,rev){const rows=[],by=new Map(pack.menu.products.map(p=>[p.name,p]));
+  (rev.edits||[]).forEach(e=>{const p=by.get(e.k);if(!p){rows.push({item:e.k,cat:'',field:'Item',old:'(not found)',nu:'',action:'Check by hand'});return}
+    if(e.name&&e.name!==p.name)rows.push({item:p.name,cat:p.cat,field:'Name',old:p.name,nu:e.name,action:'New item “'+e.name+'”, archive “'+p.name+'” (never rename)'});
+    if(e.price!=null&&e.price!==p.price)rows.push({item:p.name,cat:p.cat,field:'Price',old:money(p.price),nu:money(e.price),action:'Edit price'});
+    if(e.sizes)Object.entries(e.sizes).forEach(([l,v])=>{const z=p.sizes.find(x=>x.n===l);rows.push({item:p.name,cat:p.cat,field:'Price ('+l+')',old:z?money(z.p):'(no such size)',nu:money(v),action:z?'Edit price':'Check by hand'})});
+    if(e.desc!=null&&e.desc!==(p.desc||''))rows.push({item:p.name,cat:p.cat,field:'Description',old:p.desc||'',nu:e.desc,action:'Edit description'});
+    if(e.hide)rows.push({item:p.name,cat:p.cat,field:'Shown',old:'Yes',nu:'Hidden',action:'Archive the item (venue does not sell it)'})});return rows}
+const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+function changesCsv(rows,rev,venue){const head=['Venue','Item','Category','Field','Current','Change to','What to do','Sent by','Date','Venue note'];
+  const d=rev.at?new Date(rev.at).toLocaleDateString('en-AU'):'';return[head].concat(rows.map(r=>[venue,r.item,r.cat,r.field,r.old,r.nu,r.action,rev.name,d,rev.note||''])).map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'}
+const hid=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return 'n'+h.toString(36)};
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const contrastFor=h=>lum(h)>.35?'black':'white';
+window.LK={parseCsv,csvObjects,autoLayout,buildPack,diffEdits,changesCsv,hid,contrastFor,BLOCKS,PRESETS};
+
+/* ---------- the page ---------- */
+let VEN=[],V='',LINK=null,ORDER=[],ME=null;
+async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+const msg=(id,t,k)=>{const e=$(id);if(e){e.className='msg'+(k?' '+k:'');e.textContent=t||''}};
+const canEdit=()=>!ME||ME.canEdit!==false;
+async function boot(){try{ME=await api('me')}catch(e){}
+  try{const j=await api('db/list?coll=orgs');VEN=(j.docs||[]).map(d=>({id:d.id,name:(d.data&&d.data.name)||'Untitled'})).sort((a,b)=>a.name.localeCompare(b.name));let act='';try{act=localStorage.getItem('ov-active')||''}catch(e){}
+    $('lk-v').innerHTML='<option value="">Pick a venue</option>'+VEN.map(v=>'<option value="'+esc(v.id)+'"'+(v.id===act?' selected':'')+'>'+esc(v.name)+'</option>').join('');if($('lk-v').value)pickVenue($('lk-v').value)}
+  catch(e){$('lk-v').innerHTML='<option value="">Couldn’t load venues</option>'}}
+$('lk-v').onchange=()=>pickVenue($('lk-v').value);
+async function pickVenue(id){V=id;LINK=null;$('lk-body').hidden=true;$('lk-link').innerHTML='';if(!id)return;try{localStorage.setItem('ov-active',id)}catch(e){}
+  await loadLink()}
+async function loadLink(){try{const j=await api('intake/status?venue='+encodeURIComponent(V));LINK=j.link||null}catch(e){$('lk-link').innerHTML='<p class="msg err">'+esc(e.message)+'</p>';return}drawLink()}
+function drawLink(){const L=LINK,name=(VEN.find(v=>v.id===V)||{}).name||'';
+  if(!L){$('lk-link').innerHTML='<p class="muted" style="margin:0">This venue has no link yet.</p>'+(canEdit()?'<div class="row"><button type="button" class="go" id="lk-make">Make a link for '+esc(name)+'</button><span class="msg" id="lk-link-m"></span></div>':'');$('lk-body').hidden=true;return}
+  const live=L.live;$('lk-link').innerHTML='<div class="row"><input readonly id="lk-url" class="grow" value="'+esc(L.url)+'" aria-label="The venue\'s link"><button type="button" class="sec" id="lk-copy">Copy</button>'+(canEdit()?(live?'<button type="button" class="sec" id="lk-off">Turn off</button>':'<button type="button" class="sec" id="lk-ext">Turn back on for 30 days</button>')+'<button type="button" class="sec" id="lk-new">Make a new link</button>':'')+'</div>'+
+    '<p class="small muted" style="margin:0"><span class="chip '+(live?'ok':'warn')+'">'+(live?'Works':L.revoked?'Turned off':'Expired')+'</span> until '+esc(new Date(L.expires).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}))+(L.submittedAt?' · answers sent '+esc(new Date(L.submittedAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):' · no answers yet')+'</p><span class="msg" id="lk-link-m"></span>';
+  $('lk-body').hidden=false;const P=L.portal||{};
+  ORDER=Array.isArray(P.blocks)?P.blocks.slice():PRESETS.training.slice();if(!Array.isArray(P.blocks)&&!P.preview)ORDER=PRESETS.prework.slice();
+  $('lk-needs').value=(P.needs||[]).map(n=>n.t).join('\n');const D=P.dates||{};$('lk-d-training').value=D.training||'';$('lk-d-install').value=D.install||'';$('lk-d-golive').value=D.golive||'';const H=P.help||{};$('lk-h-name').value=H.name||'';$('lk-h-phone').value=H.phone||'1300 166 546';$('lk-h-email').value=H.email||'help@oolio.com';
+  const pv=P.preview;if(pv){$('lk-b-name').value=pv.brand.name||'';$('lk-b-addr').value=pv.brand.address||'';$('lk-b-col').value=pv.brand.primary||'#673ab6'}else{$('lk-b-name').value=name;$('lk-b-addr').value='';$('lk-b-col').value='#673ab6'}
+  drawBlocks();drawPack();drawRevs();drawFrame()}
+function drawBlocks(){const groups=[...new Set(BLOCKS.map(b=>b[3]))];
+  $('lk-blocks').innerHTML=groups.map(g=>'<h3>'+esc(g)+'</h3>'+BLOCKS.filter(b=>b[3]===g).map(b=>'<label class="'+(ORDER.includes(b[0])?'on':'')+'"><input type="checkbox" data-b="'+b[0]+'"'+(ORDER.includes(b[0])?' checked':'')+'><div><b>'+esc(b[1])+'</b><span>'+esc(b[2])+'</span></div></label>').join('')).join('');
+  const nm=Object.fromEntries(BLOCKS.map(b=>[b[0],b[1]]));
+  $('lk-order').innerHTML=ORDER.map((id,i)=>'<li><span>'+esc(nm[id])+'</span><button type="button" class="sec" data-up="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>▲</button><button type="button" class="sec" data-dn="'+i+'" aria-label="Move down"'+(i<ORDER.length-1?'':' disabled')+'>▼</button></li>').join('')||'<li class="muted">Nothing ticked. Tick at least one block.</li>'}
+function drawPack(){const P=(LINK&&LINK.portal)||{},pv=P.preview;
+  $('lk-pack-s').innerHTML=pv?'<p style="margin:0"><span class="chip ok">Preview ready</span> <span class="muted small">'+pv.menu.products.length+' products · '+pv.menu.groups.length+' option groups · '+(pv.layout?pv.layout.pages.length:0)+' till pages · version '+pv.ver+(pv.at?' · '+esc(new Date(pv.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):'')+'</span></p>':'<p style="margin:0"><span class="chip warn">No preview yet</span> <span class="muted small">Build one below to turn on the till, online store and menu editor.</span></p>'}
+function drawRevs(){const L=LINK,P=(L&&L.portal)||{},R=(L&&L.menuRevisions)||[];
+  if(!R.length){$('lk-revs').innerHTML='<p class="muted" style="margin:0">Nothing yet. When the venue sends menu changes from the editor, they show here with a before and after, and in the bell.</p>';return}
+  const name=(VEN.find(v=>v.id===V)||{}).name||'';
+  $('lk-revs').innerHTML=R.map((r,i)=>[r,i]).reverse().map(([r,i])=>{const when=new Date(r.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    const rows=r.applied||!P.preview?[]:diffEdits(P.preview,r);
+    return'<div class="rev"><div class="row"><b>'+esc(r.name)+'</b><span class="muted small">'+esc(when)+'</span>'+(r.applied?'<span class="chip ok">Applied to the preview '+esc(new Date(r.applied).toLocaleDateString('en-AU',{day:'numeric',month:'short'}))+'</span>':'<span class="chip warn">New</span>')+'<span class="muted small">'+(r.edits||[]).length+' item'+((r.edits||[]).length===1?'':'s')+'</span></div>'+
+      (r.note?'<p style="margin:0">“'+esc(r.note)+'”</p>':'')+
+      (rows.length?'<div style="overflow:auto"><table class="tbl"><thead><tr><th>Item</th><th>What</th><th>Now</th><th>Venue wants</th><th>What to do</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.item)+'<br><span class="muted small">'+esc(x.cat)+'</span></td><td>'+esc(x.field)+'</td><td>'+esc(x.old)+'</td><td><b>'+esc(x.nu)+'</b></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'')+
+      '<div class="row">'+(rows.length?'<button type="button" class="sec" data-csv="'+i+'">Download the changes (CSV)</button>':'')+(canEdit()&&!r.applied&&P.preview?'<button type="button" class="go" data-apply="'+i+'">Apply to the preview</button>':'')+'<span class="msg" data-rm="'+i+'"></span></div>'+
+      (rows.length?'<p class="small muted" style="margin:0">Applying only changes the preview. To change Oolio itself, use the CSV with the Menu Update page (price changes are edits; renames are a new item plus an archive).</p>':'')+'</div>'}).join('')}
+function drawFrame(w){const L=LINK;if(!L)return;const wd=w||+(localStorage.getItem('lk-w')||390);$('lk-fr').innerHTML='<iframe src="'+esc(L.url)+'" title="What the venue sees" style="width:'+wd+'px"></iframe>';$('lk-open').href=L.url}
+document.addEventListener('click',async e=>{const t=e.target,b=t.closest('button');
+  if(t.closest('#lk-copy')){try{await navigator.clipboard.writeText($('lk-url').value);msg('lk-link-m','Copied the link.','ok')}catch(x){$('lk-url').select();msg('lk-link-m','Select the link and copy it.')}return}
+  if(!b)return;
+  try{
+  if(b.id==='lk-make'){b.disabled=true;await api('intake/create',{venue:V,venueName:(VEN.find(v=>v.id===V)||{}).name||''});await loadLink();return}
+  if(b.id==='lk-off'){if(!confirm('Turn the link off? The venue will not be able to open it.'))return;await api('intake/revoke',{token:LINK.token});await loadLink();return}
+  if(b.id==='lk-ext'){await api('intake/extend',{token:LINK.token});await loadLink();return}
+  if(b.id==='lk-new'){if(!confirm('Make a new link? The old one stops working and the venue starts a fresh form.'))return;await api('intake/create',{venue:V,venueName:(VEN.find(v=>v.id===V)||{}).name||''});await loadLink();return}
+  if(b.dataset.pre){ORDER=PRESETS[b.dataset.pre].slice();drawBlocks();return}
+  if(b.dataset.up!=null){const i=+b.dataset.up;[ORDER[i-1],ORDER[i]]=[ORDER[i],ORDER[i-1]];drawBlocks();return}
+  if(b.dataset.dn!=null){const i=+b.dataset.dn;[ORDER[i+1],ORDER[i]]=[ORDER[i],ORDER[i+1]];drawBlocks();return}
+  if(b.dataset.w){localStorage.setItem('lk-w',b.dataset.w);drawFrame(+b.dataset.w);return}
+  if(b.id==='lk-reload'){drawFrame();return}
+  if(b.id==='lk-save'){if(!ORDER.length){msg('lk-save-m','Tick at least one block.','err');return}b.disabled=true;msg('lk-save-m','Saving…');
+    const needs=$('lk-needs').value.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({id:hid(t),t}));
+    await api('intake/config',{venue:V,blocks:ORDER,needs,dates:{training:$('lk-d-training').value,install:$('lk-d-install').value,golive:$('lk-d-golive').value},help:{name:$('lk-h-name').value,phone:$('lk-h-phone').value,email:$('lk-h-email').value}});
+    msg('lk-save-m','Saved. The venue sees this next time they open the link.','ok');await loadLink();b.disabled=false;return}
+  if(b.id==='lk-build'){b.disabled=true;await build();b.disabled=false;return}
+  if(b.dataset.apply!=null){b.disabled=true;await api('intake/apply-edits',{venue:V,index:+b.dataset.apply});await loadLink();return}
+  if(b.dataset.csv!=null){const r=LINK.menuRevisions[+b.dataset.csv],rows=diffEdits(LINK.portal.preview,r);const blob=new Blob(['﻿'+changesCsv(rows,r,(VEN.find(v=>v.id===V)||{}).name||'')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='menu-changes-'+(((VEN.find(v=>v.id===V)||{}).name||'venue').replace(/[^\w]+/g,'-'))+'.csv';document.body.append(a);a.click();a.remove();return}
+  }catch(err){const m=b.dataset.apply!=null?document.querySelector('[data-rm="'+b.dataset.apply+'"]'):$('lk-link-m')||$('lk-save-m');if(m){m.className='msg err';m.textContent=err.message}b.disabled=false}});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-b]');if(!c)return;const id=c.dataset.b;if(c.checked){if(!ORDER.includes(id))ORDER.push(id)}else ORDER=ORDER.filter(x=>x!==id);drawBlocks()});
+const readText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('Could not read '+f.name));r.readAsText(f)});
+// pictures are shrunk in the browser so the whole pack stays small: JPEG (or PNG for logos with see-through parts), smaller until it fits
+async function shrink(file,maxW,maxH,maxChars){const bmp=await createImageBitmap(file);let s=Math.min(1,maxW/bmp.width,maxH/bmp.height),type=file.type==='image/png'?'image/png':'image/jpeg';
+  for(let n=0;n<8;n++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));const g=c.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(bmp,0,0,c.width,c.height);
+    for(const qv of type==='image/jpeg'?[.85,.7,.55,.4]:[1]){const u=c.toDataURL(type,qv);if(u.length<=maxChars)return u}s*=.75}
+  throw new Error('That picture is still too big after shrinking. Use a smaller one.')}
+async function build(){msg('lk-build-m','Building…');$('lk-warn').innerHTML='';
+  try{const old=(LINK.portal||{}).preview,fi=$('lk-f-import').files[0],fg=$('lk-f-groups').files[0],fl=$('lk-f-layout').files[0];
+    const brand={name:$('lk-b-name').value.trim(),address:$('lk-b-addr').value.trim(),primary:$('lk-b-col').value};brand.contrast=contrastFor(brand.primary);
+    if($('lk-b-clr').checked){brand.logo='';brand.banner=''}
+    const lf=$('lk-f-logo').files[0],bf=$('lk-f-banner').files[0];if(lf){brand.logo=await shrink(lf,400,120,110000);brand.banner=''}if(bf){brand.banner=await shrink(bf,1280,240,190000);brand.logo=''}
+    let pack,warnings=[],stats=null;
+    if(fi){const layout=fl?JSON.parse(await readText(fl)):null;const r=buildPack({importCsv:await readText(fi),groupsCsv:fg?await readText(fg):'',layout,brand,existing:old});pack=r.pack;warnings=r.warnings;stats=r.stats}
+    else if(old){pack=JSON.parse(JSON.stringify(old));delete pack.ver;delete pack.at;pack.brand=Object.assign({},old.brand,brand)}
+    else throw new Error('Choose the Oolio import file first.');
+    const r=await api('intake/preview',{venue:V,preview:pack});
+    msg('lk-build-m','Saved: version '+r.ver+', '+Math.round(r.bytes/1000)+' KB.','ok');
+    $('lk-warn').innerHTML=(stats?'<p class="small muted" style="margin:0">'+stats.products+' products, '+stats.groups+' option groups, '+stats.sections+' online sections'+(stats.auto?'; the till is laid out by category because no layout file was given':'')+'.</p>':'')+(warnings.length?'<div class="pre"><b>Check these</b><br>'+warnings.map(esc).join('<br>')+'</div>':'');
+    await loadLink()}catch(err){msg('lk-build-m',err.message,'err')}}
+boot();
+})();
+</script>
+</body>
+</html>

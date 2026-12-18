@@ -5,7 +5,9 @@ description: Build the two interactive customer previews for a venue - a working
 
 # Customer demo builder
 
-Result: two single-file pages (POS preview, online store preview) plus a private link the customer can open without signing in. First proven on Coolangatta Pizzeria (18 Dec 2026): files are in `exports/Local Pizzeria Coolangatta menu/`.
+**Preferred way since 2026-12-18: Customer links (`/links`).** For a new venue, do not hand-build pages. Open Customer links, pick the venue, make its link, tick the blocks the venue should see (presets: Pre-work, Training, Go-live), drop the venue's Oolio import CSV and modifier-groups CSV (and a layout JSON if you have read the real till layout), set the brand (accent colour, logo or banner), press **Build and save the preview**, then check the frame "What the venue sees". The venue's link then has the interactive till and online store (`/kit/pos.html`, `/kit/store.html`, which read the saved pack), and a menu editor whose "Send my changes" shows up under **Changes from the venue** (before/after, Download CSV for the Menu Update page, Apply to the preview) and in the bell. Design: `docs/superpowers/specs/2026-12-18-customer-links-design.md`. Tests: `_test-portal.html` (worker) and `_test-links.html` (helpers). Steps 2 (read the real layout from Office) and the styling rules below still apply; only steps 3 to 5 are replaced by the page. The hand-built route below is for a one-off static copy.
+
+Result of the hand-built route: two single-file pages (POS preview, online store preview) plus a private link the customer can open without signing in. First proven on Coolangatta Pizzeria (18 Dec 2026): files are in `exports/Local Pizzeria Coolangatta menu/`.
 
 Related skills: `oolio-ui-match` (exact values and how to measure), `oolio-office-browser` / `oolio-office-map` (Office), `oolio-till-qa` (till rules), `private-preview-link` (hosting), `schedule-one-off-task`, `commit-commands`, and the plugin's `oolio-follow-up-email` for the onboarding email.
 

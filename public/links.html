@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer links · Menu Hauler</title>
+<!-- build_apps.py adds the Inter font and oolio-theme.css here and writes public/links.html
+     (relay-worker.js serves it at /links to everyone signed in; saving needs edit access) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<script>/* Menu Hauler: applies this device's appearance settings before the page draws, so it never flashes the wrong theme.
+   build_apps.py puts it in the <head> of the launcher and the admin page. Settings are saved by shell.js in localStorage
+   "mh.settings": {theme: system|light|dark, size: 0.9|1|1.1, motion: system|reduce, start: home|last|<tool>}. */
+(()=>{let s={};try{s=JSON.parse(localStorage.getItem('mh.settings')||'{}')||{}}catch(e){}
+const r=document.documentElement;
+// claude.ai may set its own data-theme; keep it so "System" can go back to it
+if(!r.hasAttribute('data-mh-host'))r.setAttribute('data-mh-host',r.getAttribute('data-theme')||'');
+if(s.theme==='light'||s.theme==='dark')r.setAttribute('data-theme',s.theme);
+if(s.motion==='reduce')r.classList.add('mh-still');
+{const d=new Date(),m=d.getMonth();if(s.festive==='on'||(s.festive!=='off'&&(m===11||(m===0&&d.getDate()<=6))))r.classList.add('mh-xmas')}
+if(+s.size&&+s.size!==1)r.style.setProperty('--mh-zoom',String(+s.size));
+})();
+</script>
+<style>/* Oolio One look for Menu Hauler.
+   build_apps.py adds this after every tool's own CSS (and inside the Photo Finder frame), so it only has to restate
+   the shared colour tokens and a few shapes. Colours follow oolio.com: purple #673ab6 / #5e35b1, light purple #c1afde,
+   charcoal #222, Material green / orange / red for state; type is Inter; buttons have 6px corners.
+   Layout (2026-11-20 restyle, after Linear's 2026 refresh): the app bar is a light surface with a hairline, so the tools lead;
+   purple marks only the logo, the current tab and actions; borders are soft and surfaces flat. */
+:root{
+  --bg:#f7f6f9;--card:#ffffff;--text:#1c1a21;--muted:#625c6e;--line:#ebe8f0;--tile:#f0edf5;
+  --accent:#673ab6;--accent-strong:#5e35b1;--accent-soft:#f1ebfa;--accent-text:#ffffff;
+  --ok:#2e7d32;--warn:#b45f00;--bad:#c62828;
+  --bar:#ffffff;--bar-text:#1c1a21;--bar-muted:#6b6577;--bar-line:#ebe8f0;--bar-hover:#f0edf5;--mark:#673ab6;--mark-text:#ffffff;
+  --shadow:0 1px 1px rgb(28 26 33 / .03);
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --r:6px;--r-card:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121016;--card:#1a1720;--text:#efedf3;--muted:#a59fb0;--line:#2a2631;--tile:#231f2a;
+  --accent:#b39ddb;--accent-strong:#c7b6e6;--accent-soft:#2a2338;--accent-text:#1a1424;
+  --ok:#81c784;--warn:#ffb74d;--bad:#ef9a9a;
+  --bar:#16131b;--bar-text:#efedf3;--bar-muted:#a59fb0;--bar-line:#2a2631;--bar-hover:#231f2a;--mark:#b39ddb;--mark-text:#1a1424;
+  --shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121016;--card:#1a1720;--text:#efedf3;--muted:#a59fb0;--line:#2a2631;--tile:#231f2a;
+  --accent:#b39ddb;--accent-strong:#c7b6e6;--accent-soft:#2a2338;--accent-text:#1a1424;
+  --ok:#81c784;--warn:#ffb74d;--bad:#ef9a9a;
+  --bar:#16131b;--bar-text:#efedf3;--bar-muted:#a59fb0;--bar-line:#2a2631;--bar-hover:#231f2a;--mark:#b39ddb;--mark-text:#1a1424;
+  --shadow:none;color-scheme:dark}
+
+body{background:var(--bg);color:var(--text);font-family:var(--f-body);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.015em}
+h1{font-weight:650;letter-spacing:-.022em}
+table,.kpi b,.lx-prog,.stat b{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+
+/* app bar */
+.lx-bar{background:var(--bar);border-bottom:1px solid var(--bar-line);color:var(--bar-text);padding-block:8px}
+.lx-brand{color:var(--bar-text);font-weight:700;letter-spacing:-.01em}
+.lx-tab{color:var(--bar-muted);font-weight:600;border-radius:var(--r)}
+.lx-tab:hover{color:var(--bar-text);background:var(--bar-hover)}
+.lx-tab[aria-current="page"]{color:var(--bar-text);background:var(--bar-hover);border-color:transparent}
+.lx-venue{color:var(--bar-muted)}
+.lx-venue select{background:var(--bg);color:var(--bar-text);border-color:var(--bar-line);border-radius:var(--r)}
+.lx-venue select option{color:var(--text);background:var(--card)}
+.lx-bar :focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+
+/* buttons, fields and focus */
+button,.btn,.rf button,.st button,.lx-strip button,.lx-row button{border-radius:var(--r)}
+button:not(:disabled):not(.sec):not(.rf-sec):not(.st-sec):not(.iw-sec):not(.iw-tb):not(.iw-ic):not(.lx-sec):not(.lx-tab):not(.lx-brand):not(.st-link):not(.lx-link):not(.st-x):not(.st-box):not(.st-org):not(.opt):hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.sec:not(:disabled):hover,.rf-sec:not(:disabled):hover,.st-sec:not(:disabled):hover,.lx-sec:not(:disabled):hover,.iw-sec:not(:disabled):hover{border-color:var(--accent)!important;color:var(--accent)!important}
+input,select,textarea,.rf input,.st input,.st select,.st textarea{border-radius:var(--r)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+:focus-visible{outline-color:var(--accent)}
+
+/* surfaces */
+.card,.lx-card,.st-card,.rf-card,.rf-kpi,.lx-step,.lx-strip,.iw-card{border-radius:var(--r-card);box-shadow:var(--shadow)}
+.lx-strip{border-left-color:var(--accent)}
+.lx-step.next{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.lx-step.next .lx-num{background:var(--accent-soft)}
+.lx-step.done .lx-num,.st .st-step.is-done .st-box{color:var(--card)!important}
+.st-chip.a,.badge{background:var(--accent-soft);border-color:transparent}
+.st-chip.a{color:var(--accent)}
+.st-org{box-shadow:var(--shadow)}
+.st-org:hover{border-color:var(--accent)!important}
+.st-bar i,.lx-bar2 i{background:var(--accent)}
+.st-nav a:hover{background:var(--accent-soft)}
+.lx-toolsh,.st-phase,.rf .rf-card h3{color:var(--muted)}
+th{font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg,#f6f7f9);color:var(--text,#111);font:15px/1.5 var(--f-body,system-ui,sans-serif)}
+.lk-top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));background:var(--bar,#222);color:var(--bar-text,#fff);border-bottom:1px solid var(--bar-line,transparent)}
+.lk-top b{display:inline-flex;align-items:center;gap:9px;font-size:1rem}.lk-top .sp{flex:1}
+.lk-top a{color:var(--bar-text,#fff);text-decoration:none;font-weight:600;font-size:.9rem;padding:5px 10px;border-radius:var(--r,6px);display:inline-flex;align-items:center;gap:6px}.lk-top a:hover{background:var(--bar-hover,#333)}
+.lk-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--mark,var(--bar-text,#fff));color:var(--mark-text,var(--bar,#222))}
+.ic{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1280px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 64px;display:grid;gap:18px}
+h1{font-size:1.45rem;margin:0}h2{font-size:1.08rem;margin:0 0 10px;display:flex;gap:8px;align-items:center}h3{font-size:.95rem;margin:14px 0 6px}
+.muted{color:var(--muted,#667)}.small{font-size:.85rem}
+.card{background:var(--card,#fff);border:1px solid var(--line,#dde);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.grow{flex:1;min-width:200px}
+.two{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:1000px){.two{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-size:.86rem;font-weight:600}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line,#ccd);border-radius:8px;background:var(--card,#fff);color:inherit;width:100%}
+input[type=checkbox],input[type=radio]{width:auto}input[type=color]{width:56px;height:38px;padding:2px}
+textarea{min-height:90px}
+button{font:inherit;cursor:pointer}
+.sec{background:transparent;border:1px solid var(--line,#ccd);color:inherit;padding:7px 12px;border-radius:8px}
+.go{background:var(--accent,#673ab6);color:var(--accent-text,#fff);border:0;padding:9px 16px;border-radius:8px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin:0;font-size:.9rem;font-weight:600}.msg.err{color:var(--bad,#c62828)}.msg.ok{color:var(--ok,#2e7d32)}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft,#ece6f7);color:var(--accent,#673ab6)}.chip.ok{background:#e3f4e5;color:#2e7d32}.chip.warn{background:#fdf0d5;color:#8a5a00}
+.blk{display:grid;gap:6px}.blk label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line,#dde);border-radius:10px;cursor:pointer}.blk label.on{border-color:var(--accent,#673ab6);background:var(--accent-soft,#f3effa)}.blk label b{display:block}.blk label span{font-size:.84rem;color:var(--muted,#667)}
+.ord{display:grid;gap:4px;margin:0;padding:0;list-style:none}.ord li{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line,#dde);border-radius:8px}.ord li span{flex:1}.ord button{padding:2px 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#dde);vertical-align:top}.tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#667)}
+.rev{border:1px solid var(--line,#dde);border-radius:12px;padding:12px;display:grid;gap:8px}
+.frames{display:flex;flex-wrap:wrap;gap:6px}
+.fr{justify-self:start;border:1px solid var(--line,#dde);border-radius:12px;overflow:hidden;background:#fff;max-width:100%}.fr iframe{display:block;border:0;height:720px;max-width:100%}
+.pre{background:var(--bg,#f6f7f9);border-radius:8px;padding:8px 10px;font-size:.84rem;overflow:auto;max-height:160px}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /> <path d="M7 2v20" /> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></symbol>
+<symbol id="i-file-spreadsheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h2" /> <path d="M14 13h2" /> <path d="M8 17h2" /> <path d="M14 17h2" /></symbol>
+<symbol id="i-images" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22H4a2 2 0 0 1-2-2V6" /> <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18" /> <circle cx="12" cy="8" r="2" /> <rect width="16" height="16" x="6" y="2" rx="2" /></symbol>
+<symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /> <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" /> <path d="M2 7h20" /> <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /> <path d="M13 6h8" /> <path d="M13 12h8" /> <path d="M13 18h8" /></symbol>
+<symbol id="i-scan-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 8h8" /> <path d="M7 12h10" /> <path d="M7 16h6" /></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m4.9 4.9 14.2 14.2" /></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+<symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+<symbol id="i-building-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /> <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /> <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M10 6h4" /> <path d="M10 10h4" /> <path d="M10 14h4" /> <path d="M10 18h4" /></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></symbol>
+<symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7" /> <line x1="9" x2="15" y1="20" y2="20" /> <line x1="12" x2="12" y1="4" y2="20" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol>
+<symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+<symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <line x1="6" x2="6.01" y1="16" y2="16" /> <line x1="10" x2="10.01" y1="16" y2="16" /></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /> <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /> <path d="M7 21h10" /> <path d="M12 3v18" /> <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" /></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol>
+<symbol id="i-sliders-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4" /> <line x1="10" x2="3" y1="4" y2="4" /> <line x1="21" x2="12" y1="12" y2="12" /> <line x1="8" x2="3" y1="12" y2="12" /> <line x1="21" x2="16" y1="20" y2="20" /> <line x1="12" x2="3" y1="20" y2="20" /> <line x1="14" x2="14" y1="2" y2="6" /> <line x1="8" x2="8" y1="10" y2="14" /> <line x1="16" x2="16" y1="18" y2="22" /></symbol>
+<symbol id="i-log-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /> <polyline points="10 17 15 12 10 7" /> <line x1="15" x2="3" y1="12" y2="12" /></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" /></symbol>
+<symbol id="i-user-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="17" x2="22" y1="8" y2="13" /> <line x1="22" x2="17" y1="8" y2="13" /></symbol>
+<symbol id="i-circle-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="10" r="3" /> <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+<symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.88 1.88" /> <path d="M14.12 3.88 16 2" /> <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" /> <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" /> <path d="M12 20v-9" /> <path d="M6.53 9C4.6 8.8 3 7.1 3 5" /> <path d="M6 13H2" /> <path d="M3 21c0-2.1 1.7-3.9 3.8-4" /> <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" /> <path d="M22 13h-4" /> <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" /></symbol>
+<symbol id="i-presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" /></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14" /> <path d="M18 22V8a2 2 0 0 0-2-2H2" /></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="i-share-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol>
+<symbol id="i-life-buoy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m4.93 4.93 4.24 4.24" /> <path d="m14.83 9.17 4.24-4.24" /> <path d="m14.83 14.83 4.24 4.24" /> <path d="m9.17 14.83-4.24 4.24" /> <circle cx="12" cy="12" r="4" /></symbol>
+<symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3" /> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /> <circle cx="18" cy="5" r="3" /></symbol>
+<symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+<symbol id="i-command" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" /></symbol>
+<symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></symbol>
+<symbol id="i-file-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="m9 15 2 2 4-4" /></symbol>
+<symbol id="i-undo-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+<symbol id="i-flask-conical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /> <path d="M8.5 2h7" /> <path d="M7 16h10" /></symbol>
+<symbol id="i-monitor-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" /></symbol>
+</svg>
+<header class="lk-top"><b><span class="lk-logo"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-utensils"/></svg></span>Menu Hauler</b><span>Customer links</span><span class="sp"></span><a href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-house"/></svg>Back to the tools</a></header>
+<main>
+  <div><h1>Customer links</h1><p class="muted" style="margin:4px 0 0">Choose what each venue sees on its private link: its details form, previews of its till and online store, a menu editor, sign-offs and more. Then see exactly what they will see.</p></div>
+  <section class="card"><h2>1. Venue and link</h2>
+    <div class="row"><label class="f grow">Venue<select id="lk-v"><option value="">Loading venues…</option></select></label></div>
+    <div id="lk-link"></div>
+  </section>
+  <div id="lk-body" hidden>
+    <div class="two">
+      <section class="card"><h2>2. What the venue sees</h2>
+        <div class="row small"><span class="muted">Start from:</span><button type="button" class="sec" data-pre="prework">Pre-work</button><button type="button" class="sec" data-pre="training">Training</button><button type="button" class="sec" data-pre="golive">Go-live</button><button type="button" class="sec" data-pre="all">Everything</button></div>
+        <div id="lk-blocks" class="blk"></div>
+        <h3>Order on the page</h3><ol id="lk-order" class="ord"></ol>
+        <p class="small muted" style="margin:0">The details form always comes after these blocks, in its own order.</p>
+      </section>
+      <section class="card"><h2>3. Words and dates</h2>
+        <label class="f">What we need from the venue<small class="muted">One per line. The venue ticks each one.</small><textarea id="lk-needs" placeholder="Send photos of your food&#10;Send your logo&#10;Tell us your brand colours"></textarea></label>
+        <div class="row"><label class="f grow">Training date<input id="lk-d-training" placeholder="Tuesday 12 January 2027, 9:30AM"></label><label class="f grow">Hardware install<input id="lk-d-install" placeholder="Monday 18 January 2027, 10:00AM"></label><label class="f grow">Go-live<input id="lk-d-golive" placeholder="To be confirmed"></label></div>
+        <div class="row"><label class="f grow">Contact name<input id="lk-h-name"></label><label class="f grow">Phone<input id="lk-h-phone" placeholder="1300 166 546"></label><label class="f grow">Email<input id="lk-h-email" placeholder="help@oolio.com"></label></div>
+        <div class="row"><button type="button" class="go" id="lk-save">Save what the venue sees</button><span class="msg" id="lk-save-m" role="status" aria-live="polite"></span></div>
+      </section>
+    </div>
+    <section class="card"><h2>4. Previews and menu editor</h2>
+      <p class="muted small" style="margin:0">The till and online store previews, and the menu editor, are drawn from a preview pack. Build it from the venue's Oolio import. Everything stays on the venue's link; nothing is sent to Oolio.</p>
+      <div id="lk-pack-s"></div>
+      <div class="two">
+        <div class="card" style="border-style:dashed">
+          <h3 style="margin-top:0">Menu</h3>
+          <label class="f">Oolio One import file (CSV)<small class="muted">The "combined" import with products, sizes, prices and descriptions</small><input type="file" id="lk-f-import" accept=".csv,text/csv"></label>
+          <label class="f">Modifier groups file (CSV)<small class="muted">Group, modifier, price, required, maximum, linked products</small><input type="file" id="lk-f-groups" accept=".csv,text/csv"></label>
+          <label class="f">Till layout (optional)<small class="muted">A layout file from demo-builder. Without one, the till is laid out by category.</small><input type="file" id="lk-f-layout" accept=".json,application/json"></label>
+        </div>
+        <div class="card" style="border-style:dashed">
+          <h3 style="margin-top:0">Brand</h3>
+          <div class="row"><label class="f grow">Venue name<input id="lk-b-name"></label><label class="f grow">Address<input id="lk-b-addr"></label></div>
+          <div class="row"><label class="f">Accent colour<input type="color" id="lk-b-col" value="#673ab6"></label><label class="f grow">Logo<small class="muted">Sits on the accent colour at the top of the store</small><input type="file" id="lk-f-logo" accept="image/*"></label><label class="f grow">Or a banner picture<small class="muted">Replaces the logo block</small><input type="file" id="lk-f-banner" accept="image/*"></label></div>
+          <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lk-b-clr"> Remove the logo and banner I saved before</label>
+        </div>
+      </div>
+      <div class="row"><button type="button" class="go" id="lk-build">Build and save the preview</button><span class="msg" id="lk-build-m" role="status" aria-live="polite"></span></div>
+      <div id="lk-warn"></div>
+    </section>
+    <section class="card"><h2>5. Changes from the venue</h2><div id="lk-revs"></div></section>
+    <section class="card"><h2>6. What the venue sees</h2>
+      <div class="row small"><span class="muted">Size:</span><button type="button" class="sec" data-w="390">Phone</button><button type="button" class="sec" data-w="820">Tablet</button><button type="button" class="sec" data-w="1100">Computer</button><button type="button" class="sec" id="lk-reload">Reload</button><a id="lk-open" class="small" target="_blank" rel="noopener">Open in a new tab</a></div>
+      <div class="fr" id="lk-fr"></div>
+    </section>
+  </div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+/* ---------- the blocks a venue's link can show ([id, name, what it is, group]) ---------- */
+const BLOCKS=[['welcome','Welcome and dates','A greeting, the training, install and go-live dates','Start'],['progress','Setup progress','Where the setup is up to (from the Setup Tracker)','Start'],['needs','What we need from you','Your list, with a tick for each','Start'],['contact','Contact card','Who to call or email','Start'],
+ ['form_biz','Form: your business','Trading name, ABN, address, hours','Details form'],['form_contact','Form: main contact','Who we talk to, preferred go-live date','Details form'],['form_menu','Form: menu files','Upload menus and notes','Details form'],['form_look','Form: logo, photos, colours','Logo, food photos, brand colours, floor plan','Details form'],['form_staff','Form: staff','The staff list','Details form'],['form_more','Form: anything else','Questions and other files','Details form'],
+ ['preview_till','Try your till','Interactive till laid out like theirs','Try it'],['preview_store','Try your online store','Interactive online store from their menu','Try it'],['editor','Menu editor','Change names, descriptions, prices and hide items, then send','Try it'],
+ ['layout','POS page layout','The page layout editor from the Page Planner','Setup screens'],['kds','Kitchen screens','KDS routing from the KDS routing tool','Setup screens'],['signoffs','Sign-offs','Approve the menu and go-live','Setup screens'],['guides','Guides','Step-by-step guides shared with this venue','Setup screens']];
+const PRESETS={prework:['welcome','needs','form_biz','form_contact','form_menu','form_look','form_staff','form_more','progress','contact'],training:['welcome','progress','preview_till','preview_store','editor','layout','kds','signoffs','guides','contact'],golive:['welcome','progress','preview_till','preview_store','signoffs','guides','contact'],all:BLOCKS.map(b=>b[0])};
+
+/* ---------- pure helpers (also exposed as window.LK for the test page) ---------- */
+function parseCsv(t){t=String(t||'').replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+function csvObjects(t){const R=parseCsv(t);if(!R.length)return[];const H=R[0].map(h=>h.trim());return R.slice(1).map(r=>Object.fromEntries(H.map((h,i)=>[h,(r[i]||'').trim()])))}
+const col=(r,...ks)=>{for(const k of ks)if(r[k]!=null&&r[k]!=='')return r[k];return''};
+const PAL=['#673ab6','#2196f3','#ff5722','#e91e63','#9c27b0','#009688','#4caf50','#ff9800'];
+// a till laid out by category when the venue has no real layout file: one tab per category (the rest in "More"), 35 buttons per screen then the arrows
+function autoLayout(products){const cats=[];products.forEach(p=>{let c=cats.find(x=>x.n===p.cat);if(!c)cats.push(c={n:p.cat,L:[]});c.L.push(p.name)});
+  let tabs=cats;if(cats.length>8){tabs=cats.slice(0,7).concat([{n:'More',L:cats.slice(7).flatMap(c=>c.L)}])}
+  return{pages:tabs.map((t,i)=>{const c=PAL[i%PAL.length],cells=[];for(let k=0;k<t.L.length;k+=35){t.L.slice(k,k+35).forEach(n=>cells.push({t:'i',p:n,n:n.toUpperCase().slice(0,80),c}));while(cells.length%36!==35)cells.push(null);cells.push({t:'a'})}
+    return{id:'t'+i,name:t.n,parent:null,c,cells}})}}
+// the preview pack from the venue's Oolio import (+ modifier groups, optional layout): {pack, warnings, stats}
+function buildPack({importCsv,groupsCsv,layout,brand,existing}){const warnings=[],prods=new Map();
+  for(const r of csvObjects(importCsv)){const type=col(r,'Product Type*','Product Type').toLowerCase();if(type==='modifier'||type==='variant')continue;const name=col(r,'Product Name*','Product Name');if(!name)continue;
+    let p=prods.get(name);if(!p){p={name,cat:col(r,'Category*','Category')||'Other',desc:col(r,'Description'),price:0,sizes:[],mg:[]};prods.set(name,p)}
+    const price=parseFloat(col(r,'Sell Price*','Sell Price'))||0,vn=col(r,'Variant Name');if(vn)p.sizes.push({n:vn,p:price});else p.price=price}
+  const products=[...prods.values()];if(!products.length)throw new Error('No products found in the import file. Is it the Oolio One import?');
+  const groups=[];let cur=null;
+  for(const r of csvObjects(groupsCsv||'')){const gn=col(r,'Modifier Group');if(!gn)continue;
+    if(!cur||cur.name!==gn){cur={name:gn,req:/^y/i.test(col(r,'Required?')),max:parseInt(col(r,'Maximum'))||0,mods:[],links:col(r,'Linked Product(s)').split(', ').map(s=>s.trim()).filter(Boolean)};groups.push(cur)}
+    cur.mods.push({n:col(r,'Modifier'),p:parseFloat(col(r,'Price'))||0})}
+  const byName=new Map(products.map(p=>[p.name,p]));
+  groups.forEach((g,gi)=>{g.links.forEach(n=>{const p=byName.get(n);if(p)p.mg.push(gi);else warnings.push('Group “'+g.name+'” is linked to “'+n+'”, which is not in the import.')})});
+  const secs=[];products.forEach(p=>{let s=secs.find(x=>x.name===p.cat);if(!s)secs.push(s={name:p.cat,items:[]});s.items.push(p.name)});
+  let lay=layout&&Array.isArray(layout.pages)?layout:null;
+  if(lay){const seen=new Set();lay.pages.forEach(g=>g.cells.forEach(c=>{if(c&&c.t==='i'){if(byName.has(c.p))seen.add(c.p);else warnings.push('Till tile “'+c.n+'” has no product called “'+c.p+'”.')}}));
+    const miss=products.filter(p=>!seen.has(p.name));if(miss.length)warnings.push(miss.length+' product'+(miss.length===1?' is':'s are')+' not on the till layout: '+miss.slice(0,8).map(p=>p.name).join(', ')+(miss.length>8?'…':''))}
+  else lay=autoLayout(products);
+  const pack={brand:Object.assign({name:'',address:'',primary:'#673ab6',contrast:'white',logo:'',banner:''},existing&&existing.brand||{},brand||{}),menu:{products:products.map(p=>({name:p.name,cat:p.cat,desc:p.desc,price:p.price,sizes:p.sizes,mg:p.mg})),groups:groups.map(g=>({name:g.name,req:g.req,max:g.max,mods:g.mods}))},layout:{pages:lay.pages},secs};
+  return{pack,warnings,stats:{products:products.length,groups:groups.length,pages:lay.pages.length,sections:secs.length,auto:!(layout&&layout.pages)}}}
+const money=v=>'$'+(+v).toFixed(2);
+// what a venue's edits would change in the pack: rows {item, cat, field, old, nu, action}
+function diffEdits(pack,rev){const rows=[],by=new Map(pack.menu.products.map(p=>[p.name,p]));
+  (rev.edits||[]).forEach(e=>{const p=by.get(e.k);if(!p){rows.push({item:e.k,cat:'',field:'Item',old:'(not found)',nu:'',action:'Check by hand'});return}
+    if(e.name&&e.name!==p.name)rows.push({item:p.name,cat:p.cat,field:'Name',old:p.name,nu:e.name,action:'New item “'+e.name+'”, archive “'+p.name+'” (never rename)'});
+    if(e.price!=null&&e.price!==p.price)rows.push({item:p.name,cat:p.cat,field:'Price',old:money(p.price),nu:money(e.price),action:'Edit price'});
+    if(e.sizes)Object.entries(e.sizes).forEach(([l,v])=>{const z=p.sizes.find(x=>x.n===l);rows.push({item:p.name,cat:p.cat,field:'Price ('+l+')',old:z?money(z.p):'(no such size)',nu:money(v),action:z?'Edit price':'Check by hand'})});
+    if(e.desc!=null&&e.desc!==(p.desc||''))rows.push({item:p.name,cat:p.cat,field:'Description',old:p.desc||'',nu:e.desc,action:'Edit description'});
+    if(e.hide)rows.push({item:p.name,cat:p.cat,field:'Shown',old:'Yes',nu:'Hidden',action:'Archive the item (venue does not sell it)'})});return rows}
+const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+function changesCsv(rows,rev,venue){const head=['Venue','Item','Category','Field','Current','Change to','What to do','Sent by','Date','Venue note'];
+  const d=rev.at?new Date(rev.at).toLocaleDateString('en-AU'):'';return[head].concat(rows.map(r=>[venue,r.item,r.cat,r.field,r.old,r.nu,r.action,rev.name,d,rev.note||''])).map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'}
+const hid=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return 'n'+h.toString(36)};
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const contrastFor=h=>lum(h)>.35?'black':'white';
+window.LK={parseCsv,csvObjects,autoLayout,buildPack,diffEdits,changesCsv,hid,contrastFor,BLOCKS,PRESETS};
+
+/* ---------- the page ---------- */
+let VEN=[],V='',LINK=null,ORDER=[],ME=null;
+async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+const msg=(id,t,k)=>{const e=$(id);if(e){e.className='msg'+(k?' '+k:'');e.textContent=t||''}};
+const canEdit=()=>!ME||ME.canEdit!==false;
+async function boot(){try{ME=await api('me')}catch(e){}
+  try{const j=await api('db/list?coll=orgs');VEN=(j.docs||[]).map(d=>({id:d.id,name:(d.data&&d.data.name)||'Untitled'})).sort((a,b)=>a.name.localeCompare(b.name));let act='';try{act=localStorage.getItem('ov-active')||''}catch(e){}
+    $('lk-v').innerHTML='<option value="">Pick a venue</option>'+VEN.map(v=>'<option value="'+esc(v.id)+'"'+(v.id===act?' selected':'')+'>'+esc(v.name)+'</option>').join('');if($('lk-v').value)pickVenue($('lk-v').value)}
+  catch(e){$('lk-v').innerHTML='<option value="">Couldn’t load venues</option>'}}
+$('lk-v').onchange=()=>pickVenue($('lk-v').value);
+async function pickVenue(id){V=id;LINK=null;$('lk-body').hidden=true;$('lk-link').innerHTML='';if(!id)return;try{localStorage.setItem('ov-active',id)}catch(e){}
+  await loadLink()}
+async function loadLink(){try{const j=await api('intake/status?venue='+encodeURIComponent(V));LINK=j.link||null}catch(e){$('lk-link').innerHTML='<p class="msg err">'+esc(e.message)+'</p>';return}drawLink()}
+function drawLink(){const L=LINK,name=(VEN.find(v=>v.id===V)||{}).name||'';
+  if(!L){$('lk-link').innerHTML='<p class="muted" style="margin:0">This venue has no link yet.</p>'+(canEdit()?'<div class="row"><button type="button" class="go" id="lk-make">Make a link for '+esc(name)+'</button><span class="msg" id="lk-link-m"></span></div>':'');$('lk-body').hidden=true;return}
+  const live=L.live;$('lk-link').innerHTML='<div class="row"><input readonly id="lk-url" class="grow" value="'+esc(L.url)+'" aria-label="The venue\'s link"><button type="button" class="sec" id="lk-copy">Copy</button>'+(canEdit()?(live?'<button type="button" class="sec" id="lk-off">Turn off</button>':'<button type="button" class="sec" id="lk-ext">Turn back on for 30 days</button>')+'<button type="button" class="sec" id="lk-new">Make a new link</button>':'')+'</div>'+
+    '<p class="small muted" style="margin:0"><span class="chip '+(live?'ok':'warn')+'">'+(live?'Works':L.revoked?'Turned off':'Expired')+'</span> until '+esc(new Date(L.expires).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}))+(L.submittedAt?' · answers sent '+esc(new Date(L.submittedAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):' · no answers yet')+'</p><span class="msg" id="lk-link-m"></span>';
+  $('lk-body').hidden=false;const P=L.portal||{};
+  ORDER=Array.isArray(P.blocks)?P.blocks.slice():PRESETS.training.slice();if(!Array.isArray(P.blocks)&&!P.preview)ORDER=PRESETS.prework.slice();
+  $('lk-needs').value=(P.needs||[]).map(n=>n.t).join('\n');const D=P.dates||{};$('lk-d-training').value=D.training||'';$('lk-d-install').value=D.install||'';$('lk-d-golive').value=D.golive||'';const H=P.help||{};$('lk-h-name').value=H.name||'';$('lk-h-phone').value=H.phone||'1300 166 546';$('lk-h-email').value=H.email||'help@oolio.com';
+  const pv=P.preview;if(pv){$('lk-b-name').value=pv.brand.name||'';$('lk-b-addr').value=pv.brand.address||'';$('lk-b-col').value=pv.brand.primary||'#673ab6'}else{$('lk-b-name').value=name;$('lk-b-addr').value='';$('lk-b-col').value='#673ab6'}
+  drawBlocks();drawPack();drawRevs();drawFrame()}
+function drawBlocks(){const groups=[...new Set(BLOCKS.map(b=>b[3]))];
+  $('lk-blocks').innerHTML=groups.map(g=>'<h3>'+esc(g)+'</h3>'+BLOCKS.filter(b=>b[3]===g).map(b=>'<label class="'+(ORDER.includes(b[0])?'on':'')+'"><input type="checkbox" data-b="'+b[0]+'"'+(ORDER.includes(b[0])?' checked':'')+'><div><b>'+esc(b[1])+'</b><span>'+esc(b[2])+'</span></div></label>').join('')).join('');
+  const nm=Object.fromEntries(BLOCKS.map(b=>[b[0],b[1]]));
+  $('lk-order').innerHTML=ORDER.map((id,i)=>'<li><span>'+esc(nm[id])+'</span><button type="button" class="sec" data-up="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>▲</button><button type="button" class="sec" data-dn="'+i+'" aria-label="Move down"'+(i<ORDER.length-1?'':' disabled')+'>▼</button></li>').join('')||'<li class="muted">Nothing ticked. Tick at least one block.</li>'}
+function drawPack(){const P=(LINK&&LINK.portal)||{},pv=P.preview;
+  $('lk-pack-s').innerHTML=pv?'<p style="margin:0"><span class="chip ok">Preview ready</span> <span class="muted small">'+pv.menu.products.length+' products · '+pv.menu.groups.length+' option groups · '+(pv.layout?pv.layout.pages.length:0)+' till pages · version '+pv.ver+(pv.at?' · '+esc(new Date(pv.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):'')+'</span></p>':'<p style="margin:0"><span class="chip warn">No preview yet</span> <span class="muted small">Build one below to turn on the till, online store and menu editor.</span></p>'}
+function drawRevs(){const L=LINK,P=(L&&L.portal)||{},R=(L&&L.menuRevisions)||[];
+  if(!R.length){$('lk-revs').innerHTML='<p class="muted" style="margin:0">Nothing yet. When the venue sends menu changes from the editor, they show here with a before and after, and in the bell.</p>';return}
+  const name=(VEN.find(v=>v.id===V)||{}).name||'';
+  $('lk-revs').innerHTML=R.map((r,i)=>[r,i]).reverse().map(([r,i])=>{const when=new Date(r.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    const rows=r.applied||!P.preview?[]:diffEdits(P.preview,r);
+    return'<div class="rev"><div class="row"><b>'+esc(r.name)+'</b><span class="muted small">'+esc(when)+'</span>'+(r.applied?'<span class="chip ok">Applied to the preview '+esc(new Date(r.applied).toLocaleDateString('en-AU',{day:'numeric',month:'short'}))+'</span>':'<span class="chip warn">New</span>')+'<span class="muted small">'+(r.edits||[]).length+' item'+((r.edits||[]).length===1?'':'s')+'</span></div>'+
+      (r.note?'<p style="margin:0">“'+esc(r.note)+'”</p>':'')+
+      (rows.length?'<div style="overflow:auto"><table class="tbl"><thead><tr><th>Item</th><th>What</th><th>Now</th><th>Venue wants</th><th>What to do</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.item)+'<br><span class="muted small">'+esc(x.cat)+'</span></td><td>'+esc(x.field)+'</td><td>'+esc(x.old)+'</td><td><b>'+esc(x.nu)+'</b></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'')+
+      '<div class="row">'+(rows.length?'<button type="button" class="sec" data-csv="'+i+'">Download the changes (CSV)</button>':'')+(canEdit()&&!r.applied&&P.preview?'<button type="button" class="go" data-apply="'+i+'">Apply to the preview</button>':'')+'<span class="msg" data-rm="'+i+'"></span></div>'+
+      (rows.length?'<p class="small muted" style="margin:0">Applying only changes the preview. To change Oolio itself, use the CSV with the Menu Update page (price changes are edits; renames are a new item plus an archive).</p>':'')+'</div>'}).join('')}
+function drawFrame(w){const L=LINK;if(!L)return;const wd=w||+(localStorage.getItem('lk-w')||390);$('lk-fr').innerHTML='<iframe src="'+esc(L.url)+'" title="What the venue sees" style="width:'+wd+'px"></iframe>';$('lk-open').href=L.url}
+document.addEventListener('click',async e=>{const t=e.target,b=t.closest('button');
+  if(t.closest('#lk-copy')){try{await navigator.clipboard.writeText($('lk-url').value);msg('lk-link-m','Copied the link.','ok')}catch(x){$('lk-url').select();msg('lk-link-m','Select the link and copy it.')}return}
+  if(!b)return;
+  try{
+  if(b.id==='lk-make'){b.disabled=true;await api('intake/create',{venue:V,venueName:(VEN.find(v=>v.id===V)||{}).name||''});await loadLink();return}
+  if(b.id==='lk-off'){if(!confirm('Turn the link off? The venue will not be able to open it.'))return;await api('intake/revoke',{token:LINK.token});await loadLink();return}
+  if(b.id==='lk-ext'){await api('intake/extend',{token:LINK.token});await loadLink();return}
+  if(b.id==='lk-new'){if(!confirm('Make a new link? The old one stops working and the venue starts a fresh form.'))return;await api('intake/create',{venue:V,venueName:(VEN.find(v=>v.id===V)||{}).name||''});await loadLink();return}
+  if(b.dataset.pre){ORDER=PRESETS[b.dataset.pre].slice();drawBlocks();return}
+  if(b.dataset.up!=null){const i=+b.dataset.up;[ORDER[i-1],ORDER[i]]=[ORDER[i],ORDER[i-1]];drawBlocks();return}
+  if(b.dataset.dn!=null){const i=+b.dataset.dn;[ORDER[i+1],ORDER[i]]=[ORDER[i],ORDER[i+1]];drawBlocks();return}
+  if(b.dataset.w){localStorage.setItem('lk-w',b.dataset.w);drawFrame(+b.dataset.w);return}
+  if(b.id==='lk-reload'){drawFrame();return}
+  if(b.id==='lk-save'){if(!ORDER.length){msg('lk-save-m','Tick at least one block.','err');return}b.disabled=true;msg('lk-save-m','Saving…');
+    const needs=$('lk-needs').value.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({id:hid(t),t}));
+    await api('intake/config',{venue:V,blocks:ORDER,needs,dates:{training:$('lk-d-training').value,install:$('lk-d-install').value,golive:$('lk-d-golive').value},help:{name:$('lk-h-name').value,phone:$('lk-h-phone').value,email:$('lk-h-email').value}});
+    msg('lk-save-m','Saved. The venue sees this next time they open the link.','ok');await loadLink();b.disabled=false;return}
+  if(b.id==='lk-build'){b.disabled=true;await build();b.disabled=false;return}
+  if(b.dataset.apply!=null){b.disabled=true;await api('intake/apply-edits',{venue:V,index:+b.dataset.apply});await loadLink();return}
+  if(b.dataset.csv!=null){const r=LINK.menuRevisions[+b.dataset.csv],rows=diffEdits(LINK.portal.preview,r);const blob=new Blob(['﻿'+changesCsv(rows,r,(VEN.find(v=>v.id===V)||{}).name||'')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='menu-changes-'+(((VEN.find(v=>v.id===V)||{}).name||'venue').replace(/[^\w]+/g,'-'))+'.csv';document.body.append(a);a.click();a.remove();return}
+  }catch(err){const m=b.dataset.apply!=null?document.querySelector('[data-rm="'+b.dataset.apply+'"]'):$('lk-link-m')||$('lk-save-m');if(m){m.className='msg err';m.textContent=err.message}b.disabled=false}});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-b]');if(!c)return;const id=c.dataset.b;if(c.checked){if(!ORDER.includes(id))ORDER.push(id)}else ORDER=ORDER.filter(x=>x!==id);drawBlocks()});
+const readText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('Could not read '+f.name));r.readAsText(f)});
+// pictures are shrunk in the browser so the whole pack stays small: JPEG (or PNG for logos with see-through parts), smaller until it fits
+async function shrink(file,maxW,maxH,maxChars){const bmp=await createImageBitmap(file);let s=Math.min(1,maxW/bmp.width,maxH/bmp.height),type=file.type==='image/png'?'image/png':'image/jpeg';
+  for(let n=0;n<8;n++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));const g=c.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(bmp,0,0,c.width,c.height);
+    for(const qv of type==='image/jpeg'?[.85,.7,.55,.4]:[1]){const u=c.toDataURL(type,qv);if(u.length<=maxChars)return u}s*=.75}
+  throw new Error('That picture is still too big after shrinking. Use a smaller one.')}
+async function build(){msg('lk-build-m','Building…');$('lk-warn').innerHTML='';
+  try{const old=(LINK.portal||{}).preview,fi=$('lk-f-import').files[0],fg=$('lk-f-groups').files[0],fl=$('lk-f-layout').files[0];
+    const brand={name:$('lk-b-name').value.trim(),address:$('lk-b-addr').value.trim(),primary:$('lk-b-col').value};brand.contrast=contrastFor(brand.primary);
+    if($('lk-b-clr').checked){brand.logo='';brand.banner=''}
+    const lf=$('lk-f-logo').files[0],bf=$('lk-f-banner').files[0];if(lf){brand.logo=await shrink(lf,400,120,110000);brand.banner=''}if(bf){brand.banner=await shrink(bf,1280,240,190000);brand.logo=''}
+    let pack,warnings=[],stats=null;
+    if(fi){const layout=fl?JSON.parse(await readText(fl)):null;const r=buildPack({importCsv:await readText(fi),groupsCsv:fg?await readText(fg):'',layout,brand,existing:old});pack=r.pack;warnings=r.warnings;stats=r.stats}
+    else if(old){pack=JSON.parse(JSON.stringify(old));delete pack.ver;delete pack.at;pack.brand=Object.assign({},old.brand,brand)}
+    else throw new Error('Choose the Oolio import file first.');
+    const r=await api('intake/preview',{venue:V,preview:pack});
+    msg('lk-build-m','Saved: version '+r.ver+', '+Math.round(r.bytes/1000)+' KB.','ok');
+    $('lk-warn').innerHTML=(stats?'<p class="small muted" style="margin:0">'+stats.products+' products, '+stats.groups+' option groups, '+stats.sections+' online sections'+(stats.auto?'; the till is laid out by category because no layout file was given':'')+'.</p>':'')+(warnings.length?'<div class="pre"><b>Check these</b><br>'+warnings.map(esc).join('<br>')+'</div>':'');
+    await loadLink()}catch(err){msg('lk-build-m',err.message,'err')}}
+boot();
+})();
+</script>
+<script>/* Menu Hauler festive touches for the pages that don't load shell.js (sign-in, admin, planner, intake, knowledge, policies).
+   String lights along the top edge and falling snow, on by itself 1 Dec to 6 Jan. Same device setting as the launcher:
+   localStorage "mh.settings".festive = 'on' | 'off' (anything else = automatic). build_apps.py puts this before </body>. */
+(()=>{let s={};try{s=JSON.parse(localStorage.getItem('mh.settings')||'{}')||{}}catch(e){}
+const d=new Date(),m=d.getMonth();
+if(!(s.festive==='on'||(s.festive!=='off'&&(m===11||(m===0&&d.getDate()<=6)))))return;
+const still=s.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st=document.createElement('style');
+st.textContent='.mhx-lights{position:fixed;left:0;right:0;top:0;height:14px;z-index:60;pointer-events:none}'+
+'.mhx-lights i{position:absolute;inset:0}'+
+'.mhx-lights .a{background:radial-gradient(circle at 8px 6px,#e53935 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,radial-gradient(circle at 44px 6px,#1e88e5 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,linear-gradient(rgba(120,120,120,.45),rgba(120,120,120,.45)) 0 0/100% 1px no-repeat;filter:drop-shadow(0 0 3px rgba(255,120,120,.6))}'+
+'.mhx-lights .b{background:radial-gradient(circle at 26px 6px,#43a047 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x,radial-gradient(circle at 62px 6px,#fbc02d 0 3.5px,transparent 4.5px) 0 0/72px 14px repeat-x;filter:drop-shadow(0 0 3px rgba(255,220,120,.6))}'+
+(still?'':'.mhx-lights .a{animation:mhx-t 2.4s ease-in-out infinite}.mhx-lights .b{animation:mhx-t 2.4s ease-in-out -1.2s infinite}@keyframes mhx-t{0%,100%{opacity:1}50%{opacity:.35}}'+
+'.mhx-snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:55}.mhx-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,160,220,.7),0 0 0 .5px rgba(120,160,220,.35);animation:mhx-f linear infinite}@keyframes mhx-f{to{transform:translate(var(--dx,0),calc(100vh + 24px))}}')+
+'@media print{.mhx-lights,.mhx-snow{display:none}}';
+document.head.appendChild(st);
+const L=document.createElement('div');L.className='mhx-lights';L.setAttribute('aria-hidden','true');L.innerHTML='<i class="a"></i><i class="b"></i>';document.body.appendChild(L);
+if(still)return;
+const S=document.createElement('div');S.className='mhx-snow';S.setAttribute('aria-hidden','true');
+const n=innerWidth<700?18:34;let h='';
+for(let i=0;i<n;i++){const z=3+Math.random()*5,dur=9+Math.random()*10;
+  h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z.toFixed(1)+'px;height:'+z.toFixed(1)+'px;opacity:'+(.45+Math.random()*.5).toFixed(2)+';animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+(-Math.random()*dur).toFixed(1)+'s;--dx:'+(Math.random()*60-30).toFixed(0)+'px"></i>'}
+S.innerHTML=h;document.body.appendChild(S)})();
+</script>
+</body>
+</html>

@@ -129,6 +129,22 @@ body.pos-dragging,body.pos-dragging *{cursor:grabbing!important;user-select:none
 .kds.picking .kds-s{cursor:pointer}
 .kds-ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;padding:6px 10px;border-radius:7px;background:var(--accent);color:var(--accent-text);font-size:.84rem;font-weight:700;box-shadow:var(--shadow)}
 body.kds-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+/* customer links: welcome, needs, contact, previews and the menu editor */
+.dts{display:grid;gap:6px;margin:0;padding:0;list-style:none}.dts li{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}.dts li b{font-weight:600}
+.needs{display:grid;gap:4px;margin:0;padding:0;list-style:none}.needs label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.needs label.on{background:var(--accent-soft);text-decoration:line-through;color:var(--muted)}.needs input{width:auto;margin:0}
+.kit-go{display:flex;flex-wrap:wrap;gap:10px}.kit-go .go{width:auto;padding:12px 20px;font-size:1rem}
+.kit-ov{position:fixed;inset:0;z-index:80;background:#121212;display:flex;flex-direction:column}.kit-ov .kit-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#1e1e1e;color:#e5e5e5}.kit-ov iframe{flex:1;border:0;width:100%;background:#121212}
+.me{display:grid;gap:14px}.me-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.me-top input[type=search]{max-width:260px}
+.me-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 400px;align-items:start}@media(max-width:1100px){.me-grid{grid-template-columns:1fr}}
+.me-list{display:grid;gap:8px;max-height:640px;overflow:auto;padding-right:4px}
+.me-cat{border:1px solid var(--line);border-radius:12px;background:var(--bg)}.me-cat>summary{cursor:pointer;padding:10px 12px;font-weight:700}
+.me-row{display:grid;gap:6px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 150px auto;align-items:start;padding:8px 12px;border-top:1px solid var(--line)}@media(max-width:700px){.me-row{grid-template-columns:1fr}}
+.me-row.chg{box-shadow:inset 3px 0 0 var(--warn);background:var(--accent-soft)}.me-row.gone{opacity:.55}
+.me-row input,.me-row textarea{margin:0;font-size:.9rem;padding:7px 9px}.me-row textarea{min-height:46px;resize:vertical}
+.me-sz{display:grid;gap:4px}.me-sz label{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}.me-sz input{width:84px}
+.me-act{display:grid;gap:4px;font-size:.82rem}.me-act label{display:flex;gap:6px;align-items:center;font-weight:600}.me-act input{width:auto;margin:0}.me-act button{padding:4px 8px;font-size:.8rem}
+.me-frame{position:sticky;top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#121212}.me-frame iframe{display:block;width:100%;height:640px;border:0}
+.me-send{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 </head>
 <body>
@@ -172,9 +188,12 @@ body.kds-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
       <label class="f">Anything about the menu we should know?<textarea name="menunotes" placeholder="Prices changing soon, items you no longer sell, modifiers like milk options or steak cooking…"></textarea></label>
     </section>
 
-    <section class="card" data-sec="look"><h2><span class="n">4</span>Logo and layout</h2><p>Your logo goes on receipts and the online store. A floor plan or photos of your counter, bar and kitchen help us set up printers and devices.</p>
+    <section class="card" data-sec="look"><h2><span class="n">4</span>Logo, photos and layout</h2><p>Your logo, food photos and brand colours make your online store and receipts look like you. A floor plan or photos of your counter, bar and kitchen help us set up printers and devices.</p>
       <label class="drop" data-kind="logo"><b><svg class="ic" aria-hidden="true"><use href="#i-images"/></svg>Add your logo</b><span>PNG or PDF works best</span><input type="file" accept=".pdf,image/*"></label>
       <ul class="files" data-list="logo"></ul>
+      <label class="drop" data-kind="photo"><b><svg class="ic" aria-hidden="true"><use href="#i-images"/></svg>Add photos of your food</b><span>Your best photos, as big as you have them</span><input type="file" multiple accept="image/*"></label>
+      <ul class="files" data-list="photo"></ul>
+      <label class="f">Your brand colours<small>Type the colours you like, or paste a link to your website or social page</small><input name="brand" placeholder="e.g. red and white, or https://yourvenue.com.au"></label>
       <label class="drop" data-kind="layout"><b><svg class="ic" aria-hidden="true"><use href="#i-map-pin"/></svg>Add a floor plan or photos</b><span>Optional</span><input type="file" multiple accept=".pdf,image/*"></label>
       <ul class="files" data-list="layout"></ul>
       <label class="f">Where are orders printed or made?<small>For example: coffee at the front counter, food in the kitchen, cocktails at the back bar</small><textarea name="stations"></textarea></label>
@@ -213,9 +232,11 @@ const size=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB'
 function block(m){$('loading').hidden=true;form.hidden=true;$('blocked').hidden=false;$('blockmsg').textContent=m}
 async function api(path,opt){const r=await fetch(API+path,Object.assign({credentials:'omit'},opt||{}));let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.code=j.code;throw e}return j}
 function fill(data){if(!data)return;[...form.elements].forEach(el=>{if(!el.name||!(el.name in data))return;if(el.type==='checkbox')el.checked=!!data[el.name];else el.value=data[el.name]})}
-function collect(){const d={};[...form.elements].forEach(el=>{if(!el.name)return;d[el.name]=el.type==='checkbox'?el.checked:el.value.trim()});return d}
+// BASE = what was already saved: parts of the form the team switched off keep their old answers when the rest is sent
+let BASE={},NEEDS_DONE=[];
+function collect(){const d=Object.assign({},BASE);[...form.elements].forEach(el=>{if(!el.name||el.disabled)return;d[el.name]=el.type==='checkbox'?el.checked:el.value.trim()});if(NEEDS_DONE.length||d.needsDone!=null)d.needsDone=NEEDS_DONE.join(',');return d}
 // progress across the sections
-function progress(){const secs=[...form.querySelectorAll('section[data-sec]')].filter(s=>s.dataset.sec!=='send');let n=0;
+function progress(){const secs=[...form.querySelectorAll('section[data-sec]')].filter(s=>s.dataset.sec!=='send'&&!s.hidden);let n=0;
   secs.forEach(s=>{const k=s.dataset.sec,has=[...s.querySelectorAll('input,textarea')].some(el=>el.name&&el.type!=='checkbox'&&el.value.trim())||FILES.some(f=>s.querySelector('[data-list="'+f.kind+'"]'));
     s.classList.toggle('done',has);if(has)n++});
   $('pbar').style.width=Math.round(n/secs.length*100)+'%';$('ptext').textContent=n+' of '+secs.length+' sections started'}
@@ -280,14 +301,99 @@ function drawGuides(L){const el=$('guides');L=Array.isArray(L)?L:[];el.hidden=!L
   el.innerHTML='<section class="card"><h2>'+ic('book-open')+'Guides for your team</h2><p>Step by step, with a picture of each step. Open one to follow along.</p><div class="gdl">'+
     L.map(x=>'<details><summary>'+esc(x.title)+' <small>'+(x.steps||[]).length+' step'+((x.steps||[]).length===1?'':'s')+'</small></summary>'+(x.intro?'<p class="gi">'+gmd(x.intro)+'</p>':'')+
       '<ol class="gds">'+(x.steps||[]).map((s,i)=>'<li><span class="n">'+(i+1)+'</span><div class="b">'+(s.img?'<img loading="lazy" alt="Step '+(i+1)+'" src="'+API+'/guide-img?id='+encodeURIComponent(s.img)+'">':'')+'<p>'+gmd(s.t)+'</p></div></li>').join('')+'</ol></details>').join('')+'</div></section>'}
-function drawPortal(){const el=$('portal');if(!PORTAL){el.hidden=true;return}el.hidden=false;const P=PORTAL,stg=P.stages||[],ix=Math.max(0,stg.indexOf(P.stageName)),pr=P.progress||{};
-  el.innerHTML='<section class="card"><h2>'+ic('list-checks')+'Where your setup is up to</h2>'+
+function stageHtml(){const P=PORTAL,stg=P.stages||[],ix=Math.max(0,stg.indexOf(P.stageName)),pr=P.progress||{};if(!stg.length&&!pr.total)return'';
+  return'<section class="card"><h2>'+ic('list-checks')+'Where your setup is up to</h2>'+
     '<ol class="pstages">'+stg.map((x,i)=>'<li class="'+(i<ix?'done':i===ix?'on':'')+'">'+esc(x)+'</li>').join('')+'</ol>'+
     (P.goliveDate?'<p style="margin:0"><b>Go-live:</b> '+esc(dfmt(P.goliveDate))+'</p>':'')+(P.training?'<p style="margin:0"><b>Training:</b> '+esc(dfmt(P.training))+'</p>':'')+
     (pr.total?'<div class="prog"><div class="bar"><i style="width:'+Math.round(pr.done/pr.total*100)+'%"></i></div><span>'+pr.done+' of '+pr.total+' setup steps done</span></div>':'')+
     (P.steps&&P.steps.length?'<details><summary>Setup steps</summary><ul class="psteps">'+P.steps.map(([t,s])=>'<li class="'+(s==='done'?'done':'')+'">'+(s==='done'?ic('circle-check'):ic('clock'))+esc(t)+'</li>').join('')+'</ul></details>':'')+
-    '<p class="muted" style="margin:0;font-size:.85rem">Updated '+new Date(P.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+(P.contact?' by '+esc(P.contact):'')+'. Your details and files are further down.</p></section>'+
-    ['menu','plan','kds','golive'].map(partHtml).join('');if($('posed'))posInit();if($('kdsed'))kdsInit()}
+    '<p class="muted" style="margin:0;font-size:.85rem">Updated '+new Date(P.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+(P.contact?' by '+esc(P.contact):'')+'. Your details and files are further down.</p></section>'}
+/* ---------- customer links: the team ticks which blocks a venue sees (portal.blocks); no blocks = everything, as before ---------- */
+let BLOCKS=null,VENUE='',MREV=null,EDITS={},MEFRAMES=new Set();
+const hasB=id=>!BLOCKS||BLOCKS.includes(id);
+const DEFAULT_ORDER=['welcome','progress','needs','preview_till','preview_store','editor','sign_menu','layout','kds','sign_golive','contact'];
+const blockOrder=()=>{if(!BLOCKS)return DEFAULT_ORDER;const o=[];BLOCKS.forEach(b=>{if(b==='signoffs')o.push('sign_menu','sign_golive');else o.push(b)});return o};
+const NEEDS_KEY=()=>'mh.intake.needs.'+token;
+function welcomeHtml(){const P=PORTAL,D=P.dates||{},rows=[['Training',D.training||P.training],['Hardware install',D.install],['Go-live',D.golive||P.goliveDate]].filter(x=>x[1]);
+  return'<section class="card"><h2>'+ic('sparkles')+'Welcome'+(VENUE?', '+esc(VENUE):'')+'</h2><p style="margin:0">This is your private page for setting up Oolio. Everything we need from you, and everything to look at, is here.</p>'+
+    (rows.length?'<ul class="dts">'+rows.map(([l,v])=>'<li><span>'+esc(l)+'</span><b>'+esc(/^\d{4}-\d\d-\d\d$/.test(v)?dfmt(v):v)+'</b></li>').join('')+'</ul>':'')+'</section>'}
+function needsHtml(){const N=PORTAL.needs||[];if(!N.length)return'';const done=n=>NEEDS_DONE.includes(n.id);
+  return'<section class="card"><h2>'+ic('list-checks')+'What we need from you</h2><p class="muted" style="margin:0">Tick each one when you have sent it. <span id="needs-n">'+N.filter(done).length+' of '+N.length+' done</span>.</p><ul class="needs">'+
+    N.map(n=>'<li><label class="'+(done(n)?'on':'')+'"><input type="checkbox" data-need="'+esc(n.id)+'"'+(done(n)?' checked':'')+'>'+esc(n.t)+'</label></li>').join('')+'</ul></section>'}
+function kitHtml(which){if(!PORTAL.preview)return'';const till=which==='pos';
+  return'<section class="card"><h2>'+ic(till?'layout-grid':'store')+(till?'Try your till':'Try your online store')+'</h2><p style="margin:0">'+(till?'This is your till, laid out like your real one. Ring up a sale, choose sizes and extras, and take a payment. Nothing is sent or charged.':'This is how customers will see your menu online. Pick pickup or delivery, add items and try the checkout. Nothing is sent or charged.')+'</p><div class="kit-go"><button type="button" class="go" data-kit="'+which+'">'+ic('eye')+(till?'Open my till':'Open my online store')+'</button></div></section>'}
+function helpHtml(){const H=PORTAL.help;if(!H||!(H.name||H.phone||H.email))return'';
+  return'<section class="card"><h2>'+ic('info')+'Questions? Talk to us</h2><ul class="dts">'+(H.name?'<li><span>Your contact</span><b>'+esc(H.name)+'</b></li>':'')+(H.phone?'<li><span>Phone</span><b><a href="tel:'+esc(H.phone.replace(/[^\d+]/g,''))+'">'+esc(H.phone)+'</a></b></li>':'')+(H.email?'<li><span>Email</span><b><a href="mailto:'+esc(H.email)+'">'+esc(H.email)+'</a></b></li>':'')+'</ul></section>'}
+function blockHtml(id){const P=PORTAL;switch(id){
+  case'welcome':return welcomeHtml();case'progress':return stageHtml();case'needs':return needsHtml();
+  case'preview_till':return kitHtml('pos');case'preview_store':return kitHtml('store');case'editor':return editorHtml();
+  case'sign_menu':return partHtml('menu');case'layout':return partHtml('plan');case'kds':return partHtml('kds');case'sign_golive':return partHtml('golive');case'contact':return helpHtml();
+  default:return''}}
+function drawPortal(){const el=$('portal');if(!PORTAL){el.hidden=true;return}const h=blockOrder().map(blockHtml).join('');el.hidden=!h;el.innerHTML=h;
+  if($('posed'))posInit();if($('kdsed'))kdsInit();if($('meed'))editorInit()}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-need]');if(!c)return;const id=c.dataset.need;NEEDS_DONE=NEEDS_DONE.filter(x=>x!==id);if(c.checked)NEEDS_DONE.push(id);c.closest('label').classList.toggle('on',c.checked);
+  try{localStorage.setItem(NEEDS_KEY(),JSON.stringify(NEEDS_DONE))}catch(x){}const n=$('needs-n');if(n)n.textContent=NEEDS_DONE.filter(x=>(PORTAL.needs||[]).some(y=>y.id===x)).length+' of '+(PORTAL.needs||[]).length+' done';
+  $('saved').textContent='Saved on this device. It goes to us when you send your answers.'});
+/* ---------- the previews, full screen ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kit]');if(!b)return;const which=b.dataset.kit,ov=document.createElement('div');ov.className='kit-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',which==='pos'?'Your till':'Your online store');
+  ov.innerHTML='<div class="kit-top"><b>'+(which==='pos'?'Your till':'Your online store')+' (preview)</b><button type="button" class="sec" data-kitx style="color:#e5e5e5;border-color:#555">Close</button></div><iframe src="/kit/'+which+'.html?t='+encodeURIComponent(token)+'" title="'+(which==='pos'?'Your till':'Your online store')+'"></iframe>';
+  document.body.append(ov);document.body.style.overflow='hidden';ov.querySelector('[data-kitx]').focus()});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-kitx]');if(!x)return;x.closest('.kit-ov').remove();document.body.style.overflow=''});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.kit-ov');if(o){o.remove();document.body.style.overflow=''}}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='mh-kit-ready'||!e.source)return;try{e.source.postMessage({type:'mh-edits',edits:edList()},location.origin)}catch(x){}});
+/* ---------- the menu editor: names, descriptions, prices (every size) and hide; sent back as one revision ---------- */
+const PRODS=()=>PORTAL&&PORTAL.preview?PORTAL.preview.menu.products:[];
+const MKEY=()=>'mh.intake.menu.'+token+'.'+(PORTAL&&PORTAL.preview?PORTAL.preview.ver:0);
+function edList(){const out=[];PRODS().forEach(p=>{const e=EDITS[p.name];if(!e)return;const o={k:p.name};
+  if(e.name!=null&&String(e.name).trim()&&String(e.name).trim()!==p.name)o.name=String(e.name).trim();
+  if(e.desc!=null&&e.desc!==(p.desc||''))o.desc=e.desc;
+  if(!p.sizes.length&&e.price!=null&&e.price!==''&&+e.price!==p.price&&+e.price>=0)o.price=+e.price;
+  if(e.sizes){const s={};p.sizes.forEach(z=>{const v=e.sizes[z.n];if(v!=null&&v!==''&&+v!==z.p&&+v>=0)s[z.n]=+v});if(Object.keys(s).length)o.sizes=s}
+  if(e.hide)o.hide=true;if(Object.keys(o).length>1)out.push(o)});return out}
+function editsFromList(L){const m={};(L||[]).forEach(o=>{m[o.k]={name:o.name,desc:o.desc,price:o.price,sizes:o.sizes?Object.assign({},o.sizes):null,hide:!!o.hide}});return m}
+function editorHtml(){if(!PORTAL.preview||!PORTAL.preview.menu.products.length)return'';
+  return'<section class="card"><h2>'+ic('pencil')+'Check and change your menu</h2><p style="margin:0">Fix a name, a description or a price, or hide something you do not sell. The online store preview changes as you type. When you are happy, send your changes to us and we will update your system. To add a new item, tell us in the note.</p><div id="meed" class="me"></div></section>'}
+function editorInit(){const root=$('meed'),P=PORTAL.preview;let saved=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null')}catch(e){}
+  if(saved&&typeof saved==='object')EDITS=saved;else if(MREV&&MREV.ver===P.ver)EDITS=editsFromList(MREV.edits);else EDITS={};
+  const cats=[];P.menu.products.forEach(p=>{let c=cats.find(x=>x.n===(p.cat||'Other'));if(!c)cats.push(c={n:p.cat||'Other',L:[]});c.L.push(p)});
+  const row=p=>{const i=P.menu.products.indexOf(p);return'<div class="me-row" data-pi="'+i+'"><input data-e="name" value="'+esc(p.name)+'" aria-label="Name of '+esc(p.name)+'"><textarea data-e="desc" rows="2" aria-label="Description of '+esc(p.name)+'">'+esc(p.desc||'')+'</textarea>'+
+    (p.sizes.length?'<div class="me-sz">'+p.sizes.map(z=>'<label>'+esc(z.n)+'<input data-e="size" data-z="'+esc(z.n)+'" type="number" min="0" step="0.01" value="'+z.p+'"></label>').join('')+'</div>':'<div><input data-e="price" type="number" min="0" step="0.01" value="'+p.price+'" aria-label="Price of '+esc(p.name)+'"></div>')+
+    '<div class="me-act"><label><input type="checkbox" data-e="hide"> Hide</label><button type="button" class="sec" data-e="reset">Reset</button></div></div>'};
+  root.innerHTML='<div class="me-top"><input type="search" id="me-q" placeholder="Search your menu" aria-label="Search your menu"><b id="me-n"></b></div><div class="me-grid"><div><div class="me-list">'+cats.map(c=>'<details class="me-cat" open><summary>'+esc(c.n)+' <span class="muted">'+c.L.length+'</span></summary>'+c.L.map(row).join('')+'</details>').join('')+'</div></div>'+
+    '<div class="me-frame"><iframe id="meframe" src="/kit/store.html?t='+encodeURIComponent(token)+'" title="Your online store, as you edit"></iframe></div></div>'+
+    '<div class="me-send"><div class="grid"><label class="f">Your name<input id="me-name" value="'+esc(NAME)+'" autocomplete="name"></label></div><label class="f">Note<small>Anything else, like items to add</small><textarea id="me-note"></textarea></label><div class="prow"><button type="button" class="go" id="me-send" disabled>'+ic('send')+'Send my changes</button></div><p class="msg" id="me-msg" role="status" aria-live="polite"></p></div>';
+  // put saved edits back into the boxes
+  root.querySelectorAll('.me-row').forEach(r=>{const p=P.menu.products[+r.dataset.pi],e=EDITS[p.name];if(!e)return;
+    if(e.name)r.querySelector('[data-e="name"]').value=e.name;if(e.desc!=null)r.querySelector('[data-e="desc"]').value=e.desc;
+    const pr=r.querySelector('[data-e="price"]');if(pr&&e.price!=null&&e.price!=='')pr.value=e.price;
+    if(e.sizes)r.querySelectorAll('[data-e="size"]').forEach(s=>{if(e.sizes[s.dataset.z]!=null)s.value=e.sizes[s.dataset.z]});
+    if(e.hide)r.querySelector('[data-e="hide"]').checked=true});
+  edRefresh()}
+function edRefresh(){const root=$('meed');if(!root)return;const L=edList(),ks=new Set(L.map(o=>o.k));
+  root.querySelectorAll('.me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.classList.toggle('chg',ks.has(p.name));r.classList.toggle('gone',!!(EDITS[p.name]&&EDITS[p.name].hide))});
+  $('me-n').textContent=L.length?L.length+' change'+(L.length===1?'':'s')+' so far':'No changes yet';$('me-send').disabled=!L.length;
+  try{localStorage.setItem(MKEY(),JSON.stringify(EDITS))}catch(e){}
+  const f=$('meframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage({type:'mh-edits',edits:L},location.origin)}catch(e){}}
+document.addEventListener('input',e=>{const t=e.target,r=t.closest&&t.closest('.me-row');if(r&&t.dataset.e){const p=PRODS()[+r.dataset.pi],E=EDITS[p.name]||(EDITS[p.name]={});
+    if(t.dataset.e==='name')E.name=t.value;else if(t.dataset.e==='desc')E.desc=t.value;else if(t.dataset.e==='price')E.price=t.value;else if(t.dataset.e==='size'){(E.sizes||(E.sizes={}))[t.dataset.z]=t.value}edRefresh();return}
+  if(t.id==='me-q'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#meed .me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.hidden=!!q&&!(p.name+' '+(p.desc||'')).toLowerCase().includes(q)})}});
+document.addEventListener('change',e=>{const t=e.target,r=t.closest&&t.closest('.me-row');if(r&&t.dataset.e==='hide'){const p=PRODS()[+r.dataset.pi];(EDITS[p.name]||(EDITS[p.name]={})).hide=t.checked;edRefresh()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#meed [data-e="reset"]');if(b){const r=b.closest('.me-row'),p=PRODS()[+r.dataset.pi];delete EDITS[p.name];
+    r.querySelector('[data-e="name"]').value=p.name;r.querySelector('[data-e="desc"]').value=p.desc||'';const pr=r.querySelector('[data-e="price"]');if(pr)pr.value=p.price;
+    r.querySelectorAll('[data-e="size"]').forEach(s=>{const z=p.sizes.find(x=>x.n===s.dataset.z);if(z)s.value=z.p});r.querySelector('[data-e="hide"]').checked=false;edRefresh();return}
+  if(e.target.closest('#me-send')){const m=$('me-msg'),name=$('me-name').value.trim(),note=$('me-note').value.trim();m.className='msg';
+    if(!name){m.className='msg err';m.textContent='Type your name first.';$('me-name').focus();return}
+    const btn=$('me-send');btn.disabled=true;m.textContent='Sending your changes…';
+    try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'menu',name,note,edits:edList(),ver:PORTAL.preview.ver})});
+      APPROVALS=j.approvals||APPROVALS;MREV=j.revision||MREV;NAME=name;try{localStorage.setItem('mh.intake.name',name)}catch(x){}
+      m.className='msg ok';m.textContent='Thanks, we have your changes. Your Oolio contact will update your system and let you know.';btn.disabled=false}
+    catch(err){m.className='msg err';m.textContent=err.message;btn.disabled=false}}});
+/* ---------- which parts of the form the team switched on ---------- */
+const SECMAP={biz:'form_biz',contact:'form_contact',menu:'form_menu',look:'form_look',staff:'form_staff',more:'form_more'};
+function applyBlocks(){if(!BLOCKS)return;const any=Object.values(SECMAP).some(b=>BLOCKS.includes(b));let n=0;
+  form.querySelectorAll('section[data-sec]').forEach(s=>{const k=s.dataset.sec,show=k==='send'?any:BLOCKS.includes(SECMAP[k]);s.hidden=!show;s.querySelectorAll('input,textarea,select').forEach(el=>{el.disabled=!show});
+    if(show){const nn=s.querySelector('h2 .n');if(nn)nn.textContent=++n}});
+  form.hidden=!any;progress()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ap]');if(!b)return;const sec=b.closest('[data-k]'),k=sec.dataset.k,m=sec.querySelector('[data-f="msg"]');
   const name=sec.querySelector('[data-f="name"]').value.trim(),note=sec.querySelector('[data-f="note"]').value.trim(),decision=b.dataset.ap;m.className='msg';
   if(!name){m.className='msg err';m.textContent='Type your name first.';sec.querySelector('[data-f="name"]').focus();return}
@@ -492,8 +598,12 @@ document.addEventListener('pointercancel',()=>{kdEnd();kdrag=null;kdsDraw()});
     if(d&&(!j.submittedAt||Object.keys(d).length)){fill(d);$('saved').textContent='Your draft is back'}
     if(j.data&&!j.data.trading&&j.venue)form.elements.trading.value=j.venue;
     if(!j.data&&j.venue&&!form.elements.trading.value)form.elements.trading.value=j.venue;
-    PORTAL=j.portal||null;APPROVALS=j.approvals||{};REVISION=j.revision||null;KREV=j.kdsRevision||null;drawPortal();drawGuides(j.guides);
-    $('loading').hidden=true;form.hidden=false;drawFiles();
+    PORTAL=j.portal||null;APPROVALS=j.approvals||{};REVISION=j.revision||null;KREV=j.kdsRevision||null;MREV=j.menuRevision||null;VENUE=j.venue||'';
+    BLOCKS=PORTAL&&Array.isArray(PORTAL.blocks)?PORTAL.blocks:null;BASE=Object.assign({},j.data||{});
+    try{NEEDS_DONE=JSON.parse(localStorage.getItem(NEEDS_KEY())||'null')||[]}catch(e){NEEDS_DONE=[]}
+    if(!NEEDS_DONE.length&&BASE.needsDone)NEEDS_DONE=String(BASE.needsDone).split(',').filter(Boolean);
+    drawPortal();drawGuides(BLOCKS&&!BLOCKS.includes('guides')?[]:j.guides);
+    $('loading').hidden=true;form.hidden=false;applyBlocks();drawFiles();
     if(j.submittedAt){$('saved').textContent='Sent '+new Date(j.submittedAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}}
   catch(e){block(e.message)}})();
 })();

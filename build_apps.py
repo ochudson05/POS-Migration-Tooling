@@ -663,12 +663,25 @@ itk = itk.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replac
 (HERE / "public" / "intake.html").write_bytes(itk.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "intake.html")
 
+# public/links.html: Customer links, where the team chooses what each venue's link shows (links.html; relay-worker.js serves it at /links to everyone signed in)
+lkp = (HERE / "links.html").read_text(encoding="utf-8")
+lkp = lkp.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
+(HERE / "public" / "links.html").write_bytes(lkp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", HERE / "public" / "links.html")
+
 # public/knowledge.html: the knowledge graph of the Obsidian vault (knowledge.html; relay-worker.js serves it at /knowledge
 # to the PLANNER accounts and to people the owner ticks on /admin). Its own CSS (with the Oolio colours restated), so only the font and theme boot are added.
 kgp = (HERE / "knowledge.html").read_text(encoding="utf-8")
 kgp = kgp.replace("<style>", FONT + "\n" + BOOT + "\n<style>", 1)
 (HERE / "public" / "knowledge.html").write_bytes(kgp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "knowledge.html")
+
+# public/kit/: the till and online-store previews, drawn from the preview pack on a venue's link (kit/*.html; relay-worker.js serves
+# /kit/* without sign-in and marks it noindex). Own CSS and fonts, so they are copied as they are.
+(HERE / "public" / "kit").mkdir(parents=True, exist_ok=True)
+for kname in ("pos.html", "store.html"):
+    (HERE / "public" / "kit" / kname).write_bytes((HERE / "kit" / kname).read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8"))
+    print("wrote", HERE / "public" / "kit" / kname)
 
 # kg-steps.js: the Setup Tracker checklist (sections, steps, field names, stages, flags) for relay-worker.js, which writes
 # each venue's note for the knowledge graph. Read from SECTIONS in setup-tracker.html, so the two never drift apart.

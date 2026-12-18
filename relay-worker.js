@@ -72,7 +72,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-07.2';
+const VERSION = '2026-12-18.1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -237,7 +237,7 @@ async function authLogout(req, env, u) {
   return new Response(null, { status: 303, headers: { Location: '/login', 'Set-Cookie': 'mh_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'Cache-Control': 'no-store' } });
 }
 // pages anyone can open: the sign-in itself, the policies and security.txt
-const PUBLIC = path => path === '/login' || path === '/login.html' || path === '/intake' || path === '/intake.html' || path.startsWith('/intake/') || path.startsWith('/preview/') || path.startsWith('/legal') || path.startsWith('/.well-known/') || path === '/favicon.ico' || path === '/robots.txt';
+const PUBLIC = path => path === '/login' || path === '/login.html' || path === '/intake' || path === '/intake.html' || path.startsWith('/intake/') || path.startsWith('/preview/') || path.startsWith('/kit/') || path.startsWith('/legal') || path.startsWith('/.well-known/') || path === '/favicon.ico' || path === '/robots.txt';
 const nameOf = email => email.split('@')[0].split(/[._-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 /* ---------- shared records (D1) ---------- */
@@ -705,7 +705,7 @@ async function claude(req, env, user) {
    (when each team member last looked at a link's answers, so the site can say which sent-in forms are new to them). */
 const INTAKE_DAYS = 30, INBOX_DAYS = 60, FILE_MAX = 15e6, TOKEN_MAX_BYTES = 60e6, TOKEN_MAX_FILES = 40, CHUNK = 900000;
 const INTAKE_TYPES = /^(application\/pdf|image\/(jpeg|png|webp|gif|heic|heif)|text\/(csv|plain)|application\/vnd\.openxmlformats-officedocument\.(spreadsheetml\.sheet|wordprocessingml\.document)|application\/vnd\.ms-excel)$/;
-const FILE_KINDS = ['menu', 'logo', 'layout', 'staff', 'other'];
+const FILE_KINDS = ['menu', 'logo', 'photo', 'layout', 'staff', 'other'];
 let ITABLES = false;
 async function intakeTables(env) {
   if (ITABLES) return;
@@ -720,7 +720,7 @@ async function intakeTables(env) {
   // the venue portal (added 2026-11-20): what the team has published for the venue to see, and the venue's sign-offs
   // revisions (2026-11-26): page layouts the venue edited and sent back from the portal, newest last
   // kds_revisions (2026-12-07): KDS routings the venue edited and sent back, newest last
-  for (const col of ['portal TEXT', 'approvals TEXT', 'approved_at INTEGER', 'revisions TEXT', 'kds_revisions TEXT'])
+  for (const col of ['portal TEXT', 'approvals TEXT', 'approved_at INTEGER', 'revisions TEXT', 'kds_revisions TEXT', 'menu_revisions TEXT'])
     await env.DB.prepare('ALTER TABLE intake ADD COLUMN ' + col).run().catch(() => {});
   ITABLES = true;
 }
@@ -729,7 +729,90 @@ async function intakeTables(env) {
    link; the venue sees it at /intake/<token> and signs off the menu, the page plan and go-live with a name and a note,
    or asks for changes. A sign-off records which published version it was for (ver), so a later publish shows as
    "changed since you approved". Up to 40 sign-offs are kept per link, newest last. */
-const PORTAL_MAX = 400000, SIGNOFFS = ['menu', 'plan', 'kds', 'golive'];
+const PORTAL_MAX = 900000, SIGNOFFS = ['menu', 'plan', 'kds', 'golive'];
+/* ---------- customer links (2026-12-18): the team chooses what a venue's link shows, and the venue can edit the menu ----------
+   portal.blocks = which blocks the venue sees, in order (no blocks = everything, as before). Other optional parts:
+   needs [{id,t}] (what we need from the venue), dates {install,training,golive}, help {name,phone,email} (the contact card),
+   preview {ver,at,brand,menu,layout,secs} (the pack the till and online store previews are drawn from).
+   The venue sends menu edits as a revision (menu_revisions): [{k: product name, name, desc, price, sizes: {label: price}, hide}]. */
+const BLOCKS = ['welcome', 'progress', 'needs', 'form_biz', 'form_contact', 'form_menu', 'form_look', 'form_staff', 'form_more', 'preview_till', 'preview_store', 'editor', 'layout', 'kds', 'signoffs', 'guides', 'contact'];
+const EDIT_MAX = 600;
+const cStr = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
+const cNum = v => { v = Math.round(+v * 100) / 100; return Number.isFinite(v) && v >= 0 && v <= 9999.99 ? v : null; };
+const cHex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toLowerCase() : d;
+const cleanBlocks = a => Array.isArray(a) ? [...new Set(a.map(String).filter(x => BLOCKS.includes(x)))] : null;
+const cleanNeeds = a => (Array.isArray(a) ? a : []).slice(0, 30).filter(x => x && typeof x === 'object' && cStr(x.t, 200)).map((x, i) => ({ id: cStr(x.id, 24) || 'n' + i, t: cStr(x.t, 200) }));
+const cleanDates = d => ({ install: cStr(d && d.install, 40), training: cStr(d && d.training, 40), golive: cStr(d && d.golive, 40) });
+const cleanHelp = h => ({ name: cStr(h && h.name, 80), phone: cStr(h && h.phone, 40), email: cStr(h && h.email, 120) });
+const cImg = (v, max) => typeof v === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= max ? v : '';
+function cleanPreview(p) {
+  if (!p || typeof p !== 'object' || !p.menu || !Array.isArray(p.menu.products)) return null;
+  const b = p.brand || {};
+  const brand = { name: cStr(b.name, 80), address: cStr(b.address, 160), primary: cHex(b.primary, '#673ab6'), contrast: b.contrast === 'black' ? 'black' : 'white', logo: cImg(b.logo, 120000), banner: cImg(b.banner, 200000) };
+  const groups = (Array.isArray(p.menu.groups) ? p.menu.groups : []).slice(0, 60).filter(g => g && typeof g === 'object').map(g => ({
+    name: cStr(g.name, 80), req: !!g.req, max: Math.max(0, Math.min(99, Math.round(+g.max) || 0)),
+    mods: (Array.isArray(g.mods) ? g.mods : []).slice(0, 80).filter(m => m && typeof m === 'object').map(m => ({ n: cStr(m.n, 100), p: cNum(m.p) || 0 })) }));
+  const products = p.menu.products.slice(0, 600).filter(x => x && typeof x === 'object' && cStr(x.name, 120)).map(x => ({
+    name: cStr(x.name, 120), cat: cStr(x.cat, 80), desc: cStr(x.desc, 600), price: cNum(x.price) || 0, hide: !!x.hide,
+    sizes: (Array.isArray(x.sizes) ? x.sizes : []).slice(0, 12).filter(s => s && typeof s === 'object').map(s => ({ n: cStr(s.n, 60), p: cNum(s.p) || 0 })),
+    mg: (Array.isArray(x.mg) ? x.mg : []).slice(0, 12).map(i => Math.round(+i)).filter(i => i >= 0 && i < groups.length) }));
+  const lay = p.layout && Array.isArray(p.layout.pages) ? p.layout.pages.slice(0, 20).filter(g => g && typeof g === 'object').map(g => ({
+    id: cStr(g.id, 24) || 'p', name: cStr(g.name, 80) || 'Page', parent: g.parent ? cStr(g.parent, 24) : null, c: cHex(g.c, '#673ab6'),
+    cells: (Array.isArray(g.cells) ? g.cells : []).slice(0, 216).map(c => {
+      if (!c || typeof c !== 'object') return null;
+      if (c.t === 'a') return { t: 'a' };
+      if (c.t === 'b') return { t: 'b' };
+      if (c.t === 'l') return { t: 'l', to: cStr(c.to, 24), n: cStr(c.n, 80), c: cHex(c.c, '#009688') };
+      if (c.t === 'i') return { t: 'i', p: cStr(c.p, 120), n: cStr(c.n, 80), c: cHex(c.c, '#673ab6') };
+      return null; }) })) : null;
+  const secs = (Array.isArray(p.secs) ? p.secs : []).slice(0, 20).filter(s => s && typeof s === 'object' && cStr(s.name, 80)).map(s => ({ name: cStr(s.name, 80), items: (Array.isArray(s.items) ? s.items : []).slice(0, 300).map(i => cStr(i, 120)).filter(Boolean) }));
+  return { brand, menu: { products, groups }, layout: lay ? { pages: lay } : null, secs };
+}
+// the venue's menu edits, rebuilt field by field
+function cleanEdits(a) {
+  const out = [];
+  for (const e of (Array.isArray(a) ? a : []).slice(0, EDIT_MAX)) {
+    if (!e || typeof e !== 'object') continue;
+    const k = cStr(e.k, 120); if (!k) continue;
+    const o = { k };
+    if (e.name != null && cStr(e.name, 100)) o.name = cStr(e.name, 100);
+    if (e.desc != null) o.desc = cStr(e.desc, 400);
+    if (e.price != null && cNum(e.price) != null) o.price = cNum(e.price);
+    if (e.sizes && typeof e.sizes === 'object' && !Array.isArray(e.sizes)) { const s = {}; for (const [l, v] of Object.entries(e.sizes).slice(0, 12)) if (cStr(l, 60) && cNum(v) != null) s[cStr(l, 60)] = cNum(v); if (Object.keys(s).length) o.sizes = s; }
+    if (e.hide === true) o.hide = true;
+    if (Object.keys(o).length > 1) out.push(o);
+  }
+  return out;
+}
+// what a venue may see when the team ticked only some blocks: everything not ticked is removed before it leaves the server
+function filterPortal(P) {
+  if (!P || !Array.isArray(P.blocks)) return P;
+  const has = (...ids) => ids.some(i => P.blocks.includes(i)), out = Object.assign({}, P);
+  if (!has('layout')) delete out.plan;
+  if (!has('kds')) delete out.kds;
+  if (!has('signoffs')) { delete out.menu; delete out.golive; }
+  if (!has('preview_till', 'preview_store', 'editor')) delete out.preview;
+  if (!has('progress')) { for (const k of ['stage', 'stages', 'stageName', 'progress', 'steps']) delete out[k]; }
+  if (!has('welcome')) { delete out.dates; delete out.goliveDate; delete out.training; }
+  if (!has('needs')) delete out.needs;
+  if (!has('contact')) delete out.help;
+  return out;
+}
+const applyEditsTo = (pre, edits) => {
+  const pm = pre.menu.products, byK = new Map(pm.map(p => [p.name, p]));
+  for (const e of edits) {
+    const p = byK.get(e.k); if (!p) continue;
+    if (e.hide) p.hide = true;
+    if (e.desc != null) p.desc = e.desc;
+    if (e.price != null) p.price = e.price;
+    if (e.sizes) for (const s of p.sizes) if (e.sizes[s.n] != null) s.p = e.sizes[s.n];
+    if (e.name && e.name !== p.name) {
+      const old = p.name; p.name = e.name; byK.delete(old); byK.set(e.name, p);
+      for (const s of pre.secs || []) s.items = s.items.map(i => i === old ? e.name : i);
+      for (const g of (pre.layout && pre.layout.pages) || []) for (const c of g.cells) if (c && c.t === 'i' && c.p === old) { c.p = e.name; c.n = e.name.toUpperCase().slice(0, 80); }
+    }
+  }
+};
 const jsonOr = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const TOKEN = /^[A-Za-z0-9_-]{24}$/;
@@ -781,7 +864,7 @@ async function intakeStaff(path, req, env, user, q, u) {
     const seen = await DB.prepare('SELECT seen_at FROM intake_seen WHERE email = ?1 AND token = ?2').bind(user.email, r.token).first();
     return api({ link: { token: r.token, url: linkOf(u, r.token), createdAt: r.created_at, createdBy: r.created_by, expires: r.expires, live: liveLink(r), revoked: !!r.revoked,
       submittedAt: r.submitted_at, submits: r.submits, seenAt: seen ? seen.seen_at : null, data, files: await filesOf(env, r.token),
-      portal: jsonOr(r.portal, null), approvals: jsonOr(r.approvals, {}), approvedAt: r.approved_at || null, revisions: jsonOr(r.revisions, []), kdsRevisions: jsonOr(r.kds_revisions, []) } });
+      portal: jsonOr(r.portal, null), approvals: jsonOr(r.approvals, {}), approvedAt: r.approved_at || null, revisions: jsonOr(r.revisions, []), kdsRevisions: jsonOr(r.kds_revisions, []), menuRevisions: jsonOr(r.menu_revisions, []) } });
   }
   // every venue's sent-in form from the last INBOX_DAYS, newest first, and whether this person has looked at it since
   // it was last sent. The site's bell and the Setup Tracker use it; only people with the Setup Tracker get any.
@@ -865,6 +948,54 @@ async function intakeStaff(path, req, env, user, q, u) {
     await DB.prepare('UPDATE intake SET portal = ?2 WHERE token = ?1').bind(r.token, json).run();
     return api({ ok: true, ver: p.kds.ver });
   }
+  // customer links: which blocks a venue's link shows, and the lists and cards inside them: {venue, blocks, needs, dates, help}
+  if (path === 'config') {
+    const venue = String(b.venue || '').slice(0, 200), blocks = cleanBlocks(b.blocks);
+    if (!venue) return api({ error: 'Pick a venue first.' }, 400);
+    if (blocks && !blocks.length) return api({ error: 'Tick at least one block for the venue to see.' }, 400);
+    const r = await DB.prepare('SELECT token, portal, revoked, expires FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
+    if (!r || !liveLink(r)) return api({ error: 'This venue has no live link. Make one first.' }, 409);
+    const p = Object.assign({}, jsonOr(r.portal, {}) || {});
+    if (blocks) p.blocks = blocks;
+    if (b.needs !== undefined) p.needs = cleanNeeds(b.needs);
+    if (b.dates !== undefined) p.dates = cleanDates(b.dates);
+    if (b.help !== undefined) p.help = cleanHelp(b.help);
+    if (!p.at) p.at = now;
+    const json = JSON.stringify(p);
+    if (json.length > PORTAL_MAX) return api({ error: 'That is too much to send.' }, 413);
+    await DB.batch([DB.prepare('UPDATE intake SET portal = ?2 WHERE token = ?1').bind(r.token, json), log(env, user.email, 'admin', 'Changed what the link shows for ' + venue)]);
+    return api({ ok: true, blocks: p.blocks || null });
+  }
+  // the pack the previews are drawn from: {venue, preview}
+  if (path === 'preview') {
+    const venue = String(b.venue || '').slice(0, 200), body = cleanPreview(b.preview);
+    if (!venue || !body) return api({ error: 'Build the preview pack first (menu and groups).' }, 400);
+    const r = await DB.prepare('SELECT token, portal, revoked, expires FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
+    if (!r || !liveLink(r)) return api({ error: 'This venue has no live link. Make one first.' }, 409);
+    const old = jsonOr(r.portal, {}) || {}, was = old.preview || {}, sig = JSON.stringify(body);
+    const p = Object.assign({}, old, { preview: Object.assign({}, body, { ver: was.sig === sig ? (was.ver || 1) : (was.ver || 0) + 1, sig, at: now }) });
+    if (!p.at) p.at = now;
+    const json = JSON.stringify(p);
+    if (json.length > PORTAL_MAX) return api({ error: 'That pack is too big (' + Math.round(json.length / 1000) + ' KB, limit ' + PORTAL_MAX / 1000 + ' KB). Use smaller logo and banner pictures.' }, 413);
+    await DB.prepare('UPDATE intake SET portal = ?2 WHERE token = ?1').bind(r.token, json).run();
+    return api({ ok: true, ver: p.preview.ver, bytes: json.length });
+  }
+  // the team accepts one of the venue's menu revisions into the preview: {venue, index}
+  if (path === 'apply-edits') {
+    const venue = String(b.venue || '').slice(0, 200), at = Math.round(+b.index);
+    const r = await DB.prepare('SELECT token, portal, menu_revisions, revoked, expires FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
+    if (!r) return api({ error: 'No link for this venue.' }, 409);
+    const revs = jsonOr(r.menu_revisions, []) || [], rev = revs[at], p = jsonOr(r.portal, null);
+    if (!rev) return api({ error: 'That change is no longer there.' }, 404);
+    if (!p || !p.preview) return api({ error: 'There is no preview pack to change.' }, 409);
+    applyEditsTo(p.preview, rev.edits || []);
+    p.preview.ver = (p.preview.ver || 1) + 1; p.preview.at = now; p.preview.sig = JSON.stringify(p.preview.menu);
+    const json = JSON.stringify(p);
+    if (json.length > PORTAL_MAX) return api({ error: 'The preview is too big to change.' }, 413);
+    revs[at] = Object.assign({}, rev, { applied: now, appliedBy: user.name || user.email });
+    await DB.batch([DB.prepare('UPDATE intake SET portal = ?2, menu_revisions = ?3 WHERE token = ?1').bind(r.token, json, JSON.stringify(revs)), log(env, user.email, 'admin', 'Applied a menu change from the venue to the preview for ' + venue)]);
+    return api({ ok: true, ver: p.preview.ver });
+  }
   // publish what the venue sees on its portal: {token, portal: {stage, stages, golive, training, progress, menu, plan, contact}}
   if (path === 'publish') {
     const token = String(b.token || '');
@@ -876,6 +1007,8 @@ async function intakeStaff(path, req, env, user, q, u) {
     // the page plan comes from the Page Planner (intake/plan), so publishing from the tracker keeps it
     if (!p.plan && old.plan) p.plan = old.plan;
     if (!p.kds && old.kds) p.kds = old.kds;// and the KDS routing comes from the KDS routing tool (intake/kds)
+    // the Customer links page owns these, so publishing from the Setup Tracker must not wipe them
+    for (const k of ['blocks', 'needs', 'dates', 'help', 'preview']) if (p[k] === undefined && old[k] !== undefined) p[k] = old[k];
     // each part keeps a version number that goes up when its content changes, so sign-offs can tell they're out of date
     for (const k of SIGNOFFS) {
       const sig = JSON.stringify((p[k] && p[k].body) || null), was = old[k] || {};
@@ -918,6 +1051,27 @@ async function reviseKds(b, r, token, env, now) {
   return api({ ok: true, approvals: ap, revision: rev });
 }
 
+// the venue sends back menu edits from the editor: {what: 'menu', name, note, edits}. Kept (newest REV_MAX) and logged as
+// "asked for changes" on the menu part, so the team's bell and the Customer links page show it.
+async function reviseMenu(b, r, token, env, now) {
+  const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 100), note = String(b.note || '').slice(0, 2000), edits = cleanEdits(b.edits);
+  if (!name) return api({ error: 'Type your name to send your changes.' }, 400);
+  if (!edits.length) return api({ error: 'Change something in the menu first.' }, 400);
+  const portal = jsonOr(r.portal, null);
+  if (!portal || !portal.preview) return api({ error: 'There’s no menu here to change yet.' }, 409);
+  if (Array.isArray(portal.blocks) && !portal.blocks.includes('editor')) return api({ error: 'The menu editor is not turned on for this link.' }, 403);
+  const ap = jsonOr(r.approvals, {}) || {}, hist = Array.isArray(ap.history) ? ap.history : [];
+  if (hist.length >= 200) return api({ error: 'This link has had too many sign-offs. Ask your Oolio contact for a new one.' }, 429);
+  const ver = portal.preview.ver || 1, rev = { name, note, at: now, ver, edits };
+  const revs = (jsonOr(r.menu_revisions, []) || []).concat([rev]).slice(-REV_MAX);
+  while (revs.length > 1 && JSON.stringify(revs).length > REV_BYTES) revs.shift();
+  if (JSON.stringify(revs).length > REV_BYTES) return api({ error: 'Those changes are too big to send. Send fewer at a time.' }, 413);
+  const entry = { what: 'menu', decision: 'changes', name, note: note.trim() || 'Sent back ' + edits.length + ' menu change' + (edits.length === 1 ? '' : 's') + '.', at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
+  ap.menu = entry; ap.history = hist.concat([entry]).slice(-40);
+  await env.DB.prepare('UPDATE intake SET approvals = ?2, approved_at = ?3, menu_revisions = ?4 WHERE token = ?1').bind(token, JSON.stringify(ap), now, JSON.stringify(revs)).run();
+  return api({ ok: true, approvals: ap, revision: rev });
+}
+
 // the customer's side (no sign-in; the link is the key)
 async function intakePublic(rest, req, env) {
   await intakeTables(env);
@@ -931,12 +1085,13 @@ async function intakePublic(rest, req, env) {
   if (req.method === 'POST' && origin && new URL(origin).host !== new URL(req.url).host) return api({ error: 'Not allowed from another site.' }, 403);
   if (!action && req.method === 'GET') {
     let data = null; try { data = r.data ? JSON.parse(r.data) : null; } catch (e) { }
-    const portal = jsonOr(r.portal, null);
-    if (portal) { delete portal.by; for (const k of SIGNOFFS) if (portal[k]) delete portal[k].sig; }
+    let portal = jsonOr(r.portal, null);
+    if (portal) { delete portal.by; for (const k of SIGNOFFS) if (portal[k]) delete portal[k].sig; if (portal.preview) delete portal.preview.sig; portal = filterPortal(portal); }
+    const blocks = portal && Array.isArray(portal.blocks) ? portal.blocks : null, has = id => !blocks || blocks.includes(id);
     // the venue's own newest revision of the page layout, so their edits are still there when they come back
-    const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null, krevs = jsonOr(r.kds_revisions, []) || [];
-    return api({ kdsRevision: krevs[krevs.length - 1] || null, venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
-      portal, approvals: jsonOr(r.approvals, {}), revision: last, guides: await guidesForVenue(env, r.venue) });
+    const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null, krevs = jsonOr(r.kds_revisions, []) || [], mrevs = jsonOr(r.menu_revisions, []) || [];
+    return api({ kdsRevision: has('kds') ? krevs[krevs.length - 1] || null : null, menuRevision: has('editor') ? mrevs[mrevs.length - 1] || null : null, venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
+      portal, approvals: jsonOr(r.approvals, {}), revision: has('layout') ? last : null, guides: has('guides') ? await guidesForVenue(env, r.venue) : [] });
   }
   // a picture in one of the guides this venue can see (Guides tab, "Venues can see this")
   if (action === 'guide-img' && req.method === 'GET') {
@@ -1002,6 +1157,7 @@ async function intakePublic(rest, req, env) {
   if (action === 'revise') {
     const b = await req.json().catch(() => ({}));
     if (b.what === 'kds') return reviseKds(b, r, token, env, now);
+    if (b.what === 'menu') return reviseMenu(b, r, token, env, now);
     const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 100), note = String(b.note || '').slice(0, 2000), layout = cleanLayout(b.layout);
     if (!name) return api({ error: 'Type your name to send your changes.' }, 400);
     if (!layout) return api({ error: 'Your changes couldn’t be read. Try again.' }, 400);
@@ -1420,7 +1576,7 @@ async function handle(req, env) {
     if (/^\/knowledge(\.html)?\/?$/.test(u.pathname) && !canKnow(viewer))
       return new Response('<!DOCTYPE html><meta charset="utf-8"><title>Not allowed · Menu Hauler</title><p style="font:16px system-ui;padding:24px">This page isn’t available on your account. <a href="/">Back to Menu Hauler</a></p>', { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     // customer previews (public/preview/<private folder>/): open to anyone with the link, never listed by search engines
-    if (u.pathname.startsWith('/preview/') && env.ASSETS) {
+    if ((u.pathname.startsWith('/preview/') || u.pathname.startsWith('/kit/')) && env.ASSETS) {
       const r = await env.ASSETS.fetch(req), h = new Headers(r.headers);
       h.set('X-Robots-Tag', 'noindex, nofollow');
       return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });

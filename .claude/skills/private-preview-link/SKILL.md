@@ -5,7 +5,9 @@ description: Put a customer-facing page on the Menu Hauler site at a private, ha
 
 # Private preview link
 
-How it works (already built in `relay-worker.js`, 18 Dec 2026):
+**Since 2026-12-18 prefer Customer links (`/links`):** a venue's normal link (`/intake/<token>`) can now show the till and online-store previews and a menu editor, chosen per venue by the team, with nothing the team did not tick sent to the browser (`filterPortal` in `relay-worker.js`). The previews are the generic kit pages `public/kit/pos.html` and `public/kit/store.html` (source `kit/`), which read the venue's saved pack from the public link API (`?t=<token>`), so no per-venue files are needed. Use the `/preview/<folder>` route below only for a one-off static page.
+
+How the static route works (already built in `relay-worker.js`, 18 Dec 2026):
 - `PUBLIC` lets `/preview/*` through without a session; the final asset branch fetches the file and adds `X-Robots-Tag: noindex, nofollow`.
 - Files live in `public/preview/<venue>-<random>/` (`index.html` landing page, plus one file per preview, for example `pos.html`, `store.html`). The folder name is the secret: 12 random hex characters (`secrets.token_hex(6)`). Everything under `/preview/` is public, so **never put a page there that has anything private**, and never use a guessable folder name.
 - Each page carries `<meta name="robots" content="noindex,nofollow">` and a small fixed "All previews" link (landing page: `/preview/<folder>/`). Use absolute links (`/preview/<folder>/pos`); the asset server serves `pos.html` at `/pos`.

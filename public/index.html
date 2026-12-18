@@ -142,6 +142,8 @@ function applyAccess(m){ME_NOW=m;window.MH_ME=m;const ok=t=>!m.tools||m.tools.in
   if(m.admin){const f=document.querySelector('.lx-foot .hosted-only');if(f&&!f.querySelector('a[href="/admin"]')){const a=document.createElement('a');a.href='/admin';a.innerHTML=(window.mhIcon?window.mhIcon('shield-check'):'')+'Admin';f.prepend(a,' · ')}}
   // the Page Planner (/planner) and the knowledge graph (/knowledge) are their own pages, open to everyone signed in
   if(m.knowledge){const nav=document.querySelector('.lx-tab')&&document.querySelector('.lx-tab').parentElement;if(nav&&!nav.querySelector('a[href="/knowledge"]')){const a=document.createElement('a');a.className='lx-tab';a.href='/knowledge';a.style.textDecoration='none';a.innerHTML=(window.mhIcon?window.mhIcon('share-2'):'')+'<span>Knowledge</span>';nav.append(a)}}
+  // Customer links (/links): what each venue's private link shows, for people who use the Setup Tracker
+  if(ok('setup')){const nav=document.querySelector('.lx-tab')&&document.querySelector('.lx-tab').parentElement;if(nav&&!nav.querySelector('a[href="/links"]')){const a=document.createElement('a');a.className='lx-tab';a.href='/links';a.style.textDecoration='none';a.innerHTML=(window.mhIcon?window.mhIcon('send'):'')+'<span>Customer links</span>';nav.append(a)}}
   // the launcher's Page Planner tab (a menu: Page Planner for an import file, Photo Grid at /planner#photo for a back-office photo)
   if(m.planner){const t=document.getElementById('lx-pltools');if(t)t.hidden=false}
   if(m.canEdit===false){const b=document.createElement('div');b.className='oh-banner';b.style.background='var(--accent)';b.innerHTML=(window.mhIcon?window.mhIcon('eye'):'')+'<span>Your access is view-only: you can look at venues but not change them.</span>';document.body.prepend(b)}
@@ -6994,7 +6996,7 @@ async function goLivePack(id){const o=ORGS[id];if(!o)return;flash('Making the go
    One link per venue for its owner to fill in business details, contacts, hours, the staff list, and upload menus,
    logo and floor plans. The answers fill in what's still empty here, and files open straight in the right tool. */
 const INTAKE={};
-const KIND={menu:'Menu',logo:'Logo',layout:'Floor plan or photo',staff:'Staff list',other:'Other'};
+const KIND={menu:'Menu',logo:'Logo',photo:'Food photo',layout:'Floor plan or photo',staff:'Staff list',other:'Other'};
 async function intakeLoad(id,force){if(!window.OOLIO_HOSTED||!id)return;const S=INTAKE[id];if(S&&(S.busy||(!force&&Date.now()-S.t<60000)))return;
   INTAKE[id]=Object.assign(S||{},{busy:true});
   try{const r=await fetch('/api/intake/status?venue='+encodeURIComponent(id),{credentials:'same-origin'}),j=await r.json();INTAKE[id]={t:Date.now(),link:j.link||null}}
@@ -7038,7 +7040,7 @@ function portalHtml(o,id,L){const P=L.portal,A=L.approvals||{};
 // the answers, in the order the form asks for them ([label, value, section])
 function ikRows(d){return[['Trading name',d.trading,'biz'],['Legal name',d.legal,'biz'],['ABN',d.abn,'biz'],['Address',d.address,'biz'],['Phone',d.phone,'biz'],['Email',d.email,'biz'],['Website',d.website,'biz'],
   ['Name',d.cname,'contact'],['Role',d.crole,'contact'],['Mobile',d.cmobile,'contact'],['Email',d.cemail,'contact'],
-  ['Go-live date',d.golive?fmtDate(d.golive):'','open'],['Opening hours',d.hours,'open'],['Stations and printers',d.stations,'setup'],['Menu notes',d.menunotes,'setup'],['Staff',d.staff,'staff'],['Anything else',d.notes,'notes']]}
+  ['Go-live date',d.golive?fmtDate(d.golive):'','open'],['Opening hours',d.hours,'open'],['Stations and printers',d.stations,'setup'],['Menu notes',d.menunotes,'setup'],['Brand colours',d.brand,'setup'],['Staff',d.staff,'staff'],['Anything else',d.notes,'notes']]}
 const people=n=>n===1?'1 person':n+' people';
 const sentAt=t=>(new Date(t).toDateString()===new Date().toDateString()?'today at ':'on ')+when(t);
 const ikUnseen=L=>!!(L&&L.submittedAt&&(!L.seenAt||L.seenAt<L.submittedAt));
