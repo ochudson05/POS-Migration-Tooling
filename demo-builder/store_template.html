@@ -2,35 +2,37 @@
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Coolangatta Pizzeria - online store preview</title>
-<meta name="claude:search" content="A demo online ordering page for a pizzeria in a dark theme. Browse menu sections as cards with a photo slot, choose pickup or delivery, pick sizes and extras in an item sheet, add to an order and go through a pretend checkout to a confirmation. Dark grey screen with one accent colour. Also known as an online ordering demo or takeaway menu.">
+<meta name="claude:search" content="A demo online ordering page for a pizzeria in a dark theme. Browse menu sections as cards with a photo slot, choose pickup or delivery and a time, pick sizes and extras in an item sheet with radio and tick options, add to a side cart and go through a pretend checkout to a confirmation. Dark grey screen with one accent colour. Also known as an online ordering demo or takeaway menu.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--primary:#673ab6;--primary-contrast:white;--e0:#121212;--e1:#1e1e1e;--e2:#2c2b2d;--bd:#333;--bd-m:rgba(255,255,255,.06);--t:#e5e5e5;--tb:#cccccc;--tl:#a6a6a6;--r:4px}
+:root{--primary:#673ab6;--primary-contrast:white;--e0:#121212;--e1:#1e1e1e;--e2:#2c2b2d;--bd:#333;--bd2:#222;--bd-m:rgba(255,255,255,.06);--t:#e5e5e5;--tb:#ccc;--tl:#a6a6a6;--r:4px;--tint:color-mix(in srgb,var(--primary) 15%,#0a0a0a)}
 *{box-sizing:border-box}
-html,body{margin:0}html{color-scheme:dark}
+html{color-scheme:dark}
+html,body{margin:0}
 body{background:var(--e0);color:#fff;font:400 14px Inter,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 p{margin:0}
+svg{flex:none}
 .wrap{max-width:1014px;margin:0 auto}
 .banner{height:240px;position:relative;background:var(--e1) center/cover no-repeat;display:grid;place-items:center;overflow:hidden}
+.banner.logo{background:var(--primary)}
 .banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner.logo img{position:static;width:200px;height:60px;object-fit:contain}
 .banner h1{position:relative;margin:0;font-size:18px;font-weight:700;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.6)}
 .row1{display:flex;align-items:center;gap:8px;padding:12px}
-.sel{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:.667px solid var(--bd);border-radius:8px;background:var(--e0);white-space:nowrap}
-.sel .dot{width:6px;height:6px;border-radius:50%;background:#4caf50}
-.sel.grow{flex:1;min-width:0;color:var(--tl);justify-content:space-between}
+.pill{display:flex;align-items:center;gap:8px;height:41px;padding:10px 14px;border:.667px solid var(--bd);border-radius:8px;background:var(--e0);white-space:nowrap;font-weight:500;color:var(--t);line-height:20px}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:#4caf50}
 .sq{width:42px;height:42px;display:grid;place-items:center;border:.667px solid var(--bd);border-radius:8px;background:var(--e0);margin-left:auto}
-.menupill{margin:0 12px 8px;display:inline-block;text-align:left;background:var(--e2);color:var(--t);border-radius:8px;padding:10px 16px;font-weight:500;line-height:20px;min-width:200px}
-.menupill small{display:block;color:var(--tl);font-size:12px;font-weight:400;line-height:16px}
-.navrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:.667px solid var(--bd);border-bottom:.667px solid var(--bd);position:sticky;top:0;background:var(--e0);z-index:3}
+.navrow{display:flex;align-items:center;gap:16px;padding:8px 12px;border-top:.667px solid var(--bd);border-bottom:.667px solid var(--bd);position:sticky;top:0;background:var(--e0);z-index:3}
 .navrow nav{flex:1;display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
 .navrow a{height:42px;padding:0 12px;display:flex;align-items:center;white-space:nowrap;color:var(--tl);font-weight:500;line-height:20px;text-decoration:none;border-radius:8px;cursor:pointer}
-.navrow a.on{background:var(--e2);color:var(--t)}
-.sq.s{height:41px;width:49px}
+.navrow a.on{background:var(--tint);color:var(--t)}
+.sq.s{height:41px;width:49px;margin:0}
 .sec{padding:12px}
 .sec h2{margin:30px 0 14px;padding:0 24px;font-size:18px;font-weight:600;line-height:26px;color:var(--t)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.card{display:flex;text-align:left;background:var(--e0);border:.667px solid var(--bd);border-radius:8px;overflow:hidden;min-width:0;min-height:139px}
+.card{position:relative;display:flex;text-align:left;background:var(--e0);border:.667px solid var(--bd);border-radius:8px;overflow:hidden;min-width:0;min-height:139px}
+.card:focus-visible,.card:hover{border-color:color-mix(in srgb,var(--primary) 35%,#333)}
 .ph{width:138px;height:138px;flex:none;background:var(--e1);display:grid;place-items:center;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph svg{opacity:.25}
@@ -38,11 +40,17 @@ p{margin:0}
 .ct .n{font-size:16px;font-weight:500;line-height:22px;color:var(--t)}
 .ct .d{font-size:13px;font-weight:500;line-height:18px;color:var(--tl);margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ct .p{margin-top:auto;padding-top:8px;font-size:14px;font-weight:500;line-height:20px;color:var(--t)}
+.qb{position:absolute;top:12px;right:12px;min-width:24px;height:24px;padding:0 6px;border-radius:4px;background:#000;color:#fff;font-weight:600;font-size:13px;display:grid;place-items:center}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.ph{width:110px}.row1{flex-wrap:wrap}}
 .demo{background:var(--e2);color:var(--tl);text-align:center;font-size:12px;padding:6px}
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
 .veil.on{display:flex}
-.sheet{width:100%;max-width:400px;max-height:92vh;background:var(--e0);border-radius:var(--r);box-shadow:0 0 6px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;border:.667px solid var(--bd)}
+.veil.dr{align-items:stretch;justify-content:flex-end;padding:0}
+.sheet{width:100%;max-width:400px;max-height:92vh;background:var(--e0);border-radius:var(--r);box-shadow:0 0 6px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden}
+.drawer{width:100%;max-width:400px;height:100%;background:var(--e0);box-shadow:0 0 6px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden}
+.drawer .top{height:52px;flex:none;display:grid;place-items:center;font-size:16px;font-weight:600;line-height:22px;color:var(--t);position:relative;border-bottom:.667px solid var(--bd)}
+.drawer .top button{position:absolute;left:12px;top:8px;width:36px;height:36px;display:grid;place-items:center}
+.drawer .scr{flex:1;overflow:auto}
 .sheet .im{height:300px;background:var(--e1);position:relative;flex:none;display:grid;place-items:center}
 .sheet .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sheet .im svg{opacity:.25}
@@ -52,120 +60,174 @@ p{margin:0}
 .hd h2{margin:0 0 4px;font-size:18px;font-weight:600;line-height:26px;color:var(--t)}
 .hd .d{font-size:14px;font-weight:500;line-height:20px;color:var(--tl)}
 .hd .p{margin-top:12px;font-size:14px;font-weight:600;line-height:20px;color:var(--t)}
-.g{padding:0 24px 16px}
-.g h3{margin:0 0 8px;font-size:14px;font-weight:600;line-height:20px;color:var(--t);display:flex;justify-content:space-between}
-.g h3 span{font-size:12px;font-weight:500;color:var(--tl)}
-.o{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 12px;margin-bottom:6px;border:.667px solid var(--bd);border-radius:var(--r);background:var(--e0);color:var(--t);font-weight:500;text-align:left}
-.o.on{border-color:var(--primary);outline:2px solid color-mix(in srgb,var(--primary) 30%,transparent)}
-.o i{font-style:normal;color:var(--tl);font-weight:500}
-.ft{padding:12px;border-top:.667px solid var(--bd);display:flex;gap:8px;background:var(--e0)}
+.g{padding:0 12px 12px}
+.gh{display:flex;align-items:center;justify-content:space-between;background:var(--e1);border:.667px solid var(--bd2);border-radius:var(--r);padding:10px 14px}
+.gh b{display:block;font-size:14px;font-weight:500;line-height:20px;color:var(--t)}
+.gh small{display:block;font-size:12px;font-weight:500;line-height:16px;color:var(--tl)}
+.rq{background:#57211d;color:#f44336;font-size:11px;font-weight:600;border-radius:var(--r);padding:3px 6px}
+.rq.ok{background:#1a281a;color:#4caf50}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 8px;border-bottom:.667px solid var(--bd);text-align:left;color:var(--t);font-weight:500;font-size:14px;line-height:20px}
+.li .bx{width:20px;height:20px;border:1.5px solid #808080;border-radius:4px;display:grid;place-items:center}
+.li .bx.rd{border-radius:50%}
+.li.on .bx{background:var(--primary);border-color:var(--primary);color:var(--primary-contrast)}
+.li .bx svg{width:12px;height:12px;display:none}.li.on .bx svg{display:block}
+.li .nm{flex:1}
+.lm{display:block;margin:14px auto 4px;color:var(--primary);font-weight:500;line-height:28px}
+.ins{padding:24px 16px 8px}.ins b{display:block;font-size:14px;font-weight:600;color:var(--t);margin-bottom:8px}
+.ins textarea,.ta{display:block;width:100%;min-height:66px;border:.667px solid var(--bd);border-radius:var(--r);background:none;color:var(--t);font:inherit;font-weight:500;padding:12px;resize:none;margin:0}
+.ft{padding:12px;border-top:.667px solid var(--bd);display:flex;gap:8px;align-items:center;background:var(--e0);flex:none}
+.hint{flex:1;text-align:center;color:var(--tl);font-weight:500;line-height:20px}
 .b{height:44px;padding:0 14px;border-radius:var(--r);background:var(--e1);border:.667px solid var(--bd-m);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
-.b.pri{background:var(--primary);color:var(--primary-contrast);font-weight:600;border-color:transparent}
+.b.pri{background:var(--primary);color:var(--primary-contrast);border:.667px solid rgba(128,128,128,.35)}
 .b.pri:disabled,.b:disabled{opacity:.4;cursor:not-allowed}
-.b.f{flex:1}
+.b.f{flex:1;justify-content:space-between;padding:0 16px}
+.b.f i{font-style:normal;background:rgba(0,0,0,.2);border-radius:var(--r);padding:5px 8px}
+.b.full{width:100%;height:50px;justify-content:center}
+.b.sq44{width:44px;padding:0}
+.stp{display:flex;align-items:center;justify-content:space-between;width:100px;height:44px;background:var(--e1);border-radius:var(--r);padding:0 6px;flex:none;font-weight:600}
+.stp button{width:28px;height:28px;display:grid;place-items:center;color:var(--tl)}
 .dlg{width:100%;max-width:348px;background:var(--e0);border-radius:var(--r);padding:16px;border:.667px solid var(--bd)}
 .seg{display:flex;gap:2px;background:var(--e1);border-radius:var(--r);padding:4px;margin:0 0 14px}
 .seg button{flex:1;height:36px;border-radius:3px;padding:0 12px;color:#fff}
 .seg button.on{background:#fff;color:#000;font-weight:500}
-.dlg .acts .b.pri{width:100px}
 .call{display:flex;gap:10px;background:#142736;color:#2196f3;border-radius:var(--r);padding:16px;font-weight:500;line-height:20px;margin-bottom:12px}
 .fld{display:block;background:var(--e0);border:.667px solid var(--bd);border-radius:var(--r);padding:11px 14px;margin-bottom:12px}
 .fld.err{background:#3f1b19;border-color:#f44336}
 .fld span{display:block;font-size:13px;font-weight:500;line-height:16px;color:var(--tl)}
-.fld input{width:100%!important;margin:2px 0 0!important;padding:0!important;border:0!important;background:none!important;color:var(--t)!important;font-weight:500;line-height:20px;outline:none!important}
+.fld input{display:block;width:100%;margin:2px 0 0;padding:0;border:0;background:none;color:var(--t);font:inherit;font-weight:500;line-height:20px;outline:none}
 .emsg{color:#f44336;font-weight:500;margin:-4px 0 12px}
-.sch{display:flex;align-items:center;gap:10px;background:#203821;border:.667px solid var(--bd);border-radius:var(--r);padding:14px;font-weight:500;color:var(--t);margin-bottom:12px}
 .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:230px;overflow:auto;margin-bottom:6px}
 .tg button{height:44px;border-radius:var(--r);background:var(--e1);color:var(--t);font-weight:500}
 .tg button.on{background:var(--primary);color:var(--primary-contrast)}
-.warn{color:#ff9800;font-size:13px;font-weight:500;text-align:center;margin:6px 0}
 .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.acts .b{width:100px}.acts .b.pri{width:100px}
-.ln{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:14px 24px;border-bottom:.667px solid var(--bd);font-weight:500;color:var(--t)}
-.ln small{display:block;color:var(--tl);font-size:13px;line-height:18px}
-.qb{display:flex;align-items:center;gap:8px}.qb button{width:28px;height:28px;border:.667px solid var(--bd);border-radius:var(--r);background:var(--e0)}
-.sum{padding:16px 24px;color:var(--tl)}.sum div{display:flex;justify-content:space-between;padding:2px 0}.sum .t{color:var(--t);font-weight:600;font-size:16px}
-label{display:block;font-size:13px;font-weight:500;color:var(--tl);margin:14px 24px 6px}
-input,textarea,select{display:block;width:calc(100% - 48px);margin:0 24px;padding:11px 12px;border:.667px solid var(--bd);border-radius:var(--r);background:var(--e0);color:#fff;font:inherit}
-input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(--primary) 30%,transparent);border-color:var(--primary)}
-.done{text-align:center;padding:36px 24px}.done .tk{width:56px;height:56px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:grid;place-items:center;margin:0 auto 14px;font-size:28px}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px;display:none;z-index:4;background:linear-gradient(transparent,#121212 40%)}
-.bar.on{display:block}.bar button{max-width:1014px;margin:0 auto;width:100%;height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-radius:var(--r);background:var(--primary);color:var(--primary-contrast);font-weight:600}
+.acts .b{width:100px}
+.blk{background:var(--e1);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;color:var(--t);font-weight:500;line-height:20px}
+.blk small{display:block;color:var(--tl);font-size:12px;line-height:16px}
+.blk .ed{margin-left:auto;color:#3e82f0}
+.it{display:flex;justify-content:space-between;gap:12px;padding:16px;border-bottom:.667px solid var(--bd)}
+.it b{display:block;font-size:14px;font-weight:600;line-height:20px;color:var(--t)}
+.it .o{display:block;color:var(--tl);font-size:14px;line-height:18px;padding-left:18px}
+.it .pr{display:block;margin-top:6px;font-weight:500;color:var(--t);line-height:20px}
+.qs{display:flex;align-items:center;gap:6px;height:38px;width:100px;flex:none;background:var(--e1);border-radius:var(--r);padding:0 6px;justify-content:space-between;font-weight:600;color:var(--t)}
+.qs button{width:26px;height:26px;display:grid;place-items:center;color:var(--tl)}
+.qs button.rm{color:#f44336}
+.vch{display:flex;align-items:center;gap:12px;margin:0 12px;padding:10px 12px;border:.667px solid var(--primary);border-radius:var(--r);background:color-mix(in srgb,var(--primary) 14%,#1e1e1e);font-weight:600;color:var(--t);line-height:20px;width:calc(100% - 24px)}
+.vch .ic{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--primary) 20%,#1e1e1e);display:grid;place-items:center;color:var(--primary)}
+.sum{padding:16px 24px;font-weight:500}
+.sum div{display:flex;justify-content:space-between;line-height:20px;color:var(--tl);padding:2px 0}
+.sum .t{color:var(--t);font-size:16px;line-height:22px;margin-top:4px}
+.emp{text-align:center;padding:60px 24px;color:var(--tl);font-weight:500;line-height:20px}.emp b{display:block;color:var(--t);font-size:16px;font-weight:600;margin-bottom:6px}
+.ver{padding:48px 24px 24px;text-align:center}
+.ver h3{margin:14px 0 8px;font-size:16px;font-weight:700;line-height:20px;color:var(--t)}
+.ver p{font-size:14px;font-weight:500;line-height:20px;color:var(--tb)}
+.ver .fld{text-align:left;margin:28px 0 20px;display:block}
+.ver .fl{display:flex;align-items:center;gap:8px}
+.ver .fl i{font-style:normal;width:20px;height:14px;background:#00008b;border-radius:2px;flex:none}
+.ver .fl input{margin:0}
+.ver .b{width:100%;height:50px;margin-bottom:8px}
+.ver .lg{font-size:12px;font-weight:500;line-height:20px;color:var(--tl);margin-top:24px}.ver .lg a{color:#3e82f0}
+.done{text-align:center;padding:60px 24px}.done .tk{width:56px;height:56px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:grid;place-items:center;margin:0 auto 14px;font-size:28px}
+.bar{position:fixed;left:0;right:0;bottom:12px;display:none;justify-content:center;z-index:4;pointer-events:none}
+.bar.on{display:flex}.bar button{pointer-events:auto;width:292px;height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-radius:var(--r);background:var(--primary);color:var(--primary-contrast);font-weight:600;font-size:14px;text-transform:uppercase;box-shadow:0 6px 20px rgba(0,0,0,.4);border:.667px solid rgba(128,128,128,.35)}
+.bar button i{font-style:normal;background:rgba(0,0,0,.2);border-radius:4px;padding:3px 8px;margin-left:8px}
 main{padding-bottom:90px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--e2);color:var(--t);padding:10px 16px;border-radius:var(--r);font-weight:500;z-index:20;display:none}
 </style></head><body>
 <div class="demo">Preview only - orders are not sent and nothing is charged</div>
 <div class="wrap">
 <div class="banner" id="banner"><h1 id="bn">Coolangatta Pizzeria</h1></div>
-<div class="row1"><button class="sel" id="ot" onclick="typeDlg()"><span class="dot"></span><span id="otl">Pickup</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#a6a6a6" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></button><div class="sel grow"><span id="when">ASAP</span></div><button class="sq" title="Store info" onclick="info()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></div>
-<button class="menupill"><span id="mn">Online Menu</span><small>Available now</small></button>
+<div class="row1"><button class="pill" onclick="typeDlg()"><span class="dot"></span><span id="otl">Pick Up</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#a6a6a6" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></button><button class="pill" onclick="typeDlg()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="when">Now, in 10 mins</span></button><button class="sq" title="Store info" onclick="info()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></div>
 <div class="navrow"><nav id="nav"></nav><button class="sq s" title="Search the menu" onclick="srch()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></button></div>
 <main id="menu"></main>
 </div>
-<div class="bar" id="bar"><button onclick="openCart()"><span id="bc"></span><span id="bt"></span></button></div>
+<div class="bar" id="bar"><button onclick="openCart()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 11l6-6 6 6M6 19l6-6 6 6"/></svg><span>View Cart<i id="bc"></i></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 11l6-6 6 6M6 19l6-6 6 6"/></svg></button></div>
 <div class="veil" id="veil" onclick="if(event.target===this)hide()"></div>
+<div class="toast" id="toast"></div>
 <script>
 const MENU=__MENU__;
 const SECS=__SECS__;
-/* swap these for the venue's own: logo sits in the banner image, primary is the venue colour */
-const BRAND={name:"Coolangatta Pizzeria",banner:"",primary:"#673ab6",contrast:"white"};
+/* swap these for the venue's own. logo: sits on the primary colour (200x60) when there is no banner picture; primary is the venue colour (the real store sets it from the logo) */
+const BRAND={name:"Coolangatta Pizzeria",banner:"",logo:"",primary:"#673ab6",contrast:"white",address:"Shop 9/110 Marine Parade, Coolangatta QLD 4225"};
 const $=id=>document.getElementById(id);
 const money=n=>"$"+n.toFixed(2);
+const esc=s=>String(s).replace(/</g,"&lt;");
 const byName={};MENU.products.forEach((p,i)=>byName[p.name]=i);
-let cart=[],mode="Pickup",cur=null,active=0;
+let cart=[],mode="Pick Up",cur=null,active=0,when="ASAP",addr="";
 document.documentElement.style.setProperty("--primary",BRAND.primary);
 document.documentElement.style.setProperty("--primary-contrast",BRAND.contrast);
-if(BRAND.banner){$("banner").innerHTML='<img src="'+BRAND.banner+'" alt="">';}
-$("bn").textContent=BRAND.name;
+if(BRAND.banner){$("banner").innerHTML='<img src="'+BRAND.banner+'" alt="">'}
+else if(BRAND.logo){$("banner").classList.add("logo");$("banner").innerHTML='<img src="'+BRAND.logo+'" alt="'+esc(BRAND.name)+'">'}
+if($("bn"))$("bn").textContent=BRAND.name;
 const ICON='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>';
-const esc=s=>String(s).replace(/</g,"&lt;");
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>';
+const CHEV=d=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="${d==='u'?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
+const lineUnit=l=>l.unit+l.mods.reduce((a,m)=>a+m.p,0);
+const total=()=>cart.reduce((a,l)=>a+l.q*lineUnit(l),0);
+const count=()=>cart.reduce((a,l)=>a+l.q,0);
+const inCart=n=>cart.filter(l=>l.name===n).reduce((a,l)=>a+l.q,0);
+function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>e.style.display="none",2200)}
 function draw(){
- $("otl").textContent=mode;$("when").textContent=when==="ASAP"?"ASAP":when;
+ $("otl").textContent=mode;$("when").textContent=when==="ASAP"?"Now, in 10 mins":when;
  $("nav").innerHTML=SECS.map((s,i)=>`<a class="${i===active?'on':''}" onclick="go(${i})">${s.name}</a>`).join("");
  $("menu").innerHTML=SECS.map((s,i)=>`<div class="sec"><h2 id="s${i}">${s.name}</h2><div class="grid">${s.items.map(n=>card(n)).join("")}</div></div>`).join("");
- const k=cart.reduce((a,l)=>a+l.q,0);
- $("bar").classList.toggle("on",k>0);$("bc").textContent=`View order · ${k} item${k>1?'s':''}`;$("bt").textContent=money(total());
+ const k=count();$("bar").classList.toggle("on",k>0);$("bc").textContent=k;
 }
-function card(n){const p=MENU.products[byName[n]];const pr=p.sizes.length?"from "+money(Math.min(...p.sizes.map(x=>x.p))):(p.price?money(p.price):"");
- return `<button class="card" onclick="pick(${byName[n]})"><div class="ph">${p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:ICON}</div><div class="ct"><p class="n">${esc(p.name)}</p><p class="d">${esc(p.desc||"")}</p><p class="p">${pr}</p></div></button>`}
+function card(n){const p=MENU.products[byName[n]];const pr=p.sizes.length?"from "+money(Math.min(...p.sizes.map(x=>x.p))):(p.price?money(p.price):"");const q=inCart(n);
+ return `<button class="card" onclick="pick(${byName[n]})">${q?`<span class="qb">${q}</span>`:''}<div class="ph">${p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:ICON}</div><div class="ct"><p class="n">${esc(p.name)}</p><p class="d">${esc(p.desc||"")}</p><p class="p">${pr}</p></div></button>`}
 function go(i){active=i;draw();$("s"+i).scrollIntoView({behavior:"smooth",block:"start"})}
-const total=()=>cart.reduce((a,l)=>a+l.q*l.unit,0);
-function show(h){$("veil").innerHTML=h;$("veil").classList.add("on")}
+function show(h,dr){$("veil").innerHTML=h;$("veil").classList.add("on");$("veil").classList.toggle("dr",!!dr)}
 function hide(){$("veil").classList.remove("on")}
-let when="ASAP",addr="";
+/* ---- order type, time (copied from the real store's dialog) ---- */
 const SLOTS=(()=>{const a=[],d=new Date();d.setMinutes(Math.ceil((d.getMinutes()+20)/10)*10,0,0);for(let i=0;i<12;i++){a.push(d.toLocaleTimeString("en-AU",{hour:"2-digit",minute:"2-digit",hour12:true}).toUpperCase());d.setMinutes(d.getMinutes()+10)}return a})();
 function typeDlg(){let m=mode,w=when,ad=addr;
  const d=()=>{const needAd=m==="Delivery"&&!ad.trim();
- show(`<div class="dlg"><div class="seg">${["Pickup","Delivery"].map(x=>`<button class="${x===m?'on':''}" onclick="window.__m='${x}';window.__d(1)">${x}</button>`).join("")}</div>`+
+ show(`<div class="dlg"><div class="seg">${["Pick Up","Delivery"].map(x=>`<button class="${x===m?'on':''}" onclick="window.__m='${x}';window.__d()">${x}</button>`).join("")}</div>`+
  (m==="Delivery"?`<label class="fld ${needAd&&window.__tried?'err':''}" style="margin:0 0 12px"><span>Address</span><input id="ad" placeholder="Search address..." value="${esc(ad)}" oninput="window.__a(this.value)"></label>${needAd&&window.__tried?'<p class="emsg">Enter your address...</p>':''}`:`<div class="call"><span>&#9432;</span><span>Collect your order from the store.</span></div>`)+
- `<div class="fld" style="margin:0 0 12px"><span>${m} time</span><div style="font-weight:500;color:var(--t);line-height:20px">${w==="ASAP"?"As soon as possible":w}</div></div><div class="tg"><button class="${w==='ASAP'?'on':''}" onclick="window.__w('ASAP')">ASAP</button>${SLOTS.map(t=>`<button class="${w===t?'on':''}" onclick="window.__w('${t}')">${t}</button>`).join("")}</div><div class="acts"><button class="b" onclick="hide()">Dismiss</button><button class="b pri" onclick="window.__c()">Confirm</button></div></div>`)};
+ `<div class="fld" style="margin:0 0 12px"><span>${m} time</span><div style="font-weight:500;color:var(--t);line-height:20px">${w==="ASAP"?"Now, in 10 mins":w}</div></div><div class="tg"><button class="${w==='ASAP'?'on':''}" onclick="window.__w('ASAP')">Now</button>${SLOTS.map(t=>`<button class="${w===t?'on':''}" onclick="window.__w('${t}')">${t}</button>`).join("")}</div><div class="acts"><button class="b" onclick="hide()">Dismiss</button><button class="b pri" onclick="window.__c()">Confirm</button></div></div>`)};
  window.__d=()=>{m=window.__m;window.__tried=false;d()};
  window.__w=t=>{w=t;d()};window.__a=v=>{ad=v};
  window.__c=()=>{if(m==="Delivery"&&!ad.trim()){window.__tried=true;d();return}mode=m;when=w;addr=ad;hide();draw()};
  d()}
-function info(){show(`<div class="dlg"><p style="font-size:16px;font-weight:600;color:var(--t)">${BRAND.name}</p><p style="color:var(--tl);margin-top:8px;line-height:20px">Shop 9/110 Marine Parade, Coolangatta QLD 4225</p><div class="acts"><button class="b" onclick="hide()">Close</button></div></div>`)}
-function srch(){show(`<div class="dlg"><input id="q" placeholder="Search the menu" style="width:100%;margin:0" oninput="doSearch(this.value)"><div id="sr" style="margin-top:12px;max-height:50vh;overflow:auto"></div><div class="acts"><button class="b" onclick="hide()">Close</button></div></div>`);$("q").focus()}
-function doSearch(v){v=v.trim().toLowerCase();$("sr").innerHTML=v?MENU.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+p.desc).toLowerCase().includes(v)&&SECS.some(s=>s.items.includes(p.name))).slice(0,12).map(([p,i])=>`<button class="o" onclick="pick(${i})">${esc(p.name)}<i>${p.sizes.length?'from '+money(Math.min(...p.sizes.map(x=>x.p))):money(p.price)}</i></button>`).join(""):""}
-function pick(i){const p=MENU.products[i];cur={p,size:p.sizes.length?null:undefined,sel:{}};sheet()}
-function sheet(){
- const {p,size,sel}=cur;
+function info(){show(`<div class="dlg"><p style="font-size:16px;font-weight:600;color:var(--t)">${esc(BRAND.name)}</p><p style="color:var(--tl);margin-top:8px;line-height:20px">${esc(BRAND.address)}</p><div class="acts"><button class="b" onclick="hide()">Close</button></div></div>`)}
+function srch(){show(`<div class="dlg"><div class="fld" style="margin:0"><span>Search the menu</span><input id="q" placeholder="Search..." oninput="doSearch(this.value)"></div><div id="sr" style="margin-top:12px;max-height:50vh;overflow:auto"></div><div class="acts"><button class="b" onclick="hide()">Close</button></div></div>`);$("q").focus()}
+function doSearch(v){v=v.trim().toLowerCase();$("sr").innerHTML=v?MENU.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+p.desc).toLowerCase().includes(v)&&SECS.some(s=>s.items.includes(p.name))).slice(0,12).map(([p,i])=>`<button class="li" onclick="pick(${i})"><span class="nm">${esc(p.name)}</span><span>${p.sizes.length?'from '+money(Math.min(...p.sizes.map(x=>x.p))):money(p.price)}</span></button>`).join(""):""}
+/* ---- item sheet: required groups are radios, others ticks; footer asks for required options first ---- */
+function pick(i){const p=MENU.products[i];cur={p,size:p.sizes.length?null:undefined,sel:{},qty:1,more:{},note:""};sheet()}
+function sheet(keep){
+ const {p,size,sel}=cur;const scr=document.querySelector("#veil .sc");const top0=keep&&scr?scr.scrollTop:0;
  let g="";
- if(p.sizes.length)g+=`<div class="g"><h3>Size <span>Required</span></h3>${p.sizes.map((s,k)=>`<button class="o ${size===k?'on':''}" onclick="cur.size=${k};sheet()">${s.n}<i>${money(s.p)}</i></button>`).join("")}</div>`;
- p.mg.forEach(gi=>{const G=MENU.groups[gi],ch=sel[gi]||[];g+=`<div class="g"><h3>${G.name} <span>${G.req?'Required':'Optional'}${G.max?` · choose ${G.max}`:''}</span></h3>${G.mods.map((m,k)=>`<button class="o ${ch.includes(k)?'on':''}" onclick="tog(${gi},${k})">${m.n}<i>${m.p?'+'+money(m.p):''}</i></button>`).join("")}</div>`});
- show(`<div class="sheet"><div class="sc"><div class="im">${p.img?`<img src="${p.img}" alt="">`:ICON}<button class="x" onclick="hide()" aria-label="Close">&#10005;</button></div><div class="hd"><h2>${esc(p.name)}</h2><p class="d">${esc(p.desc||"")}</p><p class="p">${p.sizes.length?'from '+money(Math.min(...p.sizes.map(x=>x.p))):money(p.price)}</p></div>${g}</div><div class="ft"><button class="b pri f" ${ready()?'':'disabled'} onclick="addCur()">Add to order · ${money(price())}</button></div></div>`)}
-function tog(gi,k){const G=MENU.groups[gi];let a=cur.sel[gi]||(cur.sel[gi]=[]);if(a.includes(k))a.splice(a.indexOf(k),1);else{if(G.max===1)a.length=0;if(!G.max||a.length<G.max)a.push(k)}sheet()}
+ const row=(label,price,on,rad,fn)=>`<button class="li ${on?'on':''}" onclick="${fn}"><span class="bx ${rad?'rd':''}">${TICK}</span><span class="nm">${label}</span><span>${price}</span></button>`;
+ if(p.sizes.length)g+=`<div class="g"><div class="gh"><div><b>Size</b><small>Select 1</small></div><span class="rq ${size!==null?'ok':''}">${size!==null?'Done':'Required'}</span></div>${p.sizes.map((s,k)=>row(esc(s.n),money(s.p),size===k,true,`cur.size=${k};sheet(1)`)).join("")}</div>`;
+ p.mg.forEach(gi=>{const G=MENU.groups[gi],ch=sel[gi]||[];const lim=cur.more[gi]?G.mods.length:7;
+  const sub=G.req?(G.max===1?'Select 1':`Select ${G.max||'any'}`):`Optional – Select up to ${G.max||G.mods.length}`;
+  g+=`<div class="g"><div class="gh"><div><b>${esc(G.name)}</b><small>${sub}</small></div>${G.req?`<span class="rq ${ch.length?'ok':''}">${ch.length?'Done':'Required'}</span>`:''}</div>${G.mods.slice(0,lim).map((m,k)=>row(esc(m.n),m.p?'+'+money(m.p):'',ch.includes(k),G.max===1,`tog(${gi},${k})`)).join("")}${G.mods.length>lim?`<button class="lm" onclick="cur.more[${gi}]=1;sheet(1)">Load More</button>`:''}</div>`});
+ g+=`<div class="ins"><b>Instructions</b><textarea placeholder="Add instructions..." oninput="cur.note=this.value">${esc(cur.note)}</textarea></div>`;
+ const ok=ready();
+ show(`<div class="sheet"><div class="sc"><div class="im">${p.img?`<img src="${p.img}" alt="">`:ICON}<button class="x" onclick="hide()" aria-label="Close">&#10005;</button></div><div class="hd"><h2>${esc(p.name)}</h2><p class="d">${esc(p.desc||"")}</p><p class="p">${p.sizes.length?'from '+money(Math.min(...p.sizes.map(x=>x.p))):money(p.price)}</p></div>${g}</div><div class="ft">${ok?`<div class="stp"><button onclick="cur.qty=Math.max(1,cur.qty-1);sheet(1)">${CHEV('d')}</button><span>${cur.qty}</span><button onclick="cur.qty++;sheet(1)">${CHEV('u')}</button></div><button class="b pri f" onclick="addCur()"><span>Add to Cart</span><i>${money(price()*cur.qty)}</i></button>`:`<p class="hint">Select required options to add...</p><button class="b pri sq44" onclick="toReq()" aria-label="Go to required options"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 11l6-6 6 6M6 19l6-6 6 6"/></svg></button>`}</div></div>`);
+ const s2=document.querySelector("#veil .sc");if(s2)s2.scrollTop=top0}
+function toReq(){const r=[...document.querySelectorAll("#veil .rq")].find(e=>!e.classList.contains("ok"));if(r)r.closest(".gh").scrollIntoView({behavior:"smooth",block:"center"})}
+function tog(gi,k){const G=MENU.groups[gi];let a=cur.sel[gi]||(cur.sel[gi]=[]);if(a.includes(k))a.splice(a.indexOf(k),1);else{if(G.max===1)a.length=0;if(!G.max||a.length<G.max)a.push(k);else toast("You can choose up to "+G.max)}sheet(1)}
 function ready(){const {p,size,sel}=cur;if(p.sizes.length&&size===null)return false;return p.mg.every(gi=>!MENU.groups[gi].req||(sel[gi]||[]).length)}
 function chosen(){const o=[];cur.p.mg.forEach(gi=>(cur.sel[gi]||[]).forEach(k=>o.push(MENU.groups[gi].mods[k])));return o}
 function price(){const b=cur.p.sizes.length?(cur.size===null?0:cur.p.sizes[cur.size].p):cur.p.price;return b+chosen().reduce((a,m)=>a+m.p,0)}
-function addCur(){if(!ready())return;const p=cur.p,size=p.sizes.length?p.sizes[cur.size].n:null,mods=chosen(),unit=price();const key=p.name+size+mods.map(m=>m.n).join("|");const e=cart.find(l=>l.key===key);if(e)e.q++;else cart.push({key,name:p.name,size,mods,unit,q:1});hide();draw()}
-function qty(i,d){cart[i].q+=d;if(cart[i].q<1)cart.splice(i,1);draw();openCart()}
+function addCur(){if(!ready())return;const p=cur.p,size=p.sizes.length?p.sizes[cur.size].n:null,mods=chosen(),base=p.sizes.length?p.sizes[cur.size].p:p.price;
+ const key=p.name+size+mods.map(m=>m.n).join("|")+cur.note;const e=cart.find(l=>l.key===key);if(e)e.q+=cur.qty;else cart.push({key,name:p.name,size,mods,unit:base,q:cur.qty,note:cur.note});hide();draw()}
+/* ---- cart drawer ---- */
+function qty(i,d){cart[i].q+=d;if(cart[i].q<1){cart.splice(i,1);toast("Product removed!")}draw();openCart()}
 function openCart(){
- if(!cart.length){hide();return}
- show(`<div class="sheet"><div class="hd" style="padding-bottom:8px"><h2>Your order</h2><p class="d">${mode}</p></div><div class="sc">${cart.map((l,i)=>`<div class="ln"><div class="qb"><button onclick="qty(${i},-1)">-</button><b>${l.q}</b><button onclick="qty(${i},1)">+</button></div><div>${esc(l.name)}${l.size?` - ${l.size}`:''}${l.mods.length?`<small>${l.mods.map(m=>esc(m.n)).join(", ")}</small>`:''}</div><div>${money(l.q*l.unit)}</div></div>`).join("")}<div class="sum"><div><span>Includes GST</span><span>${money(total()/11)}</span></div><div class="t"><span>Total</span><span>${money(total())}</span></div></div></div><div class="ft"><button class="b" onclick="hide()">Keep browsing</button><button class="b pri f" onclick="checkout()">Checkout</button></div></div>`)}
-function checkout(){
- show(`<div class="sheet"><div class="hd" style="padding-bottom:0"><h2>Checkout</h2><p class="d">${mode}</p></div><div class="sc"><label for="nm">Name</label><input id="nm" autocomplete="off" placeholder="Your name"><label for="ph">Mobile</label><input id="ph" autocomplete="off" inputmode="tel" placeholder="04xx xxx xxx">${mode==="Delivery"?`<label for="ad">Delivery address</label><input id="ad" autocomplete="off" placeholder="Street address">`:''}<label for="tm">${mode} time</label><select id="tm"><option>As soon as possible</option><option>In 30 minutes</option><option>In 1 hour</option></select><label for="nt">Notes for the kitchen</label><textarea id="nt" rows="2" placeholder="Optional"></textarea><div class="sum"><div class="t"><span>Total</span><span>${money(total())}</span></div></div></div><div class="ft"><button class="b" onclick="openCart()">Back</button><button class="b pri f" onclick="place()">Place order (demo)</button></div></div>`)}
-function place(){const nm=($("nm").value||"").trim()||"there";const n="CP-"+String(1000+Math.floor(Math.random()*9000));const t=total();cart=[];draw();
- show(`<div class="sheet"><div class="done"><div class="tk">&#10003;</div><h2 style="margin:0 0 6px;font-size:18px;font-weight:600;color:var(--t)">Thanks ${esc(nm)}, order ${n} is in</h2><p style="color:var(--tl);line-height:20px">This is a preview: nothing was sent to the kitchen and no payment was taken.</p><p style="margin-top:14px;font-weight:600;color:var(--t)">Total ${money(t)}</p></div><div class="ft"><button class="b pri f" onclick="hide()">Back to the menu</button></div></div>`)}
+ const body=cart.length?`<div class="blk" style="padding-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a6a6a6" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${mode} – ${when==="ASAP"?"Now, in 10 mins":when}</span><button class="ed" onclick="typeDlg()" aria-label="Edit order details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button></div><div class="blk" style="padding-top:12px;border-bottom:.667px solid var(--bd)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a6a6a6" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${esc(BRAND.name)}<small>${esc(BRAND.address)}</small></span></div>`
+ +cart.map((l,i)=>`<div class="it"><div><b>${l.q} × ${esc(l.name)}</b>${l.size?`<span class="o">${esc(l.size)}</span>`:''}${l.mods.map(m=>`<span class="o">${esc(m.n)}</span>`).join("")}<span class="pr">${money(l.q*lineUnit(l))}</span></div><div class="qs"><button class="${l.q===1?'rm':''}" onclick="qty(${i},-1)">${l.q===1?'&#10005;':'&minus;'}</button><span>${l.q}</span><button onclick="qty(${i},1)">${CHEV('u')}</button></div></div>`).join("")
+ +`<div style="padding:12px"><textarea class="ta" id="cn" placeholder="Add instructions..." style="min-height:66px"></textarea></div><button class="vch" onclick="toast('Vouchers are not part of this preview')"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></svg></span><span style="flex:1;text-align:left">View all discounts &amp; vouchers</span><span style="color:var(--primary)">&rsaquo;</span></button><div class="sum"><div><span>Subtotal</span><span>${money(total())}</span></div><div class="t"><span>Total Amount Due</span><span>${money(total())}</span></div></div>`
+ :`<div class="emp"><b>Your cart is empty!</b>Add products to see them here...</div>`;
+ show(`<div class="drawer"><div class="top"><button onclick="hide()" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>Your Cart</div><div class="scr">${body}</div>${cart.length?`<div class="ft" style="border-top:.667px solid var(--bd)"><button class="b pri full" onclick="verify()">Checkout • ${money(total())}</button></div>`:''}</div>`,true)}
+/* ---- checkout: the first step (SMS check) is copied from the real store; the steps after it are a best guess ---- */
+function verify(){
+ show(`<div class="drawer"><div class="top"><button onclick="openCart()" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>Verify</div><div class="scr"><div class="ver"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#2e7d32"/><path d="M8 12l3 3 5-6" fill="none" stroke="#a5d6a7" stroke-width="2"/></svg><h3>Verify Phone Number</h3><p>A verification code will be sent via SMS for a one-time authentication process.</p><label class="fld"><span>Phone Number</span><div class="fl"><i></i><input id="vp" type="tel" inputmode="tel" placeholder="Enter phone number" autocomplete="off" oninput="document.getElementById('vc').disabled=this.value.replace(/\\D/g,'').length<8"></div></label><button class="b" id="vc" disabled onclick="details()">Continue</button><button class="b" onclick="details()">Express Checkout</button><p class="lg">By continuing, you understand that your personal information will be handled in accordance with our <a>Privacy Policy</a>.</p><p class="lg" style="margin-top:8px">Preview only: any number works and no SMS is sent.</p></div></div></div>`,true)}
+function details(){
+ show(`<div class="drawer"><div class="top"><button onclick="verify()" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>Your details</div><div class="scr" style="padding:16px 12px"><label class="fld"><span>Name</span><input id="nm" placeholder="Your name" autocomplete="off"></label>${mode==="Delivery"?`<label class="fld"><span>Delivery address</span><input id="ad2" placeholder="Street address" autocomplete="off" value="${esc(addr)}"></label>`:''}<div class="sum" style="padding:12px"><div><span>${mode} – ${when==="ASAP"?"Now, in 10 mins":when}</span><span></span></div><div class="t"><span>Total Amount Due</span><span>${money(total())}</span></div></div></div><div class="ft" style="border-top:.667px solid var(--bd)"><button class="b pri full" onclick="place()">Place order (preview) • ${money(total())}</button></div></div>`,true)}
+function place(){const nm=(($("nm")||{}).value||"").trim()||"there";const n="CP-"+String(1000+Math.floor(Math.random()*9000));const t=total();cart=[];draw();
+ show(`<div class="drawer"><div class="top">Order placed</div><div class="scr"><div class="done"><div class="tk">&#10003;</div><h2 style="margin:0 0 6px;font-size:18px;font-weight:600;color:var(--t)">Thanks ${esc(nm)}, order ${n} is in</h2><p style="color:var(--tl);line-height:20px;font-weight:500">This is a preview: nothing was sent to the kitchen and no payment was taken.</p><p style="margin-top:14px;font-weight:600;color:var(--t)">Total ${money(t)}</p></div></div><div class="ft" style="border-top:.667px solid var(--bd)"><button class="b pri full" onclick="hide()">Back to the menu</button></div></div>`,true)}
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>({cart,mode}));
-if(hot&&hot.ready)hot.ready(d=>{if(d&&d.cart){cart=d.cart;mode=d.mode||mode}draw()});else draw();
+if(hot&&hot.snapshot)hot.snapshot(()=>({cart,mode,when}));
+if(hot&&hot.ready)hot.ready(d=>{if(d&&d.cart){cart=d.cart;mode=d.mode||mode;when=d.when||when}draw()});else draw();
 </script></body></html>
