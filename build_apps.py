@@ -567,7 +567,7 @@ page = (
     + "<script>\nconst PF_HTML=" + pf_js + ";\nconst MAP_HTML=" + map_js + ";\n" + LAUNCHER_JS + "</script>\n"
     + "<script>" + (HERE / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
     + "<script>" + (HERE / "venue-search.js").read_text(encoding="utf-8") + "</script>\n"
-    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("guides.js", "venue-record.js", "kds-router.js", "pricing.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
+    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("changes.js", "guides.js", "venue-record.js", "kds-router.js", "pricing.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
 )
 
 full = (
@@ -665,6 +665,7 @@ print("wrote", HERE / "public" / "intake.html")
 
 # public/links.html: Customer links, where the team chooses what each venue's link shows (links.html; relay-worker.js serves it at /links to everyone signed in)
 lkp = (HERE / "links.html").read_text(encoding="utf-8")
+lkp = lkp.replace('<script src="changes.js"></script>', "<script>" + (HERE / "changes.js").read_text(encoding="utf-8") + "</script>", 1)   # shared with the Setup Tracker
 lkp = lkp.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
 (HERE / "public" / "links.html").write_bytes(lkp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
 print("wrote", HERE / "public" / "links.html")
