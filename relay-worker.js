@@ -75,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.5';
+const VERSION = '2026-12-18.6';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -1133,6 +1133,28 @@ async function reviseKds(b, r, token, env, now) {
 
 // the venue sends back menu edits from the editor: {what: 'menu', name, note, edits}. Kept (newest REV_MAX) and logged as
 // "asked for changes" on the menu part, so the team's bell and the Customer links page show it.
+// a short plain-English summary of what a venue's re-arranged till and online menu change against the current preview, for the bell and the sign-off history
+function packChangeText(pre, lay, secs) {
+  const out = [], list = a => a.filter(Boolean).join(', ');
+  if (lay) {
+    const flat = ps => { const m = new Map(), all = []; for (const g of ps || []) g.cells.forEach((c, i) => { if (c && c.t === 'i') { m.set(g.id + ':' + i, c); all.push(c.p); } }); return { m, all }; };
+    const a = flat(pre.layout && pre.layout.pages), b = flat(lay), sa = new Set(a.all), sb = new Set(b.all);
+    let moved = 0, col = 0;
+    for (const [k, c] of b.m) { const o = a.m.get(k); if (!o || o.p !== c.p) { if (sa.has(c.p)) moved++; } else if (String(o.c).toLowerCase() !== String(c.c).toLowerCase()) col++; }
+    const add = [...sb].filter(x => !sa.has(x)).length, rem = [...sa].filter(x => !sb.has(x)).length;
+    const t = list([moved && moved + ' moved', col && col + ' recoloured', add && add + ' put on', rem && rem + ' taken off']);
+    out.push('a new till layout' + (t ? ' (' + t + ')' : ''));
+  }
+  if (secs) {
+    const flat = a => { const m = new Map(); for (const x of a || []) for (const i of x.items) m.set(i, x.name); return m; };
+    const a = flat(pre.secs), b = flat(secs), na = new Set((pre.secs || []).map(x => x.name));
+    let moved = 0; for (const [i, n] of b) if (a.has(i) && a.get(i) !== n) moved++;
+    const add = [...b.keys()].filter(i => !a.has(i)).length, rem = [...a.keys()].filter(i => !b.has(i)).length, ns = secs.filter(x => !na.has(x.name)).length;
+    const t = list([moved && moved + ' in another section', add && add + ' put on', rem && rem + ' taken off', ns && ns + ' new section' + (ns === 1 ? '' : 's')]);
+    out.push('a new online menu' + (t ? ' (' + t + ')' : ''));
+  }
+  return out;
+}
 async function reviseMenu(b, r, token, env, now) {
   const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 100), note = String(b.note || '').slice(0, 2000), edits = cleanEdits(b.edits);
   if (!name) return api({ error: 'Type your name to send your changes.' }, 400);
@@ -1151,7 +1173,9 @@ async function reviseMenu(b, r, token, env, now) {
   const revs = (jsonOr(r.menu_revisions, []) || []).concat([rev]).slice(-REV_MAX);
   while (revs.length > 1 && JSON.stringify(revs).length > REV_BYTES) revs.shift();
   if (JSON.stringify(revs).length > REV_BYTES) return api({ error: 'Those changes are too big to send. Send fewer at a time.' }, 413);
-  const entry = { what: 'menu', decision: 'changes', name, note: note.trim() || 'Sent back ' + [edits.length ? edits.length + ' menu change' + (edits.length === 1 ? '' : 's') : '', lay ? 'a new till layout' : '', secs ? 'a new online menu' : ''].filter(Boolean).join(', ') + '.', at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
+  // what changed is always in the note (the bell and the history show only this), after the venue's own words when they wrote some
+  const sent = 'Sent back ' + [edits.length ? edits.length + ' menu change' + (edits.length === 1 ? '' : 's') : ''].concat(packChangeText(portal.preview, lay, secs)).filter(Boolean).join(', ') + '.';
+  const entry = { what: 'menu', decision: 'changes', name, note: (note.trim() ? note.trim().slice(0, 600) + ' — ' : '') + sent, at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
   ap.menu = entry; ap.history = hist.concat([entry]).slice(-40);
   await env.DB.prepare('UPDATE intake SET approvals = ?2, approved_at = ?3, menu_revisions = ?4 WHERE token = ?1').bind(token, JSON.stringify(ap), now, JSON.stringify(revs)).run();
   return api({ ok: true, approvals: ap, revision: rev });

@@ -119,6 +119,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .frames{display:flex;flex-wrap:wrap;gap:6px}
 .fr{justify-self:start;border:1px solid var(--line,#dde);border-radius:12px;overflow:hidden;background:#fff;max-width:100%}.fr iframe{display:block;border:0;height:720px;max-width:100%}
 .pre{background:var(--bg,#f6f7f9);border-radius:8px;padding:8px 10px;font-size:.84rem;overflow:auto;max-height:160px}
+.lv2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.lv2{grid-template-columns:1fr}}
+.lvg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}.lvg i{display:grid;place-items:center;min-height:26px;padding:1px;border-radius:3px;font-style:normal;font-size:.5rem;font-weight:700;line-height:1.1;text-transform:uppercase;text-align:center;overflow:hidden;background:var(--c,transparent);color:#fff;border:1px dashed var(--line,#8884)}.lvg i:not(.e){border-style:solid;border-color:transparent}.lvg i.ar{color:var(--muted,#888)}.lvg i.hl{outline:2px solid #f59e0b;outline-offset:-1px}
 </style>
 </head>
 <body>
@@ -341,6 +343,15 @@ function layDiff(base,pages){const flat=ps=>{const m=new Map(),all=[];(ps||[]).f
   const a=flat(base&&base.pages),b=flat(pages),sa=new Set(a.all),sb=new Set(b.all);let moved=0,colours=0;
   for(const[k,c]of b.m){const o=a.m.get(k);if(!o||o.p!==c.p){if(sa.has(c.p))moved++}else if(String(o.c).toLowerCase()!==String(c.c).toLowerCase())colours++}
   return{moved,colours,added:[...sb].filter(x=>!sa.has(x)),removed:[...sa].filter(x=>!sb.has(x))}}
+// the till pages the venue changed, drawn as mini tills: before and after, with the slots that differ outlined
+function layVisual(base,pages){const bm=new Map(((base&&base.pages)||[]).map(g=>[g.id,g])),out=[];
+  const key=c=>c&&c.t==='i'?c.p+'|'+String(c.c).toLowerCase():'';
+  const cell=(c,hl,why)=>{const it=c&&c.t==='i';return'<i class="'+(it?'':'e ')+(c&&c.t==='a'?'ar ':'')+(hl?'hl':'')+'"'+(it?' style="--c:'+esc(c.c||'#673ab6')+'" title="'+esc(c.p)+'"':'')+'>'+(it?esc(c.n||c.p):c&&c.t==='a'?'›':'')+'</i>'};
+  for(const g of pages||[]){const o=bm.get(g.id),n=Math.max(g.cells.length,o?o.cells.length:0),diff=new Set();
+    for(let i=0;i<n;i++)if(key(o&&o.cells[i])!==key(g.cells[i]))diff.add(i);
+    if(!diff.size)continue;const row=(pg,label)=>{const cs=[];for(let i=0;i<n;i++)cs.push(cell(pg&&pg.cells[i],diff.has(i)));return'<div><p class="small muted" style="margin:0 0 4px"><b>'+label+'</b></p><div class="lvg">'+cs.join('')+'</div></div>'};
+    out.push('<div style="display:grid;gap:6px"><span><b>'+esc(g.name)+'</b> <span class="muted small">'+diff.size+' slot'+(diff.size===1?'':'s')+' changed (outlined)</span></span><div class="lv2">'+(o?row(o,'Before'):'')+row(g,'After')+'</div></div>')}
+  return out.length?'<details open><summary class="small" style="cursor:pointer;font-weight:600">Show the till changes</summary><div style="display:grid;gap:14px;margin-top:8px">'+out.join('')+'</div></details>':''}
 // what a venue's re-arranged online menu changes: items in another section, put on or taken off, sections added or removed, or just a new order
 function secDiff(base,secs){const flat=a=>{const m=new Map();(a||[]).forEach(x=>x.items.forEach(i=>m.set(i,x.name)));return m},a=flat(base),b=flat(secs);let moved=0;for(const[i,n]of b)if(a.has(i)&&a.get(i)!==n)moved++;
   const nm=x=>(x||[]).map(y=>y.name),sa=new Set(nm(base)),sb=new Set(nm(secs));
@@ -355,7 +366,7 @@ function drawRevs(){const L=LINK,P=(L&&L.portal)||{},R=(L&&L.menuRevisions)||[];
     const layHtml=lay?'<p style="margin:0"><b>Till layout:</b> '+(lay.moved?lay.moved+' tile'+(lay.moved===1?'':'s')+' in a new place. ':'')+(lay.colours?lay.colours+' tile'+(lay.colours===1?'':'s')+' in a new colour. ':'')+(lay.added.length?'Put on the till: '+esc(lay.added.join(', '))+'. ':'')+(lay.removed.length?'Taken off the till: '+esc(lay.removed.join(', '))+'. ':'')+(!lay.moved&&!lay.colours&&!lay.added.length&&!lay.removed.length?'Same as the current layout. ':'')+'</p>':'';
     const secHtml=sec?'<p style="margin:0"><b>Online menu:</b> '+(sec.moved?sec.moved+' item'+(sec.moved===1?'':'s')+' in another section. ':'')+(sec.added.length?'Put on: '+esc(sec.added.join(', '))+'. ':'')+(sec.removed.length?'Taken off: '+esc(sec.removed.join(', '))+'. ':'')+(sec.newSecs.length?'New sections: '+esc(sec.newSecs.join(', '))+'. ':'')+(sec.goneSecs.length?'Sections gone or renamed: '+esc(sec.goneSecs.join(', '))+'. ':'')+(sec.same?'Same as the current menu. ':!sec.moved&&!sec.added.length&&!sec.removed.length&&!sec.newSecs.length&&!sec.goneSecs.length?'Items or sections in a new order. ':'')+'</p>':'';
     return'<div class="rev"><div class="row"><b>'+esc(r.name)+'</b><span class="muted small">'+esc(when)+'</span>'+(r.applied?'<span class="chip ok">Applied to the preview '+esc(new Date(r.applied).toLocaleDateString('en-AU',{day:'numeric',month:'short'}))+'</span>':'<span class="chip warn">New</span>')+'<span class="muted small">'+(r.edits||[]).length+' item'+((r.edits||[]).length===1?'':'s')+'</span></div>'+
-      (r.note?'<p style="margin:0">“'+esc(r.note)+'”</p>':'')+layHtml+secHtml+
+      (r.note?'<p style="margin:0">“'+esc(r.note)+'”</p>':'')+layHtml+(lay?layVisual(P.preview.layout,r.layout):'')+secHtml+
       (rows.length?'<div style="overflow:auto"><table class="tbl"><thead><tr><th>Item</th><th>What</th><th>Now</th><th>Venue wants</th><th>What to do</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.item)+'<br><span class="muted small">'+esc(x.cat)+'</span></td><td>'+esc(x.field)+'</td><td>'+esc(x.old)+'</td><td><b>'+esc(x.nu)+'</b></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'')+
       '<div class="row">'+(rows.length?'<button type="button" class="sec" data-csv="'+i+'">Download the changes (CSV)</button>':'')+(canEdit()&&!r.applied&&P.preview?'<button type="button" class="go" data-apply="'+i+'">Apply to the preview</button>':'')+(canEdit()?'<button type="button" class="sec" data-dismiss="'+i+'" title="Set this aside: a test or a mistake. It is kept as a record.">Dismiss</button>':'')+'<span class="msg" data-rm="'+i+'"></span></div>'+
       ((rows.length||lay||sec)?'<p class="small muted" style="margin:0">Applying only changes the preview. To change Oolio itself, use the CSV with the Menu Update page (price changes are edits; renames are a new item plus an archive).</p>':'')+'</div>'};
