@@ -75,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.6';
+const VERSION = '2026-12-18.7';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -1150,7 +1150,8 @@ function packChangeText(pre, lay, secs) {
     const a = flat(pre.secs), b = flat(secs), na = new Set((pre.secs || []).map(x => x.name));
     let moved = 0; for (const [i, n] of b) if (a.has(i) && a.get(i) !== n) moved++;
     const add = [...b.keys()].filter(i => !a.has(i)).length, rem = [...a.keys()].filter(i => !b.has(i)).length, ns = secs.filter(x => !na.has(x.name)).length;
-    const t = list([moved && moved + ' in another section', add && add + ' put on', rem && rem + ' taken off', ns && ns + ' new section' + (ns === 1 ? '' : 's')]);
+    let t = list([moved && moved + ' in another section', add && add + ' put on', rem && rem + ' taken off', ns && ns + ' new section' + (ns === 1 ? '' : 's')]);
+    if (!t && JSON.stringify(pre.secs || []) !== JSON.stringify(secs)) t = 'items or sections in a new order';
     out.push('a new online menu' + (t ? ' (' + t + ')' : ''));
   }
   return out;
