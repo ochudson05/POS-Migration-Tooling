@@ -7,7 +7,10 @@ variable MENUHAULER_PUSH_KEY on this computer (the key is never printed or writt
 
   python -I demo-builder/push_pack.py --venue "Coolangatta" --menu menu.json --layout layout.json
          [--secs secs.json] [--name "Coolangatta Pizzeria"] [--address "..."] [--colour "#c8372d"]
-         [--note "Built from the Office layout, 18 Dec"] [--site https://menuhauler.com] [--dry-run]
+         [--note "Built from the Office layout, 18 Dec"] [--site https://menuhauler.com] [--show] [--dry-run]
+
+  --show        also tick the till, online store and menu editor blocks on the link, so the venue sees the preview at once
+                (a link only shows the blocks that are ticked; this adds three, it never removes any)
 
   --venue       part of the venue's name; if several match, they are listed and nothing is pushed (use --venue-id)
   --menu        menu.json from build_menu.py ({products, groups})
@@ -71,6 +74,7 @@ def main():
     ap.add_argument('--layout'); ap.add_argument('--secs'); ap.add_argument('--name'); ap.add_argument('--address')
     ap.add_argument('--colour'); ap.add_argument('--note', default=''); ap.add_argument('--site', default='https://menuhauler.com')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--show', action='store_true', help='also tick the till, online store and menu editor blocks on the link (adds to what is ticked; never removes a block)')
     a = ap.parse_args()
     key = os.environ.get('MENUHAULER_PUSH_KEY', '').strip()
     if not key and not a.dry_run:
@@ -125,6 +129,15 @@ def main():
     pack['brand'] = brand
     r = call(a.site, key, 'POST', 'preview', {'venue': vid, 'preview': pack})
     print('Saved: preview version %s, %d KB.' % (r['ver'], round(r.get('bytes', 0) / 1000)))
+    # the link only shows the blocks that are ticked; a link with no choices made shows everything
+    TRY = ['preview_till', 'preview_store', 'editor']
+    blocks = old.get('blocks')
+    if isinstance(blocks, list) and not all(t in blocks for t in TRY):
+        if a.show:
+            call(a.site, key, 'POST', 'config', {'venue': vid, 'blocks': blocks + [t for t in TRY if t not in blocks]})
+            print('Ticked the till, online store and menu editor blocks on the link.')
+        else:
+            print('Note: this link hides the till, online store and menu editor (they are not ticked). Run again with --show, or press "Turn them on and save" on the Customer links page.')
     print('Open the Customer links page, pick "%s" and press Reload on the frame to see it.' % vname)
 
 
