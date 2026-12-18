@@ -75,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.3';
+const VERSION = '2026-12-18.4';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -748,6 +748,20 @@ const cleanNeeds = a => (Array.isArray(a) ? a : []).slice(0, 30).filter(x => x &
 const cleanDates = d => ({ install: cStr(d && d.install, 40), training: cStr(d && d.training, 40), golive: cStr(d && d.golive, 40) });
 const cleanHelp = h => ({ name: cStr(h && h.name, 80), phone: cStr(h && h.phone, 40), email: cStr(h && h.email, 120) });
 const cImg = (v, max) => typeof v === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= max ? v : '';
+// the till pages of a preview pack (also the venue's re-arranged copy): tiles are product buttons, links to other pages, back and arrow cells.
+// `known` (a Set of product names), when given, empties any product tile whose product is not in the menu.
+function cleanPackPages(pages, known) {
+  if (!Array.isArray(pages)) return null;
+  return pages.slice(0, 20).filter(g => g && typeof g === 'object').map(g => ({
+    id: cStr(g.id, 24) || 'p', name: cStr(g.name, 80) || 'Page', parent: g.parent ? cStr(g.parent, 24) : null, c: cHex(g.c, '#673ab6'),
+    cells: (Array.isArray(g.cells) ? g.cells : []).slice(0, 216).map(c => {
+      if (!c || typeof c !== 'object') return null;
+      if (c.t === 'a') return { t: 'a' };
+      if (c.t === 'b') return { t: 'b' };
+      if (c.t === 'l') return { t: 'l', to: cStr(c.to, 24), n: cStr(c.n, 80), c: cHex(c.c, '#009688') };
+      if (c.t === 'i') { const pn = cStr(c.p, 120); if (known && !known.has(pn)) return null; return { t: 'i', p: pn, n: cStr(c.n, 80), c: cHex(c.c, '#673ab6') }; }
+      return null; }) }));
+}
 function cleanPreview(p) {
   if (!p || typeof p !== 'object' || !p.menu || !Array.isArray(p.menu.products)) return null;
   const b = p.brand || {};
@@ -759,15 +773,7 @@ function cleanPreview(p) {
     name: cStr(x.name, 120), cat: cStr(x.cat, 80), desc: cStr(x.desc, 600), price: cNum(x.price) || 0, hide: !!x.hide,
     sizes: (Array.isArray(x.sizes) ? x.sizes : []).slice(0, 12).filter(s => s && typeof s === 'object').map(s => ({ n: cStr(s.n, 60), p: cNum(s.p) || 0 })),
     mg: (Array.isArray(x.mg) ? x.mg : []).slice(0, 12).map(i => Math.round(+i)).filter(i => i >= 0 && i < groups.length) }));
-  const lay = p.layout && Array.isArray(p.layout.pages) ? p.layout.pages.slice(0, 20).filter(g => g && typeof g === 'object').map(g => ({
-    id: cStr(g.id, 24) || 'p', name: cStr(g.name, 80) || 'Page', parent: g.parent ? cStr(g.parent, 24) : null, c: cHex(g.c, '#673ab6'),
-    cells: (Array.isArray(g.cells) ? g.cells : []).slice(0, 216).map(c => {
-      if (!c || typeof c !== 'object') return null;
-      if (c.t === 'a') return { t: 'a' };
-      if (c.t === 'b') return { t: 'b' };
-      if (c.t === 'l') return { t: 'l', to: cStr(c.to, 24), n: cStr(c.n, 80), c: cHex(c.c, '#009688') };
-      if (c.t === 'i') return { t: 'i', p: cStr(c.p, 120), n: cStr(c.n, 80), c: cHex(c.c, '#673ab6') };
-      return null; }) })) : null;
+  const lay = cleanPackPages(p.layout && p.layout.pages);
   const secs = (Array.isArray(p.secs) ? p.secs : []).slice(0, 20).filter(s => s && typeof s === 'object' && cStr(s.name, 80)).map(s => ({ name: cStr(s.name, 80), items: (Array.isArray(s.items) ? s.items : []).slice(0, 300).map(i => cStr(i, 120)).filter(Boolean) }));
   // meta = where the pack came from ('claude' when pushed by the skills); only the team sees it
   return { brand, menu: { products, groups }, layout: lay ? { pages: lay } : null, secs, meta: { source: cStr(p.meta && p.meta.source, 40), note: cStr(p.meta && p.meta.note, 300) } };
@@ -1035,6 +1041,8 @@ async function intakeStaff(path, req, env, user, q, u) {
     if (!rev) return api({ error: 'That change is no longer there.' }, 404);
     if (rev.dismissed) return api({ error: 'That change was dismissed. Restore it first if you want to apply it.' }, 409);
     if (!p || !p.preview) return api({ error: 'There is no preview pack to change.' }, 409);
+    // the re-arranged till goes in first, in the names the venue saw, so a rename in the same revision carries onto its tiles
+    if (rev.layout) { const pages = cleanPackPages(rev.layout, new Set(p.preview.menu.products.map(x => x.name))); if (pages) p.preview.layout = { pages }; }
     applyEditsTo(p.preview, rev.edits || []);
     p.preview.ver = (p.preview.ver || 1) + 1; p.preview.at = now; p.preview.sig = JSON.stringify(p.preview.menu);
     const json = JSON.stringify(p);
@@ -1118,17 +1126,20 @@ async function reviseKds(b, r, token, env, now) {
 async function reviseMenu(b, r, token, env, now) {
   const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 100), note = String(b.note || '').slice(0, 2000), edits = cleanEdits(b.edits);
   if (!name) return api({ error: 'Type your name to send your changes.' }, 400);
-  if (!edits.length) return api({ error: 'Change something in the menu first.' }, 400);
   const portal = jsonOr(r.portal, null);
   if (!portal || !portal.preview) return api({ error: 'There’s no menu here to change yet.' }, 409);
+  // the till re-arranged (drag and drop): the whole set of pages, with any tile for a product that is not on the menu emptied
+  const lay = cleanPackPages(b.layout && b.layout.pages, new Set(portal.preview.menu.products.map(x => x.name)));
+  if (!edits.length && !lay) return api({ error: 'Change something in the menu first.' }, 400);
   if (Array.isArray(portal.blocks) && !portal.blocks.includes('editor')) return api({ error: 'The menu editor is not turned on for this link.' }, 403);
   const ap = jsonOr(r.approvals, {}) || {}, hist = Array.isArray(ap.history) ? ap.history : [];
   if (hist.length >= 200) return api({ error: 'This link has had too many sign-offs. Ask your Oolio contact for a new one.' }, 429);
   const ver = portal.preview.ver || 1, rev = { name, note, at: now, ver, edits };
+  if (lay) rev.layout = lay;
   const revs = (jsonOr(r.menu_revisions, []) || []).concat([rev]).slice(-REV_MAX);
   while (revs.length > 1 && JSON.stringify(revs).length > REV_BYTES) revs.shift();
   if (JSON.stringify(revs).length > REV_BYTES) return api({ error: 'Those changes are too big to send. Send fewer at a time.' }, 413);
-  const entry = { what: 'menu', decision: 'changes', name, note: note.trim() || 'Sent back ' + edits.length + ' menu change' + (edits.length === 1 ? '' : 's') + '.', at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
+  const entry = { what: 'menu', decision: 'changes', name, note: note.trim() || 'Sent back ' + (edits.length ? edits.length + ' menu change' + (edits.length === 1 ? '' : 's') : '') + (edits.length && lay ? ' and ' : '') + (lay ? 'a new till layout' : '') + '.', at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
   ap.menu = entry; ap.history = hist.concat([entry]).slice(-40);
   await env.DB.prepare('UPDATE intake SET approvals = ?2, approved_at = ?3, menu_revisions = ?4 WHERE token = ?1').bind(token, JSON.stringify(ap), now, JSON.stringify(revs)).run();
   return api({ ok: true, approvals: ap, revision: rev });

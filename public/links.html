@@ -301,7 +301,7 @@ function changesCsv(rows,rev,venue){const head=['Venue','Item','Category','Field
 const hid=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return 'n'+h.toString(36)};
 const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
 const contrastFor=h=>lum(h)>.35?'black':'white';
-window.LK={parseCsv,csvObjects,autoLayout,buildPack,diffEdits,changesCsv,hid,contrastFor,BLOCKS,PRESETS};
+window.LK={layDiff,parseCsv,csvObjects,autoLayout,buildPack,diffEdits,changesCsv,hid,contrastFor,BLOCKS,PRESETS};
 
 /* ---------- the page ---------- */
 let VEN=[],V='',LINK=null,ORDER=[],ME=null;
@@ -336,18 +336,23 @@ function drawPack(){const P=(LINK&&LINK.portal)||{},pv=P.preview,m=(pv&&pv.meta)
   const warn=hid?'<div class="rev" style="border-color:#c78a00;background:#fdf6e3;color:#4a3500"><b>The venue cannot see this yet.</b> The preview is ready, but the till, online store and menu editor are not ticked in section 2, so the link hides them. <div class="row"><button type="button" class="go" id="lk-showtry">Turn them on and save</button></div></div>':'';
   $('lk-pack-s').innerHTML=warn+(pv?'<p style="margin:0"><span class="chip ok">Preview ready</span> '+(m.source==='claude'?'<span class="chip">Built by Claude</span> ':'')+'<span class="muted small">'+pv.menu.products.length+' products · '+pv.menu.groups.length+' option groups · '+(pv.layout?pv.layout.pages.length:0)+' till pages · version '+pv.ver+(pv.at?' · '+esc(new Date(pv.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):'')+'</span></p>'+(m.note?'<p class="small muted" style="margin:0">'+esc(m.note)+'</p>':'')+'<p class="small muted" style="margin:0">Nothing more to add. To refresh it, ask Claude to build the demo for '+esc(name)+' again, or use the CSV files below.</p>'
     :'<p style="margin:0"><span class="chip warn">No preview yet</span></p><p class="small" style="margin:0">Easiest: ask Claude <b>“Build the demo for '+esc(name)+' and push it”</b>. It reads the venue\'s till layout and menu and fills this in for you. Or build it from CSV files below.</p>')}
+// what a venue's re-arranged till changes against the pack's current layout: tiles in a new place, products put on or taken off
+function layDiff(base,pages){const flat=ps=>{const m=new Map(),all=[];(ps||[]).forEach(g=>g.cells.forEach((c,i)=>{if(c&&c.t==='i'){m.set(g.id+':'+i,c.p);all.push(c.p)}}));return{m,all}};
+  const a=flat(base&&base.pages),b=flat(pages),sa=new Set(a.all),sb=new Set(b.all);let moved=0;for(const[k,p]of b.m)if(a.m.get(k)!==p&&sa.has(p))moved++;
+  return{moved,added:[...sb].filter(x=>!sa.has(x)),removed:[...sa].filter(x=>!sb.has(x))}}
 function drawRevs(){const L=LINK,P=(L&&L.portal)||{},R=(L&&L.menuRevisions)||[];
   if(!R.length){$('lk-revs').innerHTML='<p class="muted" style="margin:0">Nothing yet. When the venue sends menu changes from the editor, they show here with a before and after, and in the bell.</p>';return}
   const name=(VEN.find(v=>v.id===V)||{}).name||'';
   const all=R.map((r,i)=>[r,i]).reverse(),active=all.filter(([r])=>!r.dismissed),gone=all.filter(([r])=>r.dismissed);
   const card=([r,i])=>{const when=new Date(r.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
     if(r.dismissed)return'<div class="rev" style="opacity:.75"><div class="row"><b>'+esc(r.name)+'</b><span class="muted small">'+esc(when)+'</span><span class="chip">Dismissed by '+esc(r.dismissedBy||'the team')+'</span><span class="muted small">'+(r.edits||[]).length+' item'+((r.edits||[]).length===1?'':'s')+'</span></div>'+(r.note?'<p class="small muted" style="margin:0">“'+esc(r.note)+'”</p>':'')+(canEdit()?'<div class="row"><button type="button" class="sec" data-undo="'+i+'">Restore</button><span class="msg" data-rm="'+i+'"></span></div>':'')+'</div>';
-    const rows=r.applied||!P.preview?[]:diffEdits(P.preview,r);
+    const rows=r.applied||!P.preview?[]:diffEdits(P.preview,r),lay=r.layout&&!r.applied&&P.preview?layDiff(P.preview.layout,r.layout):null;
+    const layHtml=lay?'<p style="margin:0"><b>Till layout:</b> '+(lay.moved?lay.moved+' tile'+(lay.moved===1?'':'s')+' in a new place. ':'')+(lay.added.length?'Put on the till: '+esc(lay.added.join(', '))+'. ':'')+(lay.removed.length?'Taken off the till: '+esc(lay.removed.join(', '))+'. ':'')+(!lay.moved&&!lay.added.length&&!lay.removed.length?'Same as the current layout. ':'')+'</p>':'';
     return'<div class="rev"><div class="row"><b>'+esc(r.name)+'</b><span class="muted small">'+esc(when)+'</span>'+(r.applied?'<span class="chip ok">Applied to the preview '+esc(new Date(r.applied).toLocaleDateString('en-AU',{day:'numeric',month:'short'}))+'</span>':'<span class="chip warn">New</span>')+'<span class="muted small">'+(r.edits||[]).length+' item'+((r.edits||[]).length===1?'':'s')+'</span></div>'+
-      (r.note?'<p style="margin:0">“'+esc(r.note)+'”</p>':'')+
+      (r.note?'<p style="margin:0">“'+esc(r.note)+'”</p>':'')+layHtml+
       (rows.length?'<div style="overflow:auto"><table class="tbl"><thead><tr><th>Item</th><th>What</th><th>Now</th><th>Venue wants</th><th>What to do</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.item)+'<br><span class="muted small">'+esc(x.cat)+'</span></td><td>'+esc(x.field)+'</td><td>'+esc(x.old)+'</td><td><b>'+esc(x.nu)+'</b></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'')+
       '<div class="row">'+(rows.length?'<button type="button" class="sec" data-csv="'+i+'">Download the changes (CSV)</button>':'')+(canEdit()&&!r.applied&&P.preview?'<button type="button" class="go" data-apply="'+i+'">Apply to the preview</button>':'')+(canEdit()?'<button type="button" class="sec" data-dismiss="'+i+'" title="Set this aside: a test or a mistake. It is kept as a record.">Dismiss</button>':'')+'<span class="msg" data-rm="'+i+'"></span></div>'+
-      (rows.length?'<p class="small muted" style="margin:0">Applying only changes the preview. To change Oolio itself, use the CSV with the Menu Update page (price changes are edits; renames are a new item plus an archive).</p>':'')+'</div>'};
+      ((rows.length||lay)?'<p class="small muted" style="margin:0">Applying only changes the preview. To change Oolio itself, use the CSV with the Menu Update page (price changes are edits; renames are a new item plus an archive).</p>':'')+'</div>'};
   $('lk-revs').innerHTML=(active.length?active.map(card).join(''):'<p class="muted" style="margin:0">Nothing waiting. Changes the venue sends from the editor show here.</p>')+
     (gone.length?'<details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">Dismissed ('+gone.length+')</summary><div style="display:grid;gap:8px;margin-top:8px">'+gone.map(card).join('')+'</div></details>':'')}
 function drawFrame(w){const L=LINK;if(!L)return;const wd=w||+(localStorage.getItem('lk-w')||390);$('lk-fr').innerHTML='<iframe src="'+esc(L.url)+'" title="What the venue sees" style="width:'+wd+'px"></iframe>';$('lk-open').href=L.url}

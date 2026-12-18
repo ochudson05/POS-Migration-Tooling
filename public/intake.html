@@ -216,30 +216,46 @@ body.kds-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .kit-go{display:flex;flex-wrap:wrap;gap:10px}.kit-go .go{width:auto;padding:12px 20px;font-size:1rem}
 .kit-ov{position:fixed;inset:0;z-index:80;background:#121212;display:flex;flex-direction:column}.kit-ov .kit-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#1e1e1e;color:#e5e5e5}.kit-ov iframe{flex:1;border:0;width:100%;background:#121212}
 .me{display:flex;flex-direction:column;flex:1;min-height:0}
-.ed-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
-.ed-bar h2{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex:1;min-width:170px}
-.ed-bar input[type=search]{width:260px;max-width:100%}.ed-bar b{font-size:.9rem}
-.ed-mob{display:none;gap:6px}
-.ed-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,5fr) minmax(0,6fr)}
-.ed-body[data-v=pos]{grid-template-columns:minmax(340px,4fr) minmax(0,8fr)}
-.ed-pane{min-height:0;overflow:auto;background:var(--bg)}
-.ed-pv{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:#121212}
-.ed-tabs{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}.ed-tabs span{margin-left:auto;font-size:.8rem;color:var(--muted)}
-.ed-tabs button{padding:7px 14px}.ed-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-text);border-color:transparent}
-.ed-pv iframe{flex:1;min-height:0;width:100%;border:0;background:#121212}
-.ed-foot{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;gap:10px;align-items:end;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}
-.ed-foot label{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}.ed-foot textarea{min-height:44px;height:44px}.ed-foot .go{width:auto;padding:11px 20px}.ed-foot .msg{grid-column:1/-1;margin:0}
-.ed-note summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:10px 0}.ed-note[open]{grid-column:1/-1;order:5}
-@media(max-width:900px){.ed-bar{padding:8px 12px;gap:8px}.ed-bar h2{display:none}.ed-bar input[type=search]{flex:1;width:auto;min-width:120px}.ed-foot{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}.ed-foot .go{width:auto;padding:11px 16px}.ed-note{grid-column:1/-1;order:5}.ed-foot .msg{order:6}.ed-body{grid-template-columns:1fr}.ed-body[data-show=edit] .ed-pv,.ed-body[data-show=view] .ed-pane{display:none}.ed-mob{display:flex}}
 .ed-ov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
-.me-cat>summary{cursor:pointer;padding:12px 16px;font-weight:700;position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line)}
-.me-row{display:grid;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.me-row.chg{box-shadow:inset 4px 0 0 var(--warn,#c78a00);background:var(--accent-soft)}.me-row.gone{opacity:.6}
-.me-row label.mf{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
-.me-row input,.me-row textarea{margin:0;font-size:.95rem;padding:9px 11px}.me-row textarea{min-height:58px;resize:vertical}
-.me-prices{display:flex;flex-wrap:wrap;gap:10px}.me-prices label.mf{flex:1 1 110px;max-width:180px}
-.me-foot{display:flex;gap:14px;align-items:center;justify-content:space-between}.me-foot label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem}.me-foot input{width:auto;margin:0}.me-foot button{padding:6px 12px;font-size:.85rem}
-.ed-sum{margin:0;font-weight:600}
+.ed-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.ed-bar h2{margin:0;font-size:1rem;display:flex;align-items:center;gap:8px;flex:1;min-width:150px}
+.ed-bar input[type=search]{width:220px;max-width:100%;padding:7px 10px;font-size:.9rem}.ed-bar b{font-size:.85rem}.ed-bar button{padding:7px 12px;font-size:.85rem}
+.ed-mob{display:none;gap:6px}
+.ed-body{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr) 300px}
+.ed-left,.ed-right,.ed-mid{min-height:0;overflow:auto}
+.ed-left{border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+.ed-lh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.82rem}.ed-lh button{background:none;border:0;color:var(--accent);padding:0;font-size:.82rem}
+.ed-list{flex:1;overflow:auto}
+.ed-ch{width:100%;justify-content:flex-start;background:var(--card);color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 12px;font-size:.9rem;text-align:left}.ed-ch small{margin-left:auto;color:var(--muted);font-weight:400}
+.ed-it{width:100%;display:flex;gap:8px;justify-content:flex-start;align-items:center;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px 8px 26px;font-weight:500;font-size:.88rem;text-align:left;cursor:grab}
+.ed-it .ed-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-it .ed-pr{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.ed-no{font-style:normal;font-size:.68rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
+.ed-it.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}.ed-it.chg .ed-nm::after{content:' •';color:var(--warn,#c78a00)}.ed-it.off .ed-nm{text-decoration:line-through;opacity:.6}
+.ed-mid{padding:12px 14px;background:var(--bg)}
+.ed-gh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.ed-gh .sp{flex:1}.ed-help{color:var(--muted);font-size:.78rem;flex:1 1 260px}.ed-gh button{padding:5px 10px;font-size:.8rem}
+.ed-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ed-tab{background:var(--c);color:#fff;border:2px solid transparent;padding:7px 12px;font-size:.78rem;text-transform:uppercase}.ed-tab.lt{color:#111}.ed-tab[aria-selected=true]{border-color:var(--text)}
+.ed-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ed-t{background:var(--c);color:#fff;min-height:58px;padding:4px;border:2px solid transparent;border-radius:7px;font-size:.64rem;font-weight:700;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere;cursor:grab}
+.ed-t.lt{color:#111}.ed-t.empty{background:transparent;border:1px dashed var(--line);cursor:default}
+.ed-t.arrow{display:grid;place-items:center;background:var(--card);color:var(--muted);border:1px solid var(--line);font-size:1rem;min-height:58px;border-radius:7px}
+.ed-t.back{--c:#555}.ed-t.sel{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}.ed-t.off{opacity:.35}
+.ed-t.drop,.ed-tab.drop,.ed-list.drop{outline:3px solid var(--accent);outline-offset:-3px}
+.ed-scr{grid-column:1/-1;text-align:center;font-size:.72rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:4px;margin-top:4px}
+.ed-right{border-left:1px solid var(--line);padding:14px;background:var(--card);display:grid;align-content:start;gap:12px}.ed-right h3{margin:0;font-size:1rem}
+.ed-right label.mf{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}.ed-right input,.ed-right textarea{margin:0;font-size:.95rem;padding:9px 11px}.ed-right textarea{min-height:70px;resize:vertical}
+.ed-prices{display:flex;flex-wrap:wrap;gap:10px}.ed-prices label.mf{flex:1 1 110px}
+.ed-sell{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem}.ed-sell input{width:auto;margin:0}
+.ed-hint{margin:0;color:var(--muted);font-size:.9rem;padding:12px}.ed-sum{margin:0;font-weight:600}
+.ed-ghost{position:fixed;left:0;top:0;z-index:300;pointer-events:none;padding:6px 10px;border-radius:7px;background:var(--c,var(--accent));color:#fff;font-size:.75rem;font-weight:700;text-transform:uppercase;box-shadow:var(--shadow)}
+body.ed-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.ed-foot{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;gap:10px;align-items:end;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}
+.ed-foot label{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}.ed-foot textarea{min-height:60px}.ed-foot .go{width:auto;padding:11px 20px}.ed-foot .msg{grid-column:1/-1;margin:0;order:6}
+.ed-note summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:10px 0}.ed-note[open]{grid-column:1/-1;order:5}
+@media(max-width:1100px){.ed-body{grid-template-columns:230px minmax(0,1fr) 260px}}
+@media(max-width:900px){.ed-bar{padding:8px 12px}.ed-bar h2{display:none}.ed-bar input[type=search]{flex:1;width:auto;min-width:120px}.ed-mob{display:flex}
+  .ed-body{grid-template-columns:1fr}.ed-body[data-show=list] .ed-mid,.ed-body[data-show=list] .ed-right,.ed-body[data-show=till] .ed-left,.ed-body[data-show=till] .ed-right,.ed-body[data-show=edit] .ed-left,.ed-body[data-show=edit] .ed-mid{display:none}
+  .ed-left,.ed-right{border:0}.ed-g{gap:4px}.ed-t{min-height:48px;font-size:.6rem}.ed-foot{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}.ed-foot .go{padding:11px 16px}.ed-note{grid-column:1/-1;order:5}}
 </style>
 </head>
 <body>
@@ -508,10 +524,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kit]');if(
   document.body.append(ov);document.body.style.overflow='hidden';ov.querySelector('[data-kitx]').focus()});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-kitx]');if(!x)return;x.closest('.kit-ov').remove();document.body.style.overflow=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.kit-ov');if(o){o.remove();document.body.style.overflow=document.querySelector('.ed-ov')?'hidden':''}else if(document.querySelector('.ed-ov'))closeEditor()}});
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='mh-kit-ready'||!e.source)return;try{e.source.postMessage({type:'mh-edits',edits:edList()},location.origin)}catch(x){}});
-/* ---------- the menu editor: names, descriptions, prices (every size) and hide; sent back as one revision ---------- */
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='mh-kit-ready'||!e.source)return;try{e.source.postMessage(edMsg(),location.origin)}catch(x){}});
+/* ---------- the menu editor, modelled on the Oolio back office menu layout editor ----------
+   Left: the menu by category (search, expand), each item with its price. Middle: the till pages as 6-wide tiles. Drag a tile to
+   move or swap it, drop it on a toolbar page to move it there, drag an item from the list onto a slot to put it on the till, or drop
+   a tile back on the list to take it off. (On a phone: tap an item or a tile, then tap an empty slot.) Right: the selected item's
+   name, description, price (every size) and "selling". Sent back as one revision: edits (name, description, prices, hide) plus,
+   when the till was re-arranged, the whole set of pages (layout). Everything saves on this device until it is sent. */
 const PRODS=()=>PORTAL&&PORTAL.preview?PORTAL.preview.menu.products:[];
 const MKEY=()=>'mh.intake.menu.'+token+'.'+(PORTAL&&PORTAL.preview?PORTAL.preview.ver:0);
+const ELKEY=()=>MKEY()+'.layout';
 function edList(){const out=[];PRODS().forEach(p=>{const e=EDITS[p.name];if(!e)return;const o={k:p.name};
   if(e.name!=null&&String(e.name).trim()&&String(e.name).trim()!==p.name)o.name=String(e.name).trim();
   if(e.desc!=null&&e.desc!==(p.desc||''))o.desc=e.desc;
@@ -519,55 +541,141 @@ function edList(){const out=[];PRODS().forEach(p=>{const e=EDITS[p.name];if(!e)r
   if(e.sizes){const s={};p.sizes.forEach(z=>{const v=e.sizes[z.n];if(v!=null&&v!==''&&+v!==z.p&&+v>=0)s[z.n]=+v});if(Object.keys(s).length)o.sizes=s}
   if(e.hide)o.hide=true;if(Object.keys(o).length>1)out.push(o)});return out}
 function editsFromList(L){const m={};(L||[]).forEach(o=>{m[o.k]={name:o.name,desc:o.desc,price:o.price,sizes:o.sizes?Object.assign({},o.sizes):null,hide:!!o.hide}});return m}
+// the till pages being re-arranged (EL), against the team's version (ELBASE)
+let EL=null,ELBASE='',EPG=null,ESEL=null,ETILE=null,EUNDO=[],EQ='',EOPEN=new Set(),EDRAG=null,EDSENT='',EDV='store';
+const baseLay=()=>{const l=PORTAL&&PORTAL.preview&&PORTAL.preview.layout;return l&&Array.isArray(l.pages)?l.pages:[]};
+const elPg=id=>(EL&&EL.find(p=>p.id===id))||null;
+const layDirty=()=>!!EL&&EL.length>0&&JSON.stringify(EL)!==ELBASE;
+const edMsg=()=>({type:'mh-edits',edits:edList(),layout:layDirty()?{pages:EL}:null});
+const edSig=()=>JSON.stringify({e:edList(),l:layDirty()?EL:null});
+function edLoad(){const P=PORTAL.preview;let saved=null,sl=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null');sl=JSON.parse(localStorage.getItem(ELKEY())||'null')}catch(e){}
+  const fresh=MREV&&MREV.ver===P.ver?MREV:null;
+  if(saved&&typeof saved==='object')EDITS=saved;else if(fresh)EDITS=editsFromList(fresh.edits);else EDITS={};
+  ELBASE=JSON.stringify(baseLay());EL=clone(Array.isArray(sl)&&sl.length?sl:fresh&&Array.isArray(fresh.layout)?fresh.layout:baseLay());EUNDO=[];
+  if(!elPg(EPG))EPG=((EL.find(p=>!p.parent)||EL[0]||{}).id)||null;
+  EDSENT=fresh?JSON.stringify({e:fresh.edits||[],l:fresh.layout||null}):''}
+function edSum(){const s=$('ed-sum');if(!s)return;const n=edList().length,l=layDirty(),T=(n?n+' item change'+(n===1?'':'s'):'')+(n&&l?' and ':'')+(l?'a new till layout':''),U=T.charAt(0).toUpperCase()+T.slice(1);
+  s.textContent=!n&&!l?'No changes yet.':edSig()===EDSENT?U+' sent to us. You can keep changing things and send again.':U+' so far, not sent yet.'}
 function editorHtml(){if(!PORTAL.preview||!PORTAL.preview.menu.products.length)return'';
-  return'<section class="card"><h2>'+ic('pencil')+'Check and change your menu</h2><p style="margin:0">Fix a name, a description or a price, or hide something you do not sell. You see the result on your till and your online store as you type. When you are happy, send your changes to us and we will update your system.</p><p class="ed-sum" id="ed-sum"></p><div class="prow"><button type="button" class="go" data-ed-open>'+ic('pencil')+'Open the menu editor</button></div></section>'}
-function edLoad(){const P=PORTAL.preview;let saved=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null')}catch(e){}
-  if(saved&&typeof saved==='object')EDITS=saved;else if(MREV&&MREV.ver===P.ver)EDITS=editsFromList(MREV.edits);else EDITS={};EDSENT=MREV&&MREV.ver===P.ver?JSON.stringify(MREV.edits||[]):''}
-let EDSENT='';
-function edSum(){const s=$('ed-sum');if(!s)return;const L=edList(),n=L.length;s.textContent=!n?'No changes yet.':JSON.stringify(L)===EDSENT?n+' change'+(n===1?'':'s')+' sent to us. You can keep changing things and send again.':n+' change'+(n===1?'':'s')+' so far, not sent yet.'}
-let EDV='store';
-function edView(w){EDV=w;const bd=$('ed-body');if(bd)bd.dataset.v=w;const f=$('meframe');if(!f)return;f.src='/kit/'+(w==='pos'?'pos':'store')+'.html?t='+encodeURIComponent(token);
-  document.querySelectorAll('#meed [data-edv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edv===w)))}
+  return'<section class="card"><h2>'+ic('pencil')+'Check and change your menu</h2><p style="margin:0">Fix a name, a description or a price, hide something you do not sell, and drag items around your till. You can see the result on your till and your online store. When you are happy, send your changes to us and we will update your system.</p><p class="ed-sum" id="ed-sum"></p><div class="prow"><button type="button" class="go" data-ed-open>'+ic('pencil')+'Open the menu editor</button></div></section>'}
 function openEditor(){if($('meed'))return;const ov=document.createElement('div');ov.className='ed-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Check and change your menu');ov.innerHTML='<div id="meed" class="me"></div>';
   document.body.append(ov);document.body.style.overflow='hidden';editorInit();const q=$('me-q');if(q)q.focus()}
 function closeEditor(){const o=document.querySelector('.ed-ov');if(o)o.remove();if(!document.querySelector('.kit-ov'))document.body.style.overflow='';edSum()}
-function editorInit(){const root=$('meed'),P=PORTAL.preview;
-  const cats=[];P.menu.products.forEach(p=>{let c=cats.find(x=>x.n===(p.cat||'Other'));if(!c)cats.push(c={n:p.cat||'Other',L:[]});c.L.push(p)});
-  const row=p=>{const i=P.menu.products.indexOf(p),nm=esc(p.name);return'<div class="me-row" data-pi="'+i+'"><label class="mf">Name<input data-e="name" value="'+nm+'"></label><label class="mf">Description<textarea data-e="desc" rows="2">'+esc(p.desc||'')+'</textarea></label>'+
-    '<div class="me-prices">'+(p.sizes.length?p.sizes.map(z=>'<label class="mf">'+esc(z.n)+' price<input data-e="size" data-z="'+esc(z.n)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+z.p+'"></label>').join(''):'<label class="mf">Price<input data-e="price" type="number" inputmode="decimal" min="0" step="0.01" value="'+p.price+'"></label>')+'</div>'+
-    '<div class="me-foot"><label><input type="checkbox" data-e="hide"> Hide this item (I do not sell it)</label><button type="button" class="sec" data-e="reset">Reset</button></div></div>'};
-  root.innerHTML='<div class="ed-bar"><h2>'+ic('pencil')+'Check and change your menu</h2><input type="search" id="me-q" placeholder="Search your menu" aria-label="Search your menu"><b id="me-n"></b><div class="ed-mob"><button type="button" class="sec" data-edshow="edit">Edit</button><button type="button" class="sec" data-edshow="view">Preview</button></div><button type="button" class="sec" data-ed-close>Close</button></div>'+
-    '<div class="ed-body" id="ed-body" data-show="edit" data-v="'+EDV+'"><div class="ed-pane">'+cats.map(c=>'<details class="me-cat" open><summary>'+esc(c.n)+' <span class="muted">'+c.L.length+'</span></summary>'+c.L.map(row).join('')+'</details>').join('')+'</div>'+
-    '<div class="ed-pv"><div class="ed-tabs"><button type="button" class="sec" data-edv="store" aria-pressed="true">Online store</button><button type="button" class="sec" data-edv="pos" aria-pressed="false">Till</button><span>Preview only, nothing is sent</span></div><iframe id="meframe" src="/kit/'+(EDV==='pos'?'pos':'store')+'.html?t='+encodeURIComponent(token)+'" title="Your menu, as you edit"></iframe></div></div>'+
+const edHidden=p=>!!(EDITS[p.name]&&EDITS[p.name].hide);
+const edNm=p=>(EDITS[p.name]&&EDITS[p.name].name&&String(EDITS[p.name].name).trim())||p.name;
+const edMoney=v=>'$'+(Math.round(v*100)/100).toFixed(Math.round(v*100)%100?2:0);
+function edPrice(p){const e=EDITS[p.name]||{};if(!p.sizes.length)return e.price!=null&&e.price!==''&&+e.price>=0?+e.price:p.price;
+  return Math.min(...p.sizes.map(z=>e.sizes&&e.sizes[z.n]!=null&&e.sizes[z.n]!==''&&+e.sizes[z.n]>=0?+e.sizes[z.n]:z.p))}
+function elFind(name){for(const g of EL||[]){const i=g.cells.findIndex(c=>c&&c.t==='i'&&c.p===name);if(i>=0)return{pg:g.id,i}}return null}
+function editorInit(){const root=$('meed');
+  root.innerHTML='<div class="ed-bar"><h2>'+ic('pencil')+'Check and change your menu</h2><input type="search" id="me-q" placeholder="Search your menu" aria-label="Search your menu" autocomplete="off"><b id="me-n"></b>'+
+    '<button type="button" class="sec" data-kit="pos">See it on the till</button><button type="button" class="sec" data-kit="store">See it on the online store</button>'+
+    '<div class="ed-mob"><button type="button" class="sec" data-edshow="list">Items</button><button type="button" class="sec" data-edshow="till">Till</button><button type="button" class="sec" data-edshow="edit">Edit</button></div><button type="button" class="sec" data-ed-close>Close</button></div>'+
+    '<div class="ed-body" id="ed-body" data-show="list"><aside class="ed-left"><div class="ed-lh"><b id="ed-added"></b><button type="button" data-edall>Expand all</button></div><div id="ed-list" class="ed-list"></div></aside>'+
+    '<section class="ed-mid"><div id="ed-grid"></div></section><aside class="ed-right" id="ed-panel"></aside></div>'+
     '<div class="ed-foot"><label>Your name<input id="me-name" value="'+esc(NAME)+'" autocomplete="name"></label><details class="ed-note"><summary>Add a note</summary><label>Anything else, like items to add<textarea id="me-note" rows="3"></textarea></label></details><button type="button" class="go" id="me-send" disabled>'+ic('send')+'Send my changes</button><p class="msg" id="me-msg" role="status" aria-live="polite"></p></div>';
-  root.querySelectorAll('[data-edv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edv===EDV)));
-  // put saved edits back into the boxes
-  root.querySelectorAll('.me-row').forEach(r=>{const p=P.menu.products[+r.dataset.pi],e=EDITS[p.name];if(!e)return;
-    if(e.name)r.querySelector('[data-e="name"]').value=e.name;if(e.desc!=null)r.querySelector('[data-e="desc"]').value=e.desc;
-    const pr=r.querySelector('[data-e="price"]');if(pr&&e.price!=null&&e.price!=='')pr.value=e.price;
-    if(e.sizes)r.querySelectorAll('[data-e="size"]').forEach(s=>{if(e.sizes[s.dataset.z]!=null)s.value=e.sizes[s.dataset.z]});
-    if(e.hide)r.querySelector('[data-e="hide"]').checked=true});
-  edGrow();edRefresh()}
-function edGrow(){document.querySelectorAll('#meed textarea[data-e="desc"]').forEach(t=>{t.style.height='auto';t.style.height=Math.max(58,t.scrollHeight+2)+'px'})}
-function edRefresh(){edSum();const root=$('meed');if(!root)return;const L=edList(),ks=new Set(L.map(o=>o.k));
-  root.querySelectorAll('.me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.classList.toggle('chg',ks.has(p.name));r.classList.toggle('gone',!!(EDITS[p.name]&&EDITS[p.name].hide))});
-  $('me-n').textContent=L.length?L.length+' change'+(L.length===1?'':'s')+' so far':'No changes yet';$('me-send').disabled=!L.length;
-  try{localStorage.setItem(MKEY(),JSON.stringify(EDITS))}catch(e){}
-  const f=$('meframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage({type:'mh-edits',edits:L},location.origin)}catch(e){}}
-document.addEventListener('input',e=>{const t=e.target,r=t.closest&&t.closest('.me-row');if(r&&t.dataset.e){const p=PRODS()[+r.dataset.pi],E=EDITS[p.name]||(EDITS[p.name]={});
-    if(t.dataset.e==='name')E.name=t.value;else if(t.dataset.e==='desc'){E.desc=t.value;t.style.height='auto';t.style.height=Math.max(58,t.scrollHeight+2)+'px'}else if(t.dataset.e==='price')E.price=t.value;else if(t.dataset.e==='size'){(E.sizes||(E.sizes={}))[t.dataset.z]=t.value}edRefresh();return}
-  if(t.id==='me-q'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#meed .me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.hidden=!!q&&!(p.name+' '+(p.desc||'')).toLowerCase().includes(q)});document.querySelectorAll('#meed .me-cat').forEach(c=>{c.hidden=![...c.querySelectorAll('.me-row')].some(r=>!r.hidden)})}});
-document.addEventListener('change',e=>{const t=e.target,r=t.closest&&t.closest('.me-row');if(r&&t.dataset.e==='hide'){const p=PRODS()[+r.dataset.pi];(EDITS[p.name]||(EDITS[p.name]={})).hide=t.checked;edRefresh()}});
+  EQ='';edDrawPanel();edRefresh()}
+function edDrawList(){const el=$('ed-list');if(!el)return;const st=el.scrollTop,P=PRODS(),q=EQ.toLowerCase(),on=new Set(),ks=new Set(edList().map(o=>o.k));
+  (EL||[]).forEach(g=>g.cells.forEach(c=>{if(c&&c.t==='i')on.add(c.p)}));
+  const cats=[];P.forEach((p,i)=>{if(q&&!(edNm(p)+' '+p.name+' '+(p.desc||'')+' '+(p.cat||'')).toLowerCase().includes(q))return;const n=p.cat||'Other';let c=cats.find(x=>x.n===n);if(!c)cats.push(c={n,L:[]});c.L.push(i)});
+  $('ed-added').textContent=(EL&&EL.length?'On the till '+P.filter(p=>on.has(p.name)).length+' of '+P.length:P.length+' items');
+  el.innerHTML=cats.length?cats.map(c=>{const open=!!q||EOPEN.has(c.n);return'<div class="ed-cat"><button type="button" class="ed-ch" data-cat="'+esc(c.n)+'" aria-expanded="'+open+'"><span aria-hidden="true">'+(open?'▾':'▸')+'</span> '+esc(c.n)+' <small>'+c.L.length+'</small></button>'+
+    (open?c.L.map(i=>{const p=P[i];return'<button type="button" class="ed-it'+(ESEL===i?' sel':'')+(ks.has(p.name)?' chg':'')+(edHidden(p)?' off':'')+'" data-pi="'+i+'"><span class="ed-nm">'+esc(edNm(p))+'</span>'+(EL&&EL.length&&!on.has(p.name)?'<em class="ed-no" title="Not on a till page yet">off till</em>':'')+'<span class="ed-pr">'+(p.sizes.length?'from ':'')+edMoney(edPrice(p))+'</span></button>'}).join(''):'')+'</div>'}).join(''):'<p class="ed-hint">Nothing matches.</p>';
+  el.scrollTop=st}
+function edTile(c,i,pg,byName,sel){const a=' data-ci="'+i+'"';
+  if(!c)return'<button type="button" class="ed-t empty"'+a+' aria-label="Empty slot"></button>';
+  if(c.t==='a')return'<span class="ed-t arrow" aria-hidden="true">›</span>';
+  if(c.t==='b')return'<button type="button" class="ed-t back"'+a+'>‹ Back</button>';
+  if(c.t==='l'){const q=elPg(c.to);return'<button type="button" class="ed-t lnk'+(lightC(c.c)?' lt':'')+'"'+a+' style="--c:'+esc(c.c||'#009688')+'">'+esc(q?q.name:c.n||'Page')+'</button>'}
+  const p=byName.get(c.p),e=EDITS[c.p],lab=e&&e.name&&String(e.name).trim()?String(e.name).trim().toUpperCase().slice(0,60):c.n||c.p;
+  return'<button type="button" class="ed-t'+(lightC(c.c)?' lt':'')+(sel&&c.p===sel.name?' sel':'')+(p&&edHidden(p)?' off':'')+'"'+a+' style="--c:'+esc(c.c||'#673ab6')+'">'+esc(lab)+'</button>'}
+function edDrawGrid(){const el=$('ed-grid');if(!el)return;
+  if(!EL||!EL.length){el.innerHTML='<p class="ed-hint">There is no till layout in this preview yet. You can still change names, descriptions and prices.</p>';return}
+  const pg=elPg(EPG)||EL[0];EPG=pg.id;let top=pg;while(top.parent&&elPg(top.parent))top=elPg(top.parent);
+  const byName=new Map(PRODS().map(p=>[p.name,p])),sel=ESEL!=null?PRODS()[ESEL]:null,tops=EL.filter(p=>!p.parent);
+  el.innerHTML='<div class="ed-gh"><span class="ed-help">Drag a tile to move it, or an item from the list onto a slot. On a phone, tap an item, then an empty slot.</span><span class="sp"></span><button type="button" class="sec" data-edundo'+(EUNDO.length?'':' disabled')+'>Undo</button><button type="button" class="sec" data-edlayreset'+(layDirty()?'':' disabled')+'>Put the till back how it was</button></div>'+
+    '<div class="ed-tabs" role="tablist" aria-label="Till pages">'+tops.map(p=>'<button type="button" role="tab" class="ed-tab'+(lightC(p.c)?' lt':'')+'" data-pg="'+esc(p.id)+'" style="--c:'+esc(p.c||'#673ab6')+'" aria-selected="'+(p.id===top.id)+'">'+esc(p.name)+'</button>').join('')+'</div>'+
+    '<div class="ed-g">'+pg.cells.map((c,i)=>(i&&i%36===0?'<div class="ed-scr">Screen '+(i/36+1)+'</div>':'')+edTile(c,i,pg,byName,sel)).join('')+'</div>'}
+function edDrawPanel(){const el=$('ed-panel');if(!el)return;
+  if(ESEL==null){el.innerHTML='<p class="ed-hint" style="padding:0">Click an item in the list, or a tile on the till, to change its name, description or price.</p>';return}
+  const p=PRODS()[ESEL],e=EDITS[p.name]||{},nm=e.name!=null?e.name:p.name,ds=e.desc!=null?e.desc:p.desc||'',tile=ETILE&&elPg(ETILE.pg)&&elPg(ETILE.pg).cells[ETILE.i];
+  el.innerHTML='<h3>'+esc(edNm(p))+'</h3><small class="muted">'+esc(p.cat||'')+'</small>'+
+    '<label class="mf">Name<input data-f="name" value="'+esc(nm)+'" maxlength="100" autocomplete="off"></label>'+
+    '<label class="mf">Description<textarea data-f="desc" rows="3">'+esc(ds)+'</textarea></label>'+
+    '<div class="ed-prices">'+(p.sizes.length?p.sizes.map(z=>{const v=e.sizes&&e.sizes[z.n]!=null?e.sizes[z.n]:z.p;return'<label class="mf">'+esc(z.n)+' price<input data-f="size" data-z="'+esc(z.n)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+v+'"></label>'}).join(''):'<label class="mf">Price<input data-f="price" type="number" inputmode="decimal" min="0" step="0.01" value="'+(e.price!=null&&e.price!==''?e.price:p.price)+'"></label>')+'</div>'+
+    '<label class="ed-sell"><input type="checkbox" data-f="sell"'+(e.hide?'':' checked')+'> Selling (customers can see it)</label>'+
+    '<div class="prow"><button type="button" class="sec" data-f="reset">Reset this item</button>'+(tile&&tile.t==='i'&&tile.p===p.name?'<button type="button" class="sec" data-f="off">Take off the till</button>':'')+'</div>';
+  const ta=el.querySelector('textarea');if(ta){ta.style.height='auto';ta.style.height=Math.max(70,ta.scrollHeight+2)+'px'}}
+function edRefresh(){edSum();try{localStorage.setItem(MKEY(),JSON.stringify(EDITS));if(EL)localStorage.setItem(ELKEY(),JSON.stringify(EL))}catch(e){}
+  if(!$('meed'))return;const n=edList().length,l=layDirty();$('me-n').textContent=!n&&!l?'No changes yet':(n?n+' item change'+(n===1?'':'s'):'')+(n&&l?' + ':'')+(l?'till layout':'');$('me-send').disabled=!n&&!l;
+  edDrawList();edDrawGrid()}
+function edSelect(pi,tile){ESEL=pi;ETILE=tile||null;const p=PRODS()[pi];if(p)EOPEN.add(p.cat||'Other');
+  if(!tile&&p){const f=elFind(p.name);if(f){EPG=f.pg;ETILE=f}}else if(tile)EPG=tile.pg;
+  edDrawPanel();edRefresh();if(matchMedia('(max-width:900px)').matches&&$('ed-body'))$('ed-body').dataset.show='edit'}
+function elSnap(){EUNDO.push(JSON.stringify(EL));if(EUNDO.length>60)EUNDO.shift()}
+// the first empty slot on a page; a full page gets another screen (35 slots and the arrow), up to the 216 cells a pack may hold
+function elSlot(pg){let j=pg.cells.indexOf(null);if(j>=0)return j;
+  if(pg.cells.length>=216)return -1;
+  if(pg.cells.length%36===0&&pg.cells.length>=36){j=pg.cells.length;for(let k=0;k<35;k++)pg.cells.push(null);pg.cells.push({t:'a'});return j}
+  pg.cells.push(null);return pg.cells.length-1}
+function edNewTile(pi,pg){const p=PRODS()[pi];let c=pg.c||'#673ab6';
+  for(const g of EL)for(const x of g.cells){if(x&&x.t==='i'){const q=PRODS().find(y=>y.name===x.p);if(q&&q.cat===p.cat){c=x.c||c;return{t:'i',p:p.name,n:p.name.toUpperCase().slice(0,80),c}}}}
+  return{t:'i',p:p.name,n:p.name.toUpperCase().slice(0,80),c}}
+// drop or tap-to-place: d is {k:'item',pi} or {k:'tile',i}; t is where it lands
+function edDrop(d,t){const pg=elPg(EPG);if(!pg)return;
+  if(t.dataset.pg){const dest=elPg(t.dataset.pg);if(!dest||(d.k==='tile'&&dest.id===pg.id))return;
+    elSnap();const j=elSlot(dest);if(j<0){EUNDO.pop();alert(dest.name+' is full. Take something off it first.');return}
+    if(d.k==='tile'){dest.cells[j]=pg.cells[d.i];pg.cells[d.i]=null;ETILE=null}else{dest.cells[j]=edNewTile(d.pi,dest);ESEL=d.pi}edRefresh();edDrawPanel();return}
+  if(t.id==='ed-list'){if(d.k==='tile'&&pg.cells[d.i]&&pg.cells[d.i].t==='i'){elSnap();pg.cells[d.i]=null;ETILE=null;edRefresh();edDrawPanel()}return}
+  const j=+t.dataset.ci;
+  if(d.k==='tile'){if(j===d.i)return;elSnap();const a=pg.cells[d.i];pg.cells[d.i]=pg.cells[j]||null;pg.cells[j]=a;if(ETILE&&ETILE.pg===pg.id&&ETILE.i===d.i)ETILE={pg:pg.id,i:j}}
+  else{const cur=pg.cells[j];if(cur&&cur.t!=='i')return;elSnap();pg.cells[j]=edNewTile(d.pi,pg);ESEL=d.pi;ETILE={pg:pg.id,i:j}}
+  edRefresh();edDrawPanel()}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-ed-open]')){openEditor();return}if(t.closest('[data-ed-close]')){closeEditor();return}
-  const v=t.closest('[data-edv]');if(v){edView(v.dataset.edv);return}const sh=t.closest('[data-edshow]');if(sh){const bd=$('ed-body');if(bd)bd.dataset.show=sh.dataset.edshow}});
-document.addEventListener('click',async e=>{const b=e.target.closest('#meed [data-e="reset"]');if(b){const r=b.closest('.me-row'),p=PRODS()[+r.dataset.pi];delete EDITS[p.name];
-    r.querySelector('[data-e="name"]').value=p.name;r.querySelector('[data-e="desc"]').value=p.desc||'';edGrow();const pr=r.querySelector('[data-e="price"]');if(pr)pr.value=p.price;
-    r.querySelectorAll('[data-e="size"]').forEach(s=>{const z=p.sizes.find(x=>x.n===s.dataset.z);if(z)s.value=z.p});r.querySelector('[data-e="hide"]').checked=false;edRefresh();return}
+  const root=$('meed');if(!root||!root.contains(t))return;if(EDRAG&&EDRAG.moved)return;
+  const sh=t.closest('[data-edshow]');if(sh){$('ed-body').dataset.show=sh.dataset.edshow;return}
+  const ch=t.closest('[data-cat]');if(ch){const n=ch.dataset.cat;if(EOPEN.has(n))EOPEN.delete(n);else EOPEN.add(n);edDrawList();return}
+  if(t.closest('[data-edall]')){const all=[...new Set(PRODS().map(p=>p.cat||'Other'))],b=t.closest('[data-edall]');if(EOPEN.size>=all.length){EOPEN=new Set();b.textContent='Expand all'}else{EOPEN=new Set(all);b.textContent='Collapse all'}edDrawList();return}
+  const it=t.closest('.ed-it[data-pi]');if(it){edSelect(+it.dataset.pi);return}
+  const tab=t.closest('.ed-tab[data-pg]');if(tab){EPG=tab.dataset.pg;ETILE=null;edDrawGrid();return}
+  const cell=t.closest('.ed-t[data-ci]');if(cell){const pg=elPg(EPG),i=+cell.dataset.ci,c=pg&&pg.cells[i];
+    if(!c){ // tap an empty slot: put the picked item or tile there
+      if(ESEL!=null&&ETILE&&elPg(ETILE.pg)&&elPg(ETILE.pg).cells[ETILE.i]&&ETILE.pg===pg.id)edDrop({k:'tile',i:ETILE.i},cell);
+      else if(ESEL!=null)edDrop({k:'item',pi:ESEL},cell);return}
+    if(c.t==='l'&&elPg(c.to)){EPG=c.to;ETILE=null;edDrawGrid();return}
+    if(c.t==='b'){const q=elPg(pg.parent);if(q){EPG=q.id;ETILE=null;edDrawGrid()}return}
+    if(c.t==='i'){const pi=PRODS().findIndex(p=>p.name===c.p);if(pi>=0)edSelect(pi,{pg:pg.id,i});return}return}
+  if(t.closest('[data-edundo]')){const u=EUNDO.pop();if(u){EL=JSON.parse(u);if(!elPg(EPG))EPG=EL[0].id;ETILE=null;edRefresh();edDrawPanel()}return}
+  if(t.closest('[data-edlayreset]')){if(!confirm('Put the till back how it was before your changes?'))return;elSnap();EL=clone(baseLay());ETILE=null;edRefresh();edDrawPanel();return}
+  const f=t.closest('#ed-panel [data-f]');if(f&&ESEL!=null){const p=PRODS()[ESEL];
+    if(f.dataset.f==='reset'){delete EDITS[p.name];edDrawPanel();edRefresh()}
+    else if(f.dataset.f==='off'&&ETILE){const g=elPg(ETILE.pg);if(g&&g.cells[ETILE.i]&&g.cells[ETILE.i].p===p.name){elSnap();g.cells[ETILE.i]=null;ETILE=null;edDrawPanel();edRefresh()}}}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='me-q'){EQ=t.value.trim();edDrawList();return}
+  const f=t.closest&&t.closest('#ed-panel')&&t.dataset.f;if(!f||ESEL==null)return;const p=PRODS()[ESEL],E=EDITS[p.name]||(EDITS[p.name]={});
+  if(f==='name'){E.name=t.value;const h=document.querySelector('#ed-panel h3');if(h)h.textContent=edNm(p)}
+  else if(f==='desc'){E.desc=t.value;t.style.height='auto';t.style.height=Math.max(70,t.scrollHeight+2)+'px'}
+  else if(f==='price')E.price=t.value;else if(f==='size')(E.sizes||(E.sizes={}))[t.dataset.z]=t.value;else return;edRefresh()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='sell'&&t.closest('#ed-panel')&&ESEL!=null){const p=PRODS()[ESEL];(EDITS[p.name]||(EDITS[p.name]={})).hide=!t.checked;edRefresh()}});
+// dragging (mouse and pen; on a touch screen use tap an item, then tap an empty slot)
+document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;const t=e.target.closest('#meed .ed-t[data-ci]:not(.empty),#meed .ed-it[data-pi]');if(!t)return;
+  EDRAG=t.dataset.pi!=null?{k:'item',pi:+t.dataset.pi,x:e.clientX,y:e.clientY,el:t,moved:false}:{k:'tile',i:+t.dataset.ci,x:e.clientX,y:e.clientY,el:t,moved:false}});
+const edAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||!t.closest)return null;return t.closest('#meed .ed-t[data-ci],#meed .ed-tab[data-pg]')||(EDRAG&&EDRAG.k==='tile'?t.closest('#ed-list'):null)};
+document.addEventListener('pointermove',e=>{if(!EDRAG)return;
+  if(!EDRAG.moved){if(Math.hypot(e.clientX-EDRAG.x,e.clientY-EDRAG.y)<8)return;EDRAG.moved=true;document.body.classList.add('ed-dragging');
+    const g=EDRAG.g=document.createElement('div');g.className='ed-ghost';const col=EDRAG.el.style.getPropertyValue('--c');if(col)g.style.setProperty('--c',col);
+    const nm=EDRAG.el.querySelector('.ed-nm');g.textContent=(nm?nm.textContent:EDRAG.el.textContent).trim().slice(0,28);document.body.appendChild(g)}
+  e.preventDefault();EDRAG.g.style.transform='translate('+(e.clientX+10)+'px,'+(e.clientY+10)+'px)';
+  document.querySelectorAll('#meed .drop').forEach(x=>x.classList.remove('drop'));const t=edAt(e);if(t&&t!==EDRAG.el)t.classList.add('drop')});
+function edDragEnd(){if(!EDRAG)return;if(EDRAG.g)EDRAG.g.remove();document.body.classList.remove('ed-dragging');document.querySelectorAll('#meed .drop').forEach(x=>x.classList.remove('drop'))}
+document.addEventListener('pointerup',e=>{if(!EDRAG)return;const d=EDRAG,t=d.moved?edAt(e):null;edDragEnd();if(t&&t!==d.el)edDrop(d,t);setTimeout(()=>{EDRAG=null},0)});
+document.addEventListener('pointercancel',()=>{edDragEnd();EDRAG=null});
+document.addEventListener('click',async e=>{
   if(e.target.closest('#me-send')){const m=$('me-msg'),name=$('me-name').value.trim(),note=$('me-note').value.trim();m.className='msg';
     if(!name){m.className='msg err';m.textContent='Type your name first.';$('me-name').focus();return}
     const btn=$('me-send');btn.disabled=true;m.textContent='Sending your changes…';
-    try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'menu',name,note,edits:edList(),ver:PORTAL.preview.ver})});
-      APPROVALS=j.approvals||APPROVALS;MREV=j.revision||MREV;EDSENT=JSON.stringify(edList());edSum();NAME=name;try{localStorage.setItem('mh.intake.name',name)}catch(x){}
+    try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'menu',name,note,edits:edList(),layout:layDirty()?{pages:EL}:undefined,ver:PORTAL.preview.ver})});
+      APPROVALS=j.approvals||APPROVALS;MREV=j.revision||MREV;EDSENT=edSig();edSum();NAME=name;try{localStorage.setItem('mh.intake.name',name)}catch(x){}
       m.className='msg ok';m.textContent='Thanks, we have your changes. Your Oolio contact will update your system and let you know.';btn.disabled=false}
     catch(err){m.className='msg err';m.textContent=err.message;btn.disabled=false}}});
 /* ---------- which parts of the form the team switched on ---------- */
