@@ -64,15 +64,24 @@ p{margin:0}
 .b.pri{background:var(--primary);color:var(--primary-contrast);font-weight:600;border-color:transparent}
 .b.pri:disabled,.b:disabled{opacity:.4;cursor:not-allowed}
 .b.f{flex:1}
-.dlg{width:100%;max-width:348px;background:var(--e1);border-radius:var(--r);padding:16px;border:.667px solid var(--bd)}
-.seg{display:flex;gap:2px;background:var(--e1);border-radius:var(--r);padding:4px;margin:-4px -4px 14px;background:#1e1e1e}
-.dlg .seg{background:#121212}
+.dlg{width:100%;max-width:348px;background:var(--e0);border-radius:var(--r);padding:16px;border:.667px solid var(--bd)}
+.seg{display:flex;gap:2px;background:var(--e1);border-radius:var(--r);padding:4px;margin:0 0 14px}
 .seg button{flex:1;height:36px;border-radius:3px;padding:0 12px;color:#fff}
 .seg button.on{background:#fff;color:#000;font-weight:500}
-.call{display:flex;gap:10px;background:#16344c;color:#2196f3;border-radius:var(--r);padding:12px 16px;line-height:20px;margin-bottom:12px}
+.dlg .acts .b.pri{width:100px}
+.call{display:flex;gap:10px;background:#142736;color:#2196f3;border-radius:var(--r);padding:16px;font-weight:500;line-height:20px;margin-bottom:12px}
+.fld{display:block;background:var(--e0);border:.667px solid var(--bd);border-radius:var(--r);padding:11px 14px;margin-bottom:12px}
+.fld.err{background:#3f1b19;border-color:#f44336}
+.fld span{display:block;font-size:13px;font-weight:500;line-height:16px;color:var(--tl)}
+.fld input{width:100%!important;margin:2px 0 0!important;padding:0!important;border:0!important;background:none!important;color:var(--t)!important;font-weight:500;line-height:20px;outline:none!important}
+.emsg{color:#f44336;font-weight:500;margin:-4px 0 12px}
+.sch{display:flex;align-items:center;gap:10px;background:#203821;border:.667px solid var(--bd);border-radius:var(--r);padding:14px;font-weight:500;color:var(--t);margin-bottom:12px}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:230px;overflow:auto;margin-bottom:6px}
+.tg button{height:44px;border-radius:var(--r);background:var(--e1);color:var(--t);font-weight:500}
+.tg button.on{background:var(--primary);color:var(--primary-contrast)}
 .warn{color:#ff9800;font-size:13px;font-weight:500;text-align:center;margin:6px 0}
 .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.acts .b{width:100px}
+.acts .b{width:100px}.acts .b.pri{width:100px}
 .ln{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:14px 24px;border-bottom:.667px solid var(--bd);font-weight:500;color:var(--t)}
 .ln small{display:block;color:var(--tl);font-size:13px;line-height:18px}
 .qb{display:flex;align-items:center;gap:8px}.qb button{width:28px;height:28px;border:.667px solid var(--bd);border-radius:var(--r);background:var(--e0)}
@@ -111,7 +120,7 @@ $("bn").textContent=BRAND.name;
 const ICON='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>';
 const esc=s=>String(s).replace(/</g,"&lt;");
 function draw(){
- $("otl").textContent=mode;
+ $("otl").textContent=mode;$("when").textContent=when==="ASAP"?"ASAP":when;
  $("nav").innerHTML=SECS.map((s,i)=>`<a class="${i===active?'on':''}" onclick="go(${i})">${s.name}</a>`).join("");
  $("menu").innerHTML=SECS.map((s,i)=>`<div class="sec"><h2 id="s${i}">${s.name}</h2><div class="grid">${s.items.map(n=>card(n)).join("")}</div></div>`).join("");
  const k=cart.reduce((a,l)=>a+l.q,0);
@@ -123,9 +132,17 @@ function go(i){active=i;draw();$("s"+i).scrollIntoView({behavior:"smooth",block:
 const total=()=>cart.reduce((a,l)=>a+l.q*l.unit,0);
 function show(h){$("veil").innerHTML=h;$("veil").classList.add("on")}
 function hide(){$("veil").classList.remove("on")}
-function typeDlg(){let m=mode;
- const d=()=>show(`<div class="dlg"><div class="seg">${["Pickup","Delivery"].map(x=>`<button class="${x===m?'on':''}" onclick="window.__m='${x}';window.__d()">${x}</button>`).join("")}</div><div class="call"><span>&#9432;</span><span>${m==="Pickup"?"Collect your order from the store.":"Enter your address at checkout to have it delivered."}</span></div><div class="acts"><button class="b" onclick="hide()">Dismiss</button><button class="b pri" onclick="mode='${m}';hide();draw()">Confirm</button></div></div>`);
- window.__d=()=>{m=window.__m;d()};d()}
+let when="ASAP",addr="";
+const SLOTS=(()=>{const a=[],d=new Date();d.setMinutes(Math.ceil((d.getMinutes()+20)/10)*10,0,0);for(let i=0;i<12;i++){a.push(d.toLocaleTimeString("en-AU",{hour:"2-digit",minute:"2-digit",hour12:true}).toUpperCase());d.setMinutes(d.getMinutes()+10)}return a})();
+function typeDlg(){let m=mode,w=when,ad=addr;
+ const d=()=>{const needAd=m==="Delivery"&&!ad.trim();
+ show(`<div class="dlg"><div class="seg">${["Pickup","Delivery"].map(x=>`<button class="${x===m?'on':''}" onclick="window.__m='${x}';window.__d(1)">${x}</button>`).join("")}</div>`+
+ (m==="Delivery"?`<label class="fld ${needAd&&window.__tried?'err':''}" style="margin:0 0 12px"><span>Address</span><input id="ad" placeholder="Search address..." value="${esc(ad)}" oninput="window.__a(this.value)"></label>${needAd&&window.__tried?'<p class="emsg">Enter your address...</p>':''}`:`<div class="call"><span>&#9432;</span><span>Collect your order from the store.</span></div>`)+
+ `<div class="fld" style="margin:0 0 12px"><span>${m} time</span><div style="font-weight:500;color:var(--t);line-height:20px">${w==="ASAP"?"As soon as possible":w}</div></div><div class="tg"><button class="${w==='ASAP'?'on':''}" onclick="window.__w('ASAP')">ASAP</button>${SLOTS.map(t=>`<button class="${w===t?'on':''}" onclick="window.__w('${t}')">${t}</button>`).join("")}</div><div class="acts"><button class="b" onclick="hide()">Dismiss</button><button class="b pri" onclick="window.__c()">Confirm</button></div></div>`)};
+ window.__d=()=>{m=window.__m;window.__tried=false;d()};
+ window.__w=t=>{w=t;d()};window.__a=v=>{ad=v};
+ window.__c=()=>{if(m==="Delivery"&&!ad.trim()){window.__tried=true;d();return}mode=m;when=w;addr=ad;hide();draw()};
+ d()}
 function info(){show(`<div class="dlg"><p style="font-size:16px;font-weight:600;color:var(--t)">${BRAND.name}</p><p style="color:var(--tl);margin-top:8px;line-height:20px">Shop 9/110 Marine Parade, Coolangatta QLD 4225</p><div class="acts"><button class="b" onclick="hide()">Close</button></div></div>`)}
 function srch(){show(`<div class="dlg"><input id="q" placeholder="Search the menu" style="width:100%;margin:0" oninput="doSearch(this.value)"><div id="sr" style="margin-top:12px;max-height:50vh;overflow:auto"></div><div class="acts"><button class="b" onclick="hide()">Close</button></div></div>`);$("q").focus()}
 function doSearch(v){v=v.trim().toLowerCase();$("sr").innerHTML=v?MENU.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+p.desc).toLowerCase().includes(v)&&SECS.some(s=>s.items.includes(p.name))).slice(0,12).map(([p,i])=>`<button class="o" onclick="pick(${i})">${esc(p.name)}<i>${p.sizes.length?'from '+money(Math.min(...p.sizes.map(x=>x.p))):money(p.price)}</i></button>`).join(""):""}

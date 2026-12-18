@@ -1,157 +1,309 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Coolangatta Pizzeria - POS layout preview</title>
-<meta name="claude:search" content="An interactive demo of a pizzeria's point-of-sale screen laid out like the real till: a 6 by 6 grid of coloured item buttons, a toolbar of pages down the right, a wine sub-page and a second screen of pizzas. Tap items, choose sizes and extras, and take a card or cash payment to see a sample receipt and kitchen docket. Dark screen with bright buttons, for a tablet or desktop. Also known as a POS demo or till layout.">
+<meta name="claude:search" content="An interactive demo of a pizzeria's point-of-sale order screen laid out like the real till: a status bar, the current order on the left, a six by six grid of coloured item buttons, page tabs down the right and function buttons along the bottom, with a wine sub-page and a second screen of pizzas. Tap items, choose sizes and extras, and pay by card or cash to see a sample receipt and kitchen docket. Dark screen with bright buttons. Also known as a POS demo or till layout.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--primary:#673ab6;--primary-contrast:white;--e0:#121212;--e1:#1e1e1e;--e2:#2c2b2d;--bd:#333;--bd-m:rgba(255,255,255,.06);--t:#e5e5e5;--tl:#a6a6a6;--r:4px}
-*{box-sizing:border-box}html{color-scheme:dark}
-body{margin:0;font:400 14px Inter,sans-serif;background:var(--e0);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+:root{--primary:#673ab6;--e0:#121212;--e1:#1e1e1e;--e2:#222;--bd:rgba(0,0,0,.04);--tl:#a6a6a6;--t:#e5e5e5}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font:400 14px Inter,sans-serif;color:#fff}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-header{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--e1);border-bottom:.667px solid var(--bd)}
-.logo{width:32px;height:32px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:grid;place-items:center;font-weight:600;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:cover}
-header b{font-size:14px;font-weight:600;color:var(--t)}header small{display:block;color:var(--tl);font-size:12px;font-weight:500}
-.demo{margin-left:auto;font-size:12px;font-weight:500;background:var(--e2);padding:4px 10px;border-radius:var(--r);color:var(--tl)}
-main{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0}
-.order{background:var(--e1);border-right:.667px solid var(--bd);display:flex;flex-direction:column;min-height:0}
-.order h2{margin:0;padding:12px 14px;font-size:16px;font-weight:600;color:var(--t);display:flex;justify-content:space-between;align-items:center;border-bottom:.667px solid var(--bd)}
-.seg{display:flex;gap:2px;padding:4px;margin:10px 14px;background:var(--e0);border-radius:var(--r)}
-.seg button{flex:1;height:34px;border-radius:3px;font-weight:500}
-.seg button.on{background:#fff;color:#000}
-.lines{flex:1;overflow:auto;padding:0 14px}
-.line{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:10px 0;border-bottom:.667px solid var(--bd);font-weight:500;color:var(--t)}
-.line .q{display:flex;align-items:center;gap:6px}
-.line .q button{width:26px;height:26px;border-radius:var(--r);border:.667px solid var(--bd);background:var(--e0)}
-.line small{display:block;color:var(--tl);font-size:12px;line-height:16px;font-weight:500}
-.empty{color:var(--tl);text-align:center;padding:40px 10px;font-weight:500}
-.tot{padding:12px 14px;border-top:.667px solid var(--bd)}
-.tot div{display:flex;justify-content:space-between;color:var(--tl);font-weight:500}
-.tot .big{color:var(--t);font-size:20px;font-weight:600;margin-top:4px}
-.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px}
-.btn{height:44px;padding:0 14px;border-radius:var(--r);background:var(--e1);border:.667px solid var(--bd-m);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
-.order .btn{background:var(--e0)}
-.btn.pri{background:var(--primary);color:var(--primary-contrast);font-weight:600;border-color:transparent}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.screen{display:grid;grid-template-columns:1fr 160px;gap:8px;padding:8px;min-height:0}
-.crumb{grid-column:1/3;display:flex;align-items:center;gap:8px;color:var(--tl);font-weight:500}
-.crumb b{color:var(--t);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:4px;min-height:0}
-.cell{border:1px solid var(--bd);border-radius:var(--r);color:#fff;font-weight:600;font-size:14px;line-height:20px;text-transform:uppercase;text-align:center;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-wrap:break-word;word-break:normal;hyphens:none;min-width:0;min-height:0}
-.cell small{font-weight:500;opacity:.85;text-transform:none;font-size:12px;line-height:16px}
-.cell.lt{color:#222}
-.cell.e{background:var(--e0);cursor:default}
-.cell.ar{background:var(--e1);color:var(--t);font-size:20px;font-weight:500}
-.cell.ar:disabled{opacity:.35;cursor:default}
-.cell:active:not(.e){filter:brightness(1.12)}
-.tb{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto}
-.tb button{border:1px solid var(--bd);border-radius:var(--r);color:#fff;font-weight:600;font-size:14px;line-height:20px;text-transform:uppercase;min-height:62px;padding:6px 10px;position:relative}
-.tb button.on:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#fff;border-radius:var(--r) 0 0 var(--r)}
-.veil{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+#stage{position:absolute;left:0;top:0;width:1280px;height:609px;transform-origin:0 0;background:var(--e0)}
+.a{position:absolute}
+#sb{left:0;top:0;width:1280px;height:25px;background:#000;display:flex;align-items:center;padding:0 8px;gap:16px;font-size:12px;white-space:nowrap}
+#sb i,#sb2 i{font-style:normal;color:var(--tl);font-weight:500;margin-right:4px}
+#sb b,#sb2 b{font-weight:500;color:#fff;font-size:13px}
+#sb .dm,#sb2 .dm{color:#ff9800;font-weight:500}
+.box{background:var(--e1);border:.667px solid var(--bd);border-radius:4px}
+#cust{left:6px;top:33px;width:308px;height:44px;display:flex;align-items:center;padding:0 12px;color:var(--tl);font-size:15px;justify-content:space-between}
+#cust span:last-child{color:#4caf50;font-size:24px;line-height:1}
+#seg{left:455px;top:33px;width:370px;height:44px;padding:4px;display:flex;gap:2px;background:var(--e1);border-radius:4px}
+#seg button{flex:1;border-radius:4px;font-size:15px;font-weight:500;color:var(--tl)}
+#seg button.on{background:#fff;color:#000}
+.sq{top:33px;width:44px;height:44px;display:grid;place-items:center}
+#bnew{left:1041px;top:33px;width:101px;height:44px;background:#3e82f0;color:#fff;font-weight:600;font-size:15px}
+#blk{left:1212px;top:33px;width:60px;height:44px;background:#57211d;border-radius:4px;display:grid;place-items:center}
+.dotg{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#4caf50}
+#ot{left:6px;top:91px;width:254px;height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:15px;font-weight:500}
+#ot .n{width:26px;height:26px;border-radius:4px;background:#3e82f0;display:grid;place-items:center;font-size:13px;font-weight:600}
+#ot .cv{margin-left:auto;color:var(--tl)}
+#otp{left:264px;top:91px;width:50px;height:40px;display:grid;place-items:center;color:#3e82f0;font-size:24px}
+#cart{left:6px;top:135px;width:308px;height:356px;background:var(--e1);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+#stage.has #cart{height:300px}#stage.has #tools{top:439px}
+#due{left:6px;top:487px;width:308px;height:50px;background:var(--e1);border-radius:4px;display:none;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;font-weight:500;color:var(--t)}#stage.has #due{display:flex}
+#due span:last-child{font-weight:600}
+#cart .empty{margin:auto;color:var(--tl);font-weight:500;font-size:13px;text-align:center;padding:0 24px}
+#lines{flex:1;overflow:auto}
+#lines{padding:8px 8px 0}
+.line{display:grid;grid-template-columns:30px 1fr auto;align-items:center;min-height:28px;padding:0 10px 0 10px;font-size:13px;font-weight:500;color:var(--t);cursor:pointer;border-radius:4px}
+.line.m{grid-template-columns:1fr auto;padding-left:50px;cursor:default}
+.line.it{background:#222;margin-top:4px}
+.line.it.sel{background:#333}
+#sum{padding:8px 16px 10px;font-size:13px;font-weight:500;color:var(--tl)}
+#sum div{display:flex;justify-content:space-between;line-height:24px}
+#sum div span:last-child{color:var(--t)}
+#tools{left:6px;top:495px;width:308px;height:44px;display:flex;gap:4px}
+#tools button{flex:1;background:var(--e1);border-radius:4px;display:grid;place-items:center;color:var(--tl)}
+#pay,#send{top:543px;width:152px;height:60px;background:var(--e2);border:.667px solid var(--bd);border-radius:4px;color:#808080;font-weight:500;font-size:14px;text-transform:uppercase}
+#pay{left:6px}#send{left:162px}
+#pay.en{background:#4caf50;color:#fff;font-weight:600}#send.en{background:#3e82f0;color:#fff;font-weight:600}
+#tools button.d{color:#f44336}#tools button.g{color:#4caf50}
+#items{left:320px;top:91px;width:788px;height:220px;display:grid;grid-template-columns:repeat(6,128px);grid-template-rows:repeat(6,33px);gap:4px}
+.tile{border:.667px solid var(--bd);border-radius:4px;padding:8px;color:#fff;font-weight:600;font-size:13px;line-height:15px;text-transform:uppercase;text-align:center;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+.tile.lt{color:#222}
+.tile.e{background:var(--e1);cursor:default}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.half button{background:var(--e2);border-radius:4px;color:var(--t);font-size:18px}
+.half button:disabled{background:var(--e0);color:#444;cursor:default}
+#quick{left:320px;top:319px;width:788px;height:132px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,41px);gap:4px}
+#fn{left:320px;top:459px;width:788px;height:144px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:70px 70px;gap:4px}
+.fb{position:relative;background:#000;border:.667px solid #222;border-radius:4px;font-weight:600;font-size:13px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+.fb:before{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:var(--c,transparent)}
+.fb .wd{position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:50%;background:#fff}
+#tb{left:1114px;top:91px;width:160px;display:flex;flex-direction:column;gap:4px}
+#tb button{height:70px;border-radius:4px;padding:10px;color:#fff;font-weight:600;font-size:14px;line-height:20px;text-transform:uppercase;position:relative;border:0}
+#tb button.on:before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:3px;border-radius:2px;background:#fff}
+.wt{background:#fff;color:#000;border:.667px solid var(--bd);border-radius:4px;font-weight:600;font-size:13px;line-height:15px;text-transform:uppercase;text-align:center;display:flex;align-items:center;justify-content:center;padding:6px 14px;position:relative;cursor:pointer;overflow:hidden}
+.wt .dt{position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#000}
+.wt .tri{position:absolute;top:0;right:0;border-style:solid;border-width:0 12px 12px 0;border-color:transparent #3e82f0 transparent transparent}
+.wt.s:after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:#4caf50}
+#crumb{left:320px;top:80px;font-size:11px;color:var(--tl);display:none}
+.mfull{position:absolute;inset:0;display:none;background:rgba(0,0,0,.8);z-index:40}.mfull.on{display:block}
+.mbox{position:absolute;display:flex;background:#1e1e1e;overflow:hidden}
+.mside{width:260px;background:#222;padding:0 20px;display:flex;flex-direction:column;flex:none}
+.mside .tt{display:flex;align-items:center;gap:16px;height:94px;border-bottom:.667px solid #333;color:var(--t);font-weight:500}
+.mside .tt b{font-size:22px;font-weight:400;width:30px;text-align:center;cursor:pointer}
+.mnote{margin:20px 0 20px;height:44px;border:.667px solid #333;border-radius:6px;background:#1e1e1e;color:var(--tl);padding:0 12px;display:flex;align-items:center}
+.mg{background:#333;border-radius:6px;min-height:38px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;color:var(--t);margin-top:8px;font-size:14px}
+.mg svg{flex:none}
+.msel{height:38px;border-radius:4px;margin-top:10px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#222;color:var(--tl);cursor:pointer}
+.msel.on{background:#3e82f0;color:#fff}
+.msub{font-size:13px;color:var(--t);padding:10px 0 0 2px}
+.mtot{margin-top:auto;display:flex;justify-content:space-between;padding:0 0 20px;color:#fff;font-weight:600;font-size:15px}
+.mmain{flex:1;display:flex;flex-direction:column;padding:20px;min-width:0}
+.mban{height:53px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--t);font-weight:500;flex:none}
+.mban.r{background:#57211d}.mban.o{background:#1a281a}
+.mban i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
+.mban.r i{background:#f44336}.mban.o i{background:#4caf50}
+.mban em{font-style:normal;padding:6px 18px;border-radius:4px;color:#fff;font-size:14px}
+.mban.r em{background:#f44336}.mban.o em{background:#4caf50}
+.mopts{flex:1;overflow:auto;margin-top:10px;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:120px;gap:8px;align-content:start}
+.mo{position:relative;background:#1e1e1e;border:.667px solid #333;border-radius:4px;color:var(--t);font-weight:600;font-size:14px;text-transform:uppercase;text-align:center;padding:14px 8px 4px;display:flex;align-items:center;justify-content:center;line-height:17px}
+.mo small{position:absolute;left:8px;top:8px;font-weight:500;font-size:13px;text-transform:none}
+.mo.on{border-color:#4caf50;box-shadow:inset 0 -4px 0 #4caf50}
+.mfoot{display:flex;gap:10px;padding-top:12px;flex:none}
+.mfoot button{height:44px;border-radius:4px;padding:0 24px;font-weight:500;font-size:14px;background:#222;color:var(--t);border:.667px solid var(--bd)}
+.mfoot .sp{flex:1}
+.mfoot .clr{background:#57211d;color:#f44336}.mfoot .nx{background:#16344c;color:#2196f3}.mfoot .ad{background:#4caf50;color:#fff;font-weight:600;min-width:250px}
+.mfoot button:disabled{opacity:.5;cursor:default}.mfoot .ad:disabled{background:#222;color:#808080;opacity:1}
+.lt-d{background:#fff;color:#222;border-radius:4px;width:742px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
+.lt-d .h{height:44px;display:grid;place-items:center;font-weight:500;color:#222;position:relative}.lt-d .h b{position:absolute;left:14px;font-weight:400;font-size:20px;cursor:pointer}
+.lt-d .c{background:#f5f5f5;margin-top:8px;padding:30px;display:flex;gap:8px;justify-content:center}
+.ot{width:130px;height:90px;background:#fafafa;border:.667px solid #eee;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;text-transform:uppercase;color:#222;position:relative}
+.ot:after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:var(--c)}
+#payv{position:absolute;inset:0;background:#121212;display:none;z-index:30}#payv.on{display:block}
+#payv .tbar{position:absolute;left:0;top:25px;width:1280px;height:60px;background:#000}
+.pbk{position:absolute;left:8px;top:33px;width:44px;height:44px;background:#1e1e1e;border-radius:4px;display:grid;place-items:center}
+.pop{position:absolute;left:455px;top:33px;width:370px;height:44px;background:#121212;border-radius:4px;display:grid;place-items:center;font-weight:500}
+.pcart{position:absolute;left:6px;top:91px;width:308px;height:394px;background:#1e1e1e;border-radius:4px;padding:8px 8px 0;overflow:hidden}
+.ptot{position:absolute;left:6px;top:499px;width:308px;height:104px;background:#1e1e1e;border-radius:4px;padding:14px 16px;font-size:14px;color:var(--tl);font-weight:500}.ptot div{display:flex;justify-content:space-between;line-height:24px}.ptot div span:last-child{color:var(--t)}.ptot .t span{color:#fff!important;font-weight:600;font-size:15px}
+.ppan{position:absolute;left:490px;top:91px;width:620px;height:518px}
+.ppan .hd{height:44px;background:#1e1e1e;border-radius:6px;display:grid;place-items:center;font-weight:500;color:var(--t)}
+.ppan .bd{margin-top:8px;height:466px;background:#1e1e1e;border-radius:6px;padding:40px}
+.ppan .amt{height:80px;background:#121212;border-radius:4px;display:grid;place-items:center;color:#ff9800;font-size:32px;font-weight:600}
+.ppan .sg{margin-top:10px;height:44px;background:#333;border-radius:4px;padding:4px;display:flex}.ppan .sg div{flex:1;display:grid;place-items:center;border-radius:4px;color:var(--tl)}.ppan .sg .on{background:#fff;color:#000;font-weight:500}
+.ppan h5{margin:30px 0 20px;text-align:center;font-weight:500;font-size:14px;color:var(--tl)}
+.ppan .bt{display:flex;gap:8px}.ppan .bt button{width:100px;height:60px;border-radius:4px;color:#fff;font-weight:500;font-size:14px}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
 .veil.on{display:flex}
-.dlg{background:var(--e0);color:var(--t);border-radius:var(--r);width:min(440px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:.667px solid var(--bd);box-shadow:0 0 6px rgba(0,0,0,.15)}
-.dlg>h3{margin:0;padding:18px 20px 8px;font-size:18px;font-weight:600;line-height:26px;color:var(--t)}
+.dlg{background:var(--e0);color:var(--t);border-radius:4px;width:min(460px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:.667px solid #333;box-shadow:0 0 6px rgba(0,0,0,.15)}
+.dlg>h3{margin:0;padding:18px 20px 8px;font-size:18px;font-weight:600;line-height:26px}
 .dlg>h3 small{display:block;font-weight:500;color:var(--tl);font-size:14px;line-height:20px;margin-top:2px}
 .body{overflow:auto;padding:4px 20px 14px}
-.grp{margin-top:14px}.grp h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;color:var(--t)}
+.grp{margin-top:14px}.grp h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
 .tag{font-size:12px;font-weight:500;color:var(--tl)}.tag.req{color:#ff9800}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
-.opt{border:.667px solid var(--bd);background:var(--e0);border-radius:var(--r);padding:9px 12px;font-weight:500;color:var(--t)}
-.opt.on{border-color:var(--primary);outline:2px solid color-mix(in srgb,var(--primary) 30%,transparent)}
-.foot{display:flex;gap:8px;padding:12px;border-top:.667px solid var(--bd)}.foot .btn{flex:1}
-.receipt{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;background:var(--e1);border:.667px solid var(--bd);padding:12px;border-radius:var(--r);margin:8px 0}
+.opt{border:.667px solid #333;background:var(--e1);border-radius:4px;padding:9px 12px;font-weight:500;color:var(--t)}
+.opt.on{background:#fff;color:#000;border-color:#fff}
+.foot{display:flex;gap:8px;padding:12px;border-top:.667px solid #333}
+.btn{flex:1;height:44px;padding:0 14px;border-radius:4px;background:var(--e1);border:.667px solid rgba(255,255,255,.06);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center}
+.btn.pri{background:#3e82f0;border-color:transparent;font-weight:600}
+.btn.grn{background:#4caf50;border-color:transparent;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.receipt{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;background:var(--e1);border:.667px solid #333;padding:12px;border-radius:4px;margin:8px 0}
 .ok{color:#4caf50;font-weight:600}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.keys button{height:44px;border:.667px solid var(--bd);background:var(--e1);border-radius:var(--r);font-weight:500}
-@media(max-width:1100px){.cell,.tb button{font-size:12px;line-height:16px}}
-@media(max-width:900px){body{overflow:auto;height:auto}main{grid-template-columns:1fr}.order{max-height:50vh;border-right:0;border-bottom:.667px solid var(--bd)}.screen{grid-template-columns:1fr}.tb{flex-direction:row;overflow-x:auto}.tb button{min-width:130px}.crumb{grid-column:1}.grid{grid-auto-rows:72px;grid-template-rows:none}}
+.keys button{height:44px;border:.667px solid #333;background:var(--e1);border-radius:4px;font-weight:500}
+.sr{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:6px;border:.667px solid #333;border-radius:4px;background:var(--e1);font-weight:500}
+input.qi,input.q{width:100%;height:44px;padding:0 12px;border:.667px solid #333;border-radius:4px;background:var(--e1);color:#fff;font:inherit}
+#toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#2c2b2d;color:#e5e5e5;padding:10px 16px;border-radius:4px;font-weight:500;display:none;z-index:60}
 </style></head><body>
-<header><div class="logo" id="logo">CP</div><div><b>Coolangatta Pizzeria</b><small>Your till layout, as it is set up in Oolio today</small></div><div class="demo">Demo only - nothing is sent or charged</div></header>
-<main>
-<div class="order">
-<h2><span>Current sale</span><button class="btn" style="height:32px;padding:0 12px" onclick="clearSale()">Clear</button></h2>
-<div class="seg" id="seg"></div>
-<div class="lines" id="lines"></div>
-<div class="tot"><div><span>Includes GST</span><span id="gst"></span></div><div class="big" style="display:flex;justify-content:space-between"><span>Total</span><span id="total"></span></div></div>
-<div class="pay"><button class="btn pri" id="pcard" onclick="pay('Card')">Card</button><button class="btn" id="pcash" onclick="pay('Cash')">Cash</button></div>
+<div id="stage">
+ <div class="a" id="sb"></div>
+ <button class="a box" id="cust" onclick="toast('Customers are not part of this preview')"><span>Add Customer</span><span>+</span></button>
+ <div class="a box" id="seg"></div>
+ <button class="a box sq" style="left:937px" onclick="srch()" title="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></button>
+ <button class="a box sq" style="left:989px" onclick="toast('Printing is not part of this preview')" title="Print"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button>
+ <button class="a" id="bnew" onclick="newOrder()" style="border-radius:4px">New Order</button>
+ <button class="a box sq" style="left:1150px" onclick="toast('More options are not part of this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e5e5e5"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="dotg"></span></button>
+ <button class="a" id="blk" onclick="toast('The till does not lock in this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+ <button class="a box" id="ot" onclick="otDlg()"></button>
+ <button class="a box" id="otp" onclick="toast('Adding order types is not part of this preview')">+</button>
+ <div class="a" id="cart"><div id="lines"></div><div id="sum"></div></div>
+ <div class="a" id="tools"><button id="tdel" onclick="delSel()" title="Delete line"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button id="tdol" onclick="toast('Discounts are not part of this preview')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.9-1.3-1.4-2.5-1.4-1.4 0-2.4.7-2.4 1.8 0 2.6 5 1.2 5 3.8 0 1.1-1.1 1.9-2.6 1.9-1.3 0-2.3-.6-2.7-1.6M12 6.5v1.3M12 16.2v1.3"/></svg></button><button onclick="toast('Adjustments are not part of this preview')">&plusmn;</button><button onclick="toast('Splitting is not part of this preview')">&harr;</button></div>
+ <div class="a" id="due"><span>Amount Due &nearr;</span><span id="dueV"></span></div>
+ <button class="a" id="pay" onclick="pay()">Pay</button><button class="a" id="send" onclick="sendKitchen()">Send</button>
+ <div class="a" id="items"></div>
+ <div class="a" id="quick"></div>
+ <div class="a" id="fn"></div>
+ <div class="a" id="tb"></div>
+ <div class="mfull" id="mfull"></div>
+ <div id="payv"></div>
 </div>
-<div class="screen">
-<div class="crumb" id="crumb"></div>
-<div class="grid" id="grid"></div>
-<div class="tb" id="tb"></div>
-</div>
-</main>
 <div class="veil" id="veil"><div class="dlg" id="dlg"></div></div>
+<div id="toast"></div>
 <script>
 const MENU={"cats":["Pizza","Vegan Pizza","Pasta","Ribs & Wings","Starters","Salads","Sauces","Desserts","Beer & Cider","Premix","Cold Drinks","Wine"],"products":[{"name":"Simply Cheese","cat":"Pizza","desc":"Our Authentic Italian Sourdough topped with Fior Di Latte Mozzarella (No Sauce)","price":18.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Marinara","cat":"Pizza","desc":"Our Signature Sugo Pomodoro (Tomato) Base, Garlic Confit, Oregano, Fresh Basil & Extra Virgin Olive Oil (No Cheese)","price":18.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Classic Cheese","cat":"Pizza","desc":"Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base","price":18.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Classic Pepperoni","cat":"Pizza","desc":"Fior Di Latte Mozzarella topped with Calabrese Pepperoni on our Signature Sugo Pomodoro (Tomato) Base","price":22.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Margherita","cat":"Pizza","desc":"Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Topped with Cherry Tomatoes & Fresh Basil","price":22.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Hawaiian","cat":"Pizza","desc":"Fior Di Latte Mozzarella topped with Smoked Ham & Pineapple on our Signature Sugo Pomodoro (Tomato) Base","price":22.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Capricciosa","cat":"Pizza","desc":"Smoked Ham, Mushrooms, Kalamata Olives & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base","price":22.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"BBQ Beef & Rashers","cat":"Pizza","desc":"House Cooked Ground Beef, Bacon Rashers, Spanish Onions & Fior Di Latte Mozzarella on a Smokey BBQ Base","price":22.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Aussie","cat":"Pizza","desc":"Smoked Ham & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, topped with a Free-Range Egg & Bacon Rashers","price":22.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Veggie Supreme","cat":"Pizza","desc":"Baby Spinach, Mushroom, Oven Roasted Eggplant, Spanish Onions, Sun-Dried Tomatoes, Roasted Capsicum & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Our House Made Pesto Aioli","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Sicilian Eggplant","cat":"Pizza","desc":"Oven Roasted Eggplant, Roasted Capsicum, Spanish Onions, Kalamata Olives & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Parsley & Hot Honey","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Truffle Mushroom","cat":"Pizza","desc":"A Medley of Mushrooms & Fior Di Latte Mozzarella on a House Made Bechamel Base, Garnished with Shaved Reggiano Parmigiano, Fresh Basil & Truffle Aioli","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Smokey BBQ Jackfruit","cat":"Pizza","desc":"Twice Cooked Smokey BBQ Jackfruit, Mushrooms, Roasted Capsicum, Spanish Onions, Shallots & Fior Di Latte Mozzarella on a Smokey BBQ Base, Garnished with Garlic Aioli","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Hot Honey Pepperoni","cat":"Pizza","desc":"Double the Calabrese Pepperoni & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Hot Honey","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Italiano","cat":"Pizza","desc":"Calabrese Pepperoni, Cherry Tomatoes, Kalamata Olives, Bacon Rashers & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base & Garlic Confit. Garnished with Shaved Reggiano Parmigiano & Fresh Basil","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Prosciutto","cat":"Pizza","desc":"Cherry Tomatoes & Fior Di Latte Mozzarella topped with Prosciutto on our Signature Sugo Pomodoro (Tomato) Base & Garlic Confit. Garnished with Shaved Reggiano Parmigiano & Rocket","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Meat Deluxe","cat":"Pizza","desc":"Spanish Chorizo, Smoked Ham, Calabrese Pepperoni, House Cooked Chicken, House Cooked Ground Beef, Bacon Rashers & Fior Di Latte Mozzarella on a Smokey BBQ Base","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Supreme","cat":"Pizza","desc":"Spanish Chorizo, Smoked Ham, Calabrese Pepperoni, Mushrooms, Fresh Capsicum, Spanish Onions, Pineapple, Kalamata Olives & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Souvlaki Lamb","cat":"Pizza","desc":"Slow Cooked Roast Lamb in Souvlaki Spices, Cherry Tomatoes, Fresh Capsicum, Spanish Onions, Feta & Fior Di Latte Mozzarella on a Garlic Confit Base, Garnished with Tzatziki Yoghurt, Oregano & a Lemon Wedge","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Moroccan Lamb","cat":"Pizza","desc":"Slow Cooked Roast Lamb in Moroccan Spices, Baby Spinach, Spanish Onions & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Herb Yoghurt, Sumac and a Lemon Wedge","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Peri-Peri Chicken","cat":"Pizza","desc":"House Cooked Chicken, Roasted Capsicum, Caramelised Onions, Shallots & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Our Famous Peri-Peri Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"BBQ Chicken","cat":"Pizza","desc":"House Cooked Chicken, Mushrooms, Spanish Onions, Shallots, Feta & Fior Di Latte Mozzarella on a Smokey BBQ Base","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Pesto Chicken","cat":"Pizza","desc":"House Cooked Chicken, Spanish Onions, Cherry Tomatoes & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base & Garlic Confit, Garnished with Shaved Reggiano Parmigiano & Our House Made Pesto Aioli","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Southern Chicken Club","cat":"Pizza","desc":"House Cooked Chicken in Southern Tennessee Spices, Mushrooms, Spanish Onions & Fior Di Latte Mozzarella on a Smokey BBQ Base, Topped with Rashers & Garnished with Buttermilk Ranch Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Garlic Prawn","cat":"Pizza","desc":"Marinated Prawns, Roasted Capsicum, Sun-Dried Tomatoes, Feta & Shallots, Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Parsley & a Lemon Wedge","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Wagyu Prawn","cat":"Pizza","desc":"Premium Sous Vide Wagyu Beef topped with Marinated Prawns, Roasted Capsicum, Shallots & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Buffalo Mozzarella & Our Famous Béarnaise Sauce","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Truffled Wagyu","cat":"Pizza","desc":"Premium Sous Vide Wagyu Beef, A Medley of Wild Mushrooms, Caramelised Onions & Fior Di Latte Mozzarella on Our House Made Bechamel Base, Garnished with Buffalo Mozzarella, Mixed Herbs, Fresh Basil & Truffle Aioli","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"La Regina (The Queen)","cat":"Pizza","desc":"A Genuine Margherita with Cherry Tomatoes, Prosciutto & Fior Di Latte Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Topped with Buffalo Mozzarella & Fresh Basil","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,1,2,3,4,5]},{"name":"Vegan Simply Cheese","cat":"Vegan Pizza","desc":"Our Authentic Italian Sourdough topped with Vegan Mozzarella (No Sauce)","price":18.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Vegan Classic Cheese","cat":"Vegan Pizza","desc":"Vegan Mozzarella on our Signature Sugo Pomodoro (Tomato) Base","price":18.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Classic Vegan Pepperoni","cat":"Vegan Pizza","desc":"Vegan Mozzarella topped with Calabrese Pepperoni on our Signature Sugo Pomodoro (Tomato) Base","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Vegan Margherita","cat":"Vegan Pizza","desc":"Vegan Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Topped with Cherry Tomatoes & Fresh Basil","price":25.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Vegan Veggie Supreme","cat":"Vegan Pizza","desc":"Baby Spinach, Mushroom, Oven Roasted Eggplant, Spanish Onions, Sun-Dried Tomatoes, Roasted Capsicum & Vegan Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Our House Made Vegan Pesto Aioli","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Vegan Sicilian Eggplant","cat":"Vegan Pizza","desc":"Oven Roasted Eggplant, Roasted Capsicum, Spanish Onions, Kalamata Olives & Vegan Mozzarella on our Signature Sugo Pomodoro (Tomato) Base, Garnished with Parsley","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Vegan Truffle Mushroom","cat":"Vegan Pizza","desc":"A Medley of Mushrooms & Vegan Mozzarella on a Garlic Confit Base, Garnished with Fresh Basil & Truffle Oil","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Vegan Smokey BBQ Jackfruit","cat":"Vegan Pizza","desc":"Twice Cooked Smokey BBQ Jackfruit, Mushrooms, Roasted Capsicum, Spanish Onions, Shallots & Vegan Mozzarella on a Smokey BBQ Base, Garnished with Vegan Aioli","price":28.0,"sizes":[],"printer":"Kitchen","mg":[0,6,7]},{"name":"Nonna's Sugo Pomodoro","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. Crushed Tomato Sauce made to Nonna's Traditional Recipe","price":21.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10,11]},{"name":"Bolognese","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. House Cooked Ground Beef, Fresh Herbs & Nonna's Sugo Pomodoro Sauce","price":22.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Vegetariana","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. Mushrooms, Eggplant, Roasted Capsicum, Kalamata Olives, Shallots & Nonna's Sugo Pomodoro Sauce","price":22.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10,11]},{"name":"Carbonara","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. Rashers, Parmesan & Blanco Cream Sauce","price":24.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Basil Pesto","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. House Cooked Chicken, Pinenuts & a Basil Pesto Infused Blanco Cream Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Creamy Avocado","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. House Cooked Chicken, Shallots, Fresh Avocado & a Creamy Blanco Cream Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Truffle","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. Mushrooms & Truffle Infused Blanco Cream Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Boscaiola","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. Rashers, Mushrooms & Our Signature Pink Rosé Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Pollo","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. House Cooked Chicken, Shallots, Mushrooms, Our Signature Pink Rosé Sauce","price":25.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Gamberi","cat":"Pasta","desc":"Served in a Freshly Baked Italian Sourdough Bread Bowl with Herbs & Shaved Parmesan on the side. Marinated Prawns, Sun-Dried Tomatoes, Fresh Herbs, Our Signature Pink Rosé Sauce","price":27.0,"sizes":[],"printer":"Kitchen","mg":[8,9,10]},{"name":"Smokey BBQ Beef Ribz","cat":"Ribs & Wings","desc":"Slow Cooked Beef Ribs smothered in our Sticky Sweet Hickory BBQ sauce. Served with Oven Roasted Waffle Fries & Our House Made Slaw","price":0,"sizes":[{"n":"3 Ribz","p":45.0},{"n":"6 Ribz","p":65.0}],"printer":"Kitchen","mg":[14]},{"name":"Smokey BBQ Beef Ribz & Wingz","cat":"Ribs & Wings","desc":"Slow Cooked Ribs smothered in our Sticky Sweet Hickory BBQ sauce and 6 Chicken Wings (your choice of flavour). Served with Oven Roasted Waffle Fries & Our House Made Slaw","price":0,"sizes":[{"n":"3 Ribz","p":55.0},{"n":"6 Ribz","p":75.0}],"printer":"Kitchen","mg":[12,14]},{"name":"Wingz","cat":"Ribs & Wings","desc":"Oven Roasted Slow & Tender chicken wings, your choice of flavour","price":0,"sizes":[{"n":"6 Wings","p":12.0},{"n":"12 Wings","p":21.0}],"printer":"Kitchen","mg":[12,14]},{"name":"Garlic Bread","cat":"Starters","desc":"9\" Bread Loaf with Herb & Garlic Butter","price":7.0,"sizes":[],"printer":"Kitchen","mg":[14]},{"name":"Cheesy Garlic Squares","cat":"Starters","desc":"9\" Pizza. Fior Di Latte Mozzarella on a Garlic Confit Base, Garnished with Fresh Parsley","price":12.0,"sizes":[],"printer":"Kitchen","mg":[14,15]},{"name":"Cheesy Hot Honey Squares","cat":"Starters","desc":"9\" Pizza. Fior Di Latte Mozzarella on a Sourdough Base, Garnished with Hot Honey","price":13.0,"sizes":[],"printer":"Kitchen","mg":[14]},{"name":"Mozzarella Sticks (6)","cat":"Starters","desc":"6 Pieces. Served with Marinara Dipping Sauce","price":12.0,"sizes":[],"printer":"Kitchen","mg":[14]},{"name":"Waffle Fries","cat":"Starters","desc":"Savoury Oven Roasted Waffle Fries, Served with Ketchup Dipping Sauce","price":12.0,"sizes":[],"printer":"Kitchen","mg":[14]},{"name":"Caprese","cat":"Salads","desc":"Cherry tomatoes, buffalo mozzarella, basil, salt, pepper and extra virgin olive oil","price":16.0,"sizes":[],"printer":"Kitchen","mg":[]},{"name":"Rocket Salad","cat":"Salads","desc":"Rocket, Parmesan, balsamic glaze, extra virgin olive oil","price":14.0,"sizes":[],"printer":"Kitchen","mg":[]},{"name":"Italian Salad","cat":"Salads","desc":"Rocket, olives, roasted capsicum, balsamic glaze, salt, pepper and extra virgin olive oil","price":16.0,"sizes":[],"printer":"Kitchen","mg":[]},{"name":"Dipping Sauce","cat":"Sauces","desc":"Pick the sauce from the Dipping Sauce Choice group (it carries the price)","price":0.0,"sizes":[],"printer":"Kitchen","mg":[13]},{"name":"Mini Spanish Churros","cat":"Desserts","desc":"House Cooked. Dusted with Cinnamon sugar and served with Dark Chocolate or Salted Caramel Sauce. Make it VEGAN by choosing Maple Syrup","price":8.0,"sizes":[],"printer":"Kitchen","mg":[16,17]},{"name":"Dubai Chocolate Calzone","cat":"Desserts","desc":"9\" Folded Pizza. Pistachio Butter, Sweet Tahini Halva, crispy Kadaifi Pastry and Sweet Chocolate Brownies. Dusted with Icing Sugar, Crushed Pistachio, side of Chocolate Sauce","price":16.0,"sizes":[],"printer":"Kitchen","mg":[17]},{"name":"Biscoff Apple Pie Calzone","cat":"Desserts","desc":"9\" Folded Pizza. Caramelised Apples, Sultanas and Spices folded through Sweet Crumble, Shortcrust Pastry & Biscoff Pieces. Dusted with Icing Sugar, side of Salted Caramel Sauce","price":16.0,"sizes":[],"printer":"Kitchen","mg":[17]},{"name":"Stone & Wood","cat":"Beer & Cider","desc":"","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Corona","cat":"Beer & Cider","desc":"","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Peroni Red","cat":"Beer & Cider","desc":"","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Asahi Super Dry","cat":"Beer & Cider","desc":"","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"XXXX Gold","cat":"Beer & Cider","desc":"","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Great Northern Original","cat":"Beer & Cider","desc":"","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Balter XPA","cat":"Beer & Cider","desc":"","price":10.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Black Hops GOAT Hazy IPA","cat":"Beer & Cider","desc":"","price":10.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Somersby Apple Cider","cat":"Beer & Cider","desc":"Somersby Apple Sparkling Cider","price":9.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Gordon's Pink Gin & Soda","cat":"Premix","desc":"","price":10.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Vodka Cruiser","cat":"Premix","desc":"","price":10.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Canadian Club Dry","cat":"Premix","desc":"","price":10.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Jack Daniel's & Cola","cat":"Premix","desc":"","price":10.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Coke","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Coke No Sugar","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Fanta","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Sprite","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Cascade Lemon, Lime & Bitters","cat":"Cold Drinks","desc":"","price":5.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Cascade Ginger Beer","cat":"Cold Drinks","desc":"","price":5.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"San Pellegrino Sparkling Water 500ml","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Nu Spring Water 600ml","cat":"Cold Drinks","desc":"","price":3.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Apple Juice","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Orange Juice","cat":"Cold Drinks","desc":"","price":4.0,"sizes":[],"printer":"Bar","mg":[]},{"name":"Riva Dei Frati Prosecco","cat":"Wine","desc":"Sparkling - IT","price":0,"sizes":[{"n":"Glass","p":12.0},{"n":"Bottle","p":45.0}],"printer":"Bar","mg":[]},{"name":"Haha Sauvignon Blanc","cat":"Wine","desc":"White - Marlborough, NZ","price":0,"sizes":[{"n":"Glass","p":11.0},{"n":"Bottle","p":45.0}],"printer":"Bar","mg":[]},{"name":"Corte Giara Pinot Grigio","cat":"Wine","desc":"White - Veneto, IT","price":0,"sizes":[{"n":"Glass","p":11.0},{"n":"Bottle","p":45.0}],"printer":"Bar","mg":[]},{"name":"Fantini Cerasuolo Rosé","cat":"Wine","desc":"Rosé - Fantini Cerasuolo d'Abruzzo DOC Rosé, Abruzzo, Italy","price":0,"sizes":[{"n":"Glass","p":11.0},{"n":"Bottle","p":40.0}],"printer":"Bar","mg":[]},{"name":"West Cape Howe Pinot Noir","cat":"Wine","desc":"Red - Mount Barker, WA","price":0,"sizes":[{"n":"Glass","p":11.0},{"n":"Bottle","p":40.0}],"printer":"Bar","mg":[]},{"name":"Redbank Sangiovese","cat":"Wine","desc":"Red - Redbank Victorian Sangiovese, King Valley, VIC","price":0,"sizes":[{"n":"Glass","p":11.0},{"n":"Bottle","p":30.0}],"printer":"Bar","mg":[]},{"name":"Sister's Run Epiphany Shiraz","cat":"Wine","desc":"Red - McLaren Vale, SA","price":0,"sizes":[{"n":"Glass","p":11.0},{"n":"Bottle","p":40.0}],"printer":"Bar","mg":[]}],"groups":[{"name":"Pizza Dietary","req":false,"max":0,"mods":[{"n":"No Mozzarella Cheese","p":0.0},{"n":"Vegan Cheese (Dairy Free)","p":4.0},{"n":"Gluten Free Base","p":5.0}]},{"name":"Pizza Base Sauce","req":false,"max":1,"mods":[{"n":"No Base Sauce","p":0.0},{"n":"Tomato Base","p":1.0},{"n":"Smokey BBQ Sauce Base","p":1.0},{"n":"Garlic Confit Base","p":1.0},{"n":"Bechamel Base","p":2.0},{"n":"Extra Virgin Olive Oil Base","p":1.0}]},{"name":"Pizza Cheese","req":false,"max":0,"mods":[{"n":"Mozzarella Cheese","p":3.0},{"n":"Dairy Free (Vegan) Cheese","p":4.0},{"n":"Feta Cheese","p":3.0},{"n":"Reggiano Parmigiano","p":3.0},{"n":"Buffalo Mozzarella","p":3.0}]},{"name":"Pizza Proteins","req":false,"max":0,"mods":[{"n":"Free-Range Egg","p":3.0},{"n":"Smoked Ham","p":4.0},{"n":"Bacon Rashers","p":4.0},{"n":"Spanish Chorizo","p":4.0},{"n":"Calabrese Pepperoni","p":4.0},{"n":"Prosciutto","p":4.0},{"n":"House Cooked Ground Beef","p":4.0},{"n":"Premium Wagyu Beef","p":5.0},{"n":"House Cooked Chicken","p":4},{"n":"House Cooked Lamb","p":5.0},{"n":"Marinated Prawns (6)","p":7.0},{"n":"Anchovies","p":3},{"n":"Vegan Pepperoni","p":4}]},{"name":"Pizza Veggies","req":false,"max":0,"mods":[{"n":"Baby Spinach","p":3.0},{"n":"Fresh Rocket","p":3.0},{"n":"Fresh Capsicum","p":3.0},{"n":"Roasted Capsicum","p":3.0},{"n":"Grilled Eggplant","p":3.0},{"n":"Smokey BBQ Pulled Jackfruit","p":4.0},{"n":"Mushrooms","p":3.0},{"n":"Kalamata Olives","p":3.0},{"n":"Caramelised Onions","p":3.0},{"n":"Spanish Onions","p":3.0},{"n":"Pineapple","p":3.0},{"n":"Shallots","p":3.0},{"n":"Cherry Tomato","p":3.0},{"n":"Sun-Dried Tomato","p":3.0}]},{"name":"Pizza Dressing & Garnish","req":false,"max":0,"mods":[{"n":"Peri-Peri Sauce","p":2.0},{"n":"Pesto Sauce","p":2.0},{"n":"Ranch Sauce","p":2.0},{"n":"Garlic Aioli Sauce","p":2.0},{"n":"Hot Honey","p":3},{"n":"Bearnaise Sauce","p":2.0},{"n":"Herb Yoghurt","p":2.0},{"n":"Truffle Aioli","p":3.0},{"n":"Smokey BBQ Sauce Swirl","p":2.0},{"n":"Extra Virgin Olive Oil","p":2},{"n":"Balsamic Glaze","p":2.0},{"n":"Vegan Aioli","p":3.0},{"n":"Vegan Pesto Aioli","p":3.0},{"n":"Vegan Peri-Peri Sauce","p":3.0},{"n":"Fresh Avocado","p":3.0},{"n":"Chilli Flakes","p":1.0},{"n":"Fresh Parsley","p":1.0},{"n":"Fresh Basil","p":1.0},{"n":"Lemon Wedge","p":1.0},{"n":"Oregano","p":1.0},{"n":"Salt & Pepper","p":0.0},{"n":"Sumac","p":1.0}]},{"name":"Vegan Pizza Base Sauce","req":false,"max":1,"mods":[{"n":"No Base Sauce","p":0.0},{"n":"Tomato Base","p":1.0},{"n":"Smokey BBQ Sauce Base","p":1.0},{"n":"Garlic Confit Base","p":1.0},{"n":"Extra Virgin Olive Oil Base","p":1.0}]},{"name":"Vegan Pizza Extras","req":false,"max":0,"mods":[{"n":"Vegan Pepperoni","p":4},{"n":"Baby Spinach","p":3.0},{"n":"Fresh Rocket","p":3.0},{"n":"Fresh Capsicum","p":3.0},{"n":"Roasted Capsicum","p":3.0},{"n":"Grilled Eggplant","p":3.0},{"n":"Smokey BBQ Pulled Jackfruit","p":4.0},{"n":"Mushrooms","p":3.0},{"n":"Kalamata Olives","p":3.0},{"n":"Caramelised Onions","p":3.0},{"n":"Spanish Onions","p":3.0},{"n":"Pineapple","p":3.0},{"n":"Shallots","p":3.0},{"n":"Cherry Tomato","p":3.0},{"n":"Sun-Dried Tomato","p":3.0},{"n":"Fresh Avocado","p":3.0},{"n":"Chilli Flakes","p":1.0},{"n":"Truffle Oil","p":2.0},{"n":"Vegan Pesto Sauce","p":3.0},{"n":"Vegan Peri-Peri","p":3.0},{"n":"Vegan Aioli","p":3.0}]},{"name":"Pasta Choice","req":true,"max":1,"mods":[{"n":"Linguine","p":0.0},{"n":"Spaghetti","p":0.0},{"n":"Gnocchi","p":4.0},{"n":"Gluten Free Pasta (No Bread Bowl)","p":5.0}]},{"name":"Pasta Sauce","req":false,"max":0,"mods":[{"n":"No Sauce","p":0.0},{"n":"Nonna's Tomato (Sugo) Sauce","p":2.0},{"n":"Blanco Cream (Panna) Sauce","p":2.0},{"n":"Garlic Confit","p":1.0},{"n":"Extra Virgin Olive Oil","p":1.0},{"n":"Basil Pesto Sauce","p":2.0},{"n":"Truffle Oil Sauce","p":2.0}]},{"name":"Pasta Extras","req":false,"max":0,"mods":[{"n":"Parmesan & Herb On The Side","p":3.0},{"n":"Nonna's Tomato (Sugo) Sauce","p":2.0},{"n":"Blanco Cream (Panna) Sauce","p":2.0},{"n":"Garlic Confit","p":1.0},{"n":"Truffle Oil","p":2.0},{"n":"Reggiano Parmigiano","p":3.0},{"n":"House Cooked Chicken","p":4.0},{"n":"Bacon Rashers","p":4.0},{"n":"House Cooked Ground Beef","p":4.0},{"n":"Marinated Prawns (6)","p":7.0},{"n":"Anchovies","p":4.0},{"n":"Mushrooms","p":3.0},{"n":"Kalamata Olives","p":3.0},{"n":"Roasted Capsicum","p":3.0},{"n":"Sun-Dried Tomato","p":3.0},{"n":"Fresh Avocado","p":3.0},{"n":"Shallots","p":3.0},{"n":"Cherry Tomato","p":3.0},{"n":"Grilled Eggplant","p":3.0},{"n":"Chilli Flakes","p":1.0},{"n":"Pinenuts","p":3.0}]},{"name":"Vegan Pasta Extras","req":false,"max":0,"mods":[{"n":"Nonna's Tomato (Sugo) Sauce","p":2.0},{"n":"Garlic Confit","p":1.0},{"n":"Truffle Oil","p":2.0},{"n":"Mushrooms","p":3.0},{"n":"Kalamata Olives","p":3.0},{"n":"Roasted Capsicum","p":3.0},{"n":"Sun-Dried Tomato","p":3.0},{"n":"Fresh Avocado","p":3.0},{"n":"Shallots","p":3.0},{"n":"Cherry Tomato","p":3.0},{"n":"Grilled Eggplant","p":3.0},{"n":"Chilli Flakes","p":1.0},{"n":"Pinenuts","p":3.0}]},{"name":"Wing Flavour","req":true,"max":1,"mods":[{"n":"Buffalo Chicken","p":0.0},{"n":"Hickory BBQ","p":0.0},{"n":"Zesty Portuguese","p":0.0},{"n":"Lemon Pepper & Herbs","p":0.0},{"n":"Sweet Teriyaki","p":0.0},{"n":"Jamaican Hot","p":0.0},{"n":"Memphis Style","p":0.0},{"n":"Korean BBQ","p":0.0},{"n":"Simply Oven Roasted","p":0.0}]},{"name":"Dipping Sauce Choice","req":true,"max":1,"mods":[{"n":"Peri-Peri Dipping Sauce","p":2.0},{"n":"Pesto Dipping Sauce","p":2.0},{"n":"Ranch Dipping Sauce","p":2.0},{"n":"Garlic Aioli Dipping Sauce","p":2.0},{"n":"Hot Honey Dipping Sauce","p":4.0},{"n":"Bearnaise Dipping Sauce","p":2.0},{"n":"Herb Yoghurt Dipping Sauce","p":2.0},{"n":"Truffle Aioli Dipping Sauce","p":3.0},{"n":"Smokey BBQ Dipping Sauce","p":2.0},{"n":"Ketchup Dipping Sauce","p":2.0},{"n":"Habanero Dipping Sauce","p":2.0},{"n":"Chilli Dipping Sauce","p":2.0},{"n":"Marinara Dipping Sauce","p":2.0},{"n":"Vegan Aioli Dipping Sauce","p":3.0},{"n":"Vegan Pesto Aioli Dipping Sauce","p":3.0},{"n":"Vegan Peri-Peri Dipping Sauce","p":3.0}]},{"name":"Add Dipping Sauce","req":false,"max":0,"mods":[{"n":"Peri-Peri Dipping Sauce","p":2.0},{"n":"Pesto Dipping Sauce","p":2.0},{"n":"Ranch Dipping Sauce","p":2.0},{"n":"Garlic Aioli Dipping Sauce","p":2.0},{"n":"Hot Honey Dipping Sauce","p":4.0},{"n":"Bearnaise Dipping Sauce","p":2.0},{"n":"Herb Yoghurt Dipping Sauce","p":2.0},{"n":"Truffle Aioli Dipping Sauce","p":3.0},{"n":"Smokey BBQ Dipping Sauce","p":2.0},{"n":"Ketchup Dipping Sauce","p":2.0},{"n":"Habanero Dipping Sauce","p":2.0},{"n":"Chilli Dipping Sauce","p":2.0},{"n":"Marinara Dipping Sauce","p":2.0},{"n":"Vegan Aioli Dipping Sauce","p":3.0},{"n":"Vegan Pesto Aioli Dipping Sauce","p":3.0},{"n":"Vegan Peri-Peri Dipping Sauce","p":3.0}]},{"name":"Cheesy Garlic Squares Options","req":false,"max":1,"mods":[{"n":"Vegan Cheese","p":3.0}]},{"name":"Churros Sauce","req":true,"max":1,"mods":[{"n":"Dark Chocolate Sauce","p":0.0},{"n":"Salted Caramel Sauce","p":0.0},{"n":"Maple Syrup (Vegan)","p":0.0}]},{"name":"Extra Dessert Sauce","req":false,"max":0,"mods":[{"n":"Extra Dark Chocolate Sauce","p":2.0},{"n":"Extra Salted Caramel Sauce","p":2.0},{"n":"Extra Maple Syrup","p":2.0}]}]};
 const LAY={"pages":[{"id":"pizza","name":"Pizza & Vg Pizza","parent":null,"c":"#00bcd4","cells":[{"t":"i","p":"Aussie","n":"Aussie","c":"#673ab6"},{"t":"i","p":"BBQ Beef & Rashers","n":"BBQ Beef & Rashers","c":"#673ab6"},{"t":"i","p":"BBQ Chicken","n":"BBQ Chicken","c":"#673ab6"},null,null,{"t":"i","p":"Dipping Sauce","n":"Dipping Sauce","c":"#9c27b0"},{"t":"i","p":"Capricciosa","n":"Capricciosa","c":"#673ab6"},{"t":"i","p":"Classic Pepperoni","n":"Classic Pepperoni","c":"#673ab6"},null,{"t":"i","p":"Garlic Prawn","n":"Garlic Prawn","c":"#673ab6"},null,null,{"t":"i","p":"Hawaiian","n":"Hawaiian","c":"#673ab6"},{"t":"i","p":"Hot Honey Pepperoni","n":"Hot Honey Pepperoni","c":"#673ab6"},{"t":"i","p":"Italiano","n":"Italiano","c":"#673ab6"},{"t":"i","p":"La Regina (The Queen)","n":"La Regina (The Queen)","c":"#673ab6"},{"t":"i","p":"Marinara","n":"Marinara","c":"#673ab6"},{"t":"i","p":"Meat Deluxe","n":"Meat Deluxe","c":"#673ab6"},{"t":"i","p":"Moroccan Lamb","n":"Moroccan Lamb","c":"#673ab6"},{"t":"i","p":"Truffled Wagyu","n":"Truffled Wagyu","c":"#673ab6"},{"t":"i","p":"Supreme","n":"Supreme","c":"#673ab6"},null,null,null,{"t":"i","p":"Pesto Chicken","n":"Pesto Chicken","c":"#673ab6"},{"t":"i","p":"Souvlaki Lamb","n":"Souvlaki Lamb","c":"#673ab6"},{"t":"i","p":"Southern Chicken Club","n":"Southern Chicken Club","c":"#673ab6"},{"t":"i","p":"Peri-Peri Chicken","n":"Peri-Peri Chicken","c":"#673ab6"},{"t":"i","p":"Prosciutto","n":"Prosciutto","c":"#673ab6"},null,{"t":"i","p":"Classic Cheese","n":"Classic Cheese","c":"#ff5722"},{"t":"i","p":"Margherita","n":"Margherita","c":"#ff5722"},{"t":"i","p":"Sicilian Eggplant","n":"Sicilian Eggplant","c":"#ff5722"},{"t":"i","p":"Simply Cheese","n":"Simply Cheese","c":"#ff5722"},{"t":"i","p":"Smokey BBQ Jackfruit","n":"Smokey BBQ Jackfruit","c":"#ff5722"},{"t":"a"},{"t":"i","p":"Truffle Mushroom","n":"Truffle Mushroom","c":"#ff5722"},{"t":"i","p":"Wagyu Prawn","n":"Wagyu Prawn","c":"#673ab6"},{"t":"i","p":"Veggie Supreme","n":"Veggie Supreme","c":"#673ab6"}]},{"id":"pasta","name":"Pasta and Vegan Pizza","parent":null,"c":"#2196f3","cells":[{"t":"i","p":"Basil Pesto","n":"Basil Pesto","c":"#673ab6"},{"t":"i","p":"Bolognese","n":"Bolognese","c":"#673ab6"},{"t":"i","p":"Boscaiola","n":"Boscaiola","c":"#673ab6"},{"t":"i","p":"Carbonara","n":"Carbonara","c":"#673ab6"},{"t":"i","p":"Creamy Avocado","n":"Creamy Avocado","c":"#673ab6"},null,{"t":"i","p":"Gamberi","n":"Gamberi","c":"#673ab6"},null,{"t":"i","p":"Pollo","n":"Pollo","c":"#673ab6"},{"t":"i","p":"Truffle","n":"Truffle (VG)","c":"#673ab6"},{"t":"i","p":"Vegetariana","n":"Vegetariana (VG)","c":"#673ab6"},null,null,null,null,null,null,null,null,null,null,null,null,null,{"t":"i","p":"Vegan Classic Cheese","n":"Vegan Classic Cheese","c":"#009688"},{"t":"i","p":"Vegan Margherita","n":"Vegan Margherita","c":"#009688"},{"t":"i","p":"Vegan Sicilian Eggplant","n":"Vegan Sicilian Eggplant","c":"#009688"},{"t":"i","p":"Vegan Simply Cheese","n":"Vegan Simply Cheese","c":"#009688"},{"t":"i","p":"Vegan Smokey BBQ Jackfruit","n":"Vegan Smokey BBQ Jackfruit","c":"#009688"},{"t":"i","p":"Vegan Truffle Mushroom","n":"Vegan Truffle Mushroom","c":"#009688"},{"t":"i","p":"Vegan Veggie Supreme","n":"Vegan Veggie Supreme","c":"#009688"},null,null,{"t":"i","p":"Classic Vegan Pepperoni","n":"Classic Vegan Pepperoni","c":"#673ab6"},null,{"t":"a"}]},{"id":"bev","name":"Beverages","parent":null,"c":"#ff5722","cells":[{"t":"i","p":"Asahi Super Dry","n":"Asahi Super Dry","c":"#673ab6"},{"t":"i","p":"Balter XPA","n":"Balter XPA","c":"#673ab6"},{"t":"i","p":"Black Hops GOAT Hazy IPA","n":"Black Hops Goat Hazy IPA","c":"#673ab6"},{"t":"i","p":"Corona","n":"Corona","c":"#673ab6"},{"t":"i","p":"Great Northern Original","n":"Great Northern Original","c":"#673ab6"},{"t":"i","p":"Peroni Red","n":"Peroni Red","c":"#673ab6"},{"t":"i","p":"Somersby Apple Cider","n":"Somersby Apple Cider","c":"#673ab6"},{"t":"i","p":"Stone & Wood","n":"Stone & Wood","c":"#673ab6"},{"t":"i","p":"XXXX Gold","n":"XXXX Gold","c":"#673ab6"},null,null,null,{"t":"i","p":"Apple Juice","n":"Apple Juice","c":"#673ab6"},{"t":"i","p":"Cascade Ginger Beer","n":"Cascade Ginger Beer","c":"#673ab6"},{"t":"i","p":"Cascade Lemon, Lime & Bitters","n":"Cascade Lemon, Lime & Bitters","c":"#673ab6"},{"t":"i","p":"Coke","n":"Coke","c":"#673ab6"},{"t":"i","p":"Coke No Sugar","n":"Coke No Sugar","c":"#673ab6"},{"t":"i","p":"Fanta","n":"Fanta","c":"#673ab6"},{"t":"i","p":"Nu Spring Water 600ml","n":"NU Spring Water 600ml","c":"#673ab6"},{"t":"i","p":"Orange Juice","n":"Orange Juice","c":"#673ab6"},{"t":"i","p":"San Pellegrino Sparkling Water 500ml","n":"San Pellegrino Sparkling Water","c":"#673ab6"},{"t":"i","p":"Sprite","n":"Sprite","c":"#673ab6"},null,{"t":"l","to":"wine","n":"Wine","c":"#009688"},{"t":"i","p":"Canadian Club Dry","n":"Canadian Club Dry","c":"#673ab6"},{"t":"i","p":"Gordon's Pink Gin & Soda","n":"Gordon's Pink Gin & Soda","c":"#673ab6"},{"t":"i","p":"Jack Daniel's & Cola","n":"Jack Daniel's & Cola","c":"#673ab6"},{"t":"i","p":"Vodka Cruiser","n":"Vodka Cruiser","c":"#673ab6"},null,null,null,null,null,null,null,{"t":"a"}]},{"id":"wine","name":"Wine","parent":"bev","c":"#ff5722","cells":[{"t":"i","p":"Corte Giara Pinot Grigio","n":"Corte Giara Pinot Grigio","c":"#ffeb3b"},{"t":"i","p":"Haha Sauvignon Blanc","n":"Haha Sauvignon Blanc","c":"#ffeb3b"},null,null,null,null,{"t":"i","p":"Fantini Cerasuolo Rosé","n":"Fantini Cerasuolo Rosé","c":"#e91e63"},null,null,null,null,null,{"t":"i","p":"Riva Dei Frati Prosecco","n":"Riva Dei Frati Prosecco","c":"#8bc24b"},null,null,null,null,null,{"t":"i","p":"Redbank Sangiovese","n":"Redbank Sangiovese","c":"#ff5722"},{"t":"i","p":"West Cape Howe Pinot Noir","n":"West Cape Howe Pinot Noir","c":"#ff5722"},{"t":"i","p":"Sister's Run Epiphany Shiraz","n":"Sister's Run Epiphany Shiraz","c":"#ff5722"},null,null,null,null,null,null,null,null,null,null,null,null,null,{"t":"b"},{"t":"a"}]},{"id":"salad","name":"Salads, Starters & Wings","parent":null,"c":"#e91e63","cells":[{"t":"i","p":"Caprese","n":"Caprese (VG)","c":"#4caf50"},{"t":"i","p":"Italian Salad","n":"Italian Salad (V)","c":"#4caf50"},{"t":"i","p":"Rocket Salad","n":"Rocket Salad (VG)","c":"#4caf50"},null,null,null,null,null,null,null,null,null,{"t":"i","p":"Cheesy Garlic Squares","n":"Cheesy Garlic Squares (VG)","c":"#673ab6"},{"t":"i","p":"Cheesy Hot Honey Squares","n":"Cheesy Hot Honey Squares (VG)","c":"#673ab6"},{"t":"i","p":"Garlic Bread","n":"Garlic Bread (VG)","c":"#673ab6"},{"t":"i","p":"Mozzarella Sticks (6)","n":"Mozzarella Sticks (6)","c":"#673ab6"},{"t":"i","p":"Waffle Fries","n":"Waffle Fries","c":"#673ab6"},null,null,null,null,null,null,null,{"t":"i","p":"Smokey BBQ Beef Ribz","n":"Smokey BBQ Beef Ribz","c":"#e91e63"},{"t":"i","p":"Smokey BBQ Beef Ribz & Wingz","n":"Smokey BBQ Beef Ribz & Wingz","c":"#e91e63"},{"t":"i","p":"Wingz","n":"Wingz","c":"#e91e63"},null,null,null,null,null,null,null,null,{"t":"a"}]},{"id":"des","name":"Desert","parent":null,"c":"#9c27b0","cells":[{"t":"i","p":"Biscoff Apple Pie Calzone","n":"Biscoff Apple Pie Calzone (VG)","c":"#673ab6"},{"t":"i","p":"Dubai Chocolate Calzone","n":"Dubai Chocolate Calzone (VG)","c":"#673ab6"},{"t":"i","p":"Mini Spanish Churros","n":"Mini Spanish Churros (VG)","c":"#673ab6"}]}]};
-const BRAND={logo:"",primary:"#673ab6",contrast:"white"};
 const $=id=>document.getElementById(id);
 const money=n=>"$"+n.toFixed(2);
+const esc=s=>String(s).replace(/</g,"&lt;");
 const byName={};MENU.products.forEach((p,i)=>byName[p.name]=i);
 const pageById={};LAY.pages.forEach(p=>pageById[p.id]=p);
-const tabsTop=LAY.pages.filter(p=>!p.parent);
-let page=tabsTop[0].id,screen=0,sale=[],mode="Takeaway",ticket=1,trail=[];
-const MODES=["Takeaway","Dine in","Delivery"];
-if(BRAND.logo)$("logo").innerHTML='<img src="'+BRAND.logo+'">';
-document.documentElement.style.setProperty("--primary",BRAND.primary);document.documentElement.style.setProperty("--primary-contrast",BRAND.contrast);
+const tabs=LAY.pages.filter(p=>!p.parent);
+let page=tabs[0].id,screen=0,sale=[],mode="Dine In",ticket=1,trail=[],selLine=-1,view="Current",qk=null,noteTxt="";
+const MODES=[["Dine In","#2196f3"],["Takeaway","#ff9800"],["Pickup","#673ab6"],["Delivery","#009688"],["Catering","#e91e63"]];
 const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>170};
-function screensOf(p){const n=Math.max(1,Math.ceil(p.cells.length/36));return n}
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/609);const st=$("stage");st.style.transform=`scale(${s})`;st.style.left=((innerWidth-1280*s)/2)+"px";st.style.top=((innerHeight-609*s)/2)+"px"}
+addEventListener("resize",fit);
+function clock(){const d=new Date();return d.toLocaleDateString("en-AU",{weekday:"short",month:"short",day:"numeric"}).replace(",","")+" - "+d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).toUpperCase().replace(/\s+/g," ")}
+const lineTotal=l=>l.q*(l.unit+l.mods.reduce((a,m)=>a+m.p,0));
+const total=()=>sale.reduce((a,l)=>a+lineTotal(l),0);
+function cartHtml(){return sale.map((l,i)=>`<div class="line it ${i===selLine?'sel':''}" onclick="selectLine(${i})"><div>${l.q}</div><div>${esc(l.name)}</div><div>${money(l.q*l.unit)}</div></div>`+(l.size?`<div class="line m"><div>${esc(l.size.toLowerCase())}</div><div></div></div>`:'')+l.mods.map(m=>`<div class="line m"><div>${esc(m.n)}</div><div>${money(m.p*l.q)}</div></div>`).join("")).join("")}
 function render(){
- const p=pageById[page],root=p.parent?pageById[p.parent]:p,ns=screensOf(p);
- $("tb").innerHTML=tabsTop.map(t=>`<button class="${t.id===root.id?'on':''}" style="background:${t.c}" onclick="go('${t.id}')">${t.name}</button>`).join("");
- $("crumb").innerHTML=(p.parent?`<b>${root.name}</b> / `:'')+`<b>${p.name}</b>`+(ns>1?` &nbsp;·&nbsp; screen ${screen+1} of ${ns}`:'');
+ $("sb").innerHTML=`<span><i>User</i><b>Demo</b></span><span><i>Device</i><b>Demo till</b></span><span><i>Profile</i><b>Default</b></span><span><i>Menu</i><b>Standard Menu</b></span><span><i>Prices</i><b>Standard</b></span><span><i>Layout</i><b>Default</b></span><a href="/preview/coolangatta-677fb19d1168/" style="color:#a6a6a6;text-decoration:none;margin-left:auto">&larr; All previews</a><span class="dm" style="margin-left:0">Demo only - nothing is sent or charged</span><span><b>${clock()}</b></span>`;
+ $("seg").innerHTML=["Current","Open"].map(v=>`<button class="${v===view?'on':''}" onclick="view='${v}';render()">${v}</button>`).join("");
+ $("ot").innerHTML=`<span class="n">${ticket}</span><span>${mode}</span><span class="cv">&#9662;</span>`;
+ const p=pageById[page],root=p.parent?pageById[p.parent]:p,ns=Math.max(1,Math.ceil(p.cells.length/36));
+ $("tb").innerHTML=tabs.map(t=>`<button class="${t.id===root.id?'on':''}" style="background:${t.c}${light(t.c)?';color:#222':''}" onclick="go('${t.id}')">${t.name}</button>`).join("");
  let h="";
  for(let i=0;i<36;i++){
   const c=p.cells[screen*36+i];
-  if(!c)h+=i===35&&ns>1?arrows(ns):'<div class="cell e"></div>';
-  else if(c.t==="a")h+=arrows(ns);
-  else if(c.t==="b")h+=`<button class="cell ar" onclick="back()" title="Back">←</button>`;
-  else if(c.t==="l")h+=`<button class="cell" style="background:${c.c}${light(c.c)?';color:#222':''}" onclick="go('${c.to}',true)">${c.n}<small>more ›</small></button>`;
-  else{const pr=MENU.products[byName[c.p]];const price=pr.sizes.length?"from "+money(Math.min(...pr.sizes.map(x=>x.p))):(pr.price?money(pr.price):"");h+=`<button class="cell ${light(c.c)?'lt':''}" style="background:${c.c}" onclick="pick(${byName[c.p]})">${c.n}<small>${price}</small></button>`}
+  if(i===35&&(ns>1||(c&&c.t==="a")||!c)){h+=`<div class="half"><button ${screen<=0?'disabled':''} onclick="screen--;render()">&#8249;</button><button ${screen>=ns-1?'disabled':''} onclick="screen++;render()">&#8250;</button></div>`;continue}
+  if(!c||c.t==="a")h+='<div class="tile e"></div>';
+  else if(c.t==="b")h+=`<button class="tile" style="background:#222" onclick="back()">&larr;</button>`;
+  else if(c.t==="l")h+=`<button class="tile ${light(c.c)?'lt':''}" style="background:${c.c}" onclick="go('${c.to}',true)">${c.n}</button>`;
+  else h+=`<button class="tile ${light(c.c)?'lt':''}" style="background:${c.c}" onclick="pick(${byName[c.p]})">${c.n}</button>`;
  }
- $("grid").innerHTML=h;
- $("seg").innerHTML=MODES.map(m=>`<button class="${m===mode?'on':''}" onclick="mode='${m}';render()">${m}</button>`).join("");
- $("lines").innerHTML=sale.length?sale.map((l,i)=>`<div class="line"><div class="q"><button onclick="qty(${i},-1)">-</button><b>${l.q}</b><button onclick="qty(${i},1)">+</button></div><div>${l.name}${l.size?` - ${l.size}`:''}${l.mods.length?`<small>${l.mods.map(m=>m.n+(m.p?` (+${money(m.p)})`:'')).join(", ")}</small>`:''}</div><div>${money(l.q*l.unit)}</div></div>`).join(""):'<div class="empty">Tap a button to start a sale</div>';
- const t=sale.reduce((a,l)=>a+l.q*l.unit,0);
- $("total").textContent=money(t);$("gst").textContent=money(t/11);
- $("pcard").disabled=$("pcash").disabled=!sale.length;
+ $("items").innerHTML=h;
+ quick();
+ const F=[["Open Table","#2196f3",0],["Void","#f44336",0],["Discounts","",1],["Add Note","#2196f3",0],["Surcharges","",1],["Card Pay","#4caf50",0],["Cash Pay","#4caf50",0],["Exact Cash","#4caf50",0],["Print Options","",1]];
+ $("fn").innerHTML=F.map(f=>`<button class="fb" style="${f[1]?'--c:'+f[1]:''}" onclick="fnBtn('${f[0]}')">${f[0]}${f[2]?'<span class="wd"></span>':''}</button>`).join("")+`<div class="half"><button disabled>&#8249;</button><button>&#8250;</button></div>`;
+ const t=total(),has=sale.length>0;
+ $("stage").classList.toggle("has",has);
+ $("lines").innerHTML=has?cartHtml():"";
+ $("cart").querySelector(".empty")?.remove();
+ if(!has)$("cart").insertAdjacentHTML("afterbegin",'<div class="empty">No items have been added to this cart yet.</div>');
+ $("sum").innerHTML=has?`<div><span>Sub Total</span><span>${money(t)}</span></div><div><span>GST</span><span>${money(t/11)}</span></div><div><span>Total</span><span>${money(t)}</span></div>`:"";
+ $("dueV").textContent=money(t);
+ $("tdel").classList.toggle("d",has);$("tdol").classList.toggle("g",has);
+ $("pay").classList.toggle("en",has);$("send").classList.toggle("en",has);
 }
-function arrows(ns){return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;min-height:0"><button class="cell ar" ${screen<=0?'disabled':''} onclick="screen--;render()">‹</button><button class="cell ar" ${screen>=ns-1?'disabled':''} onclick="screen++;render()">›</button></div>`}
+function quick(){
+ let cells=[];
+ if(qk&&sale[qk.line]){
+  const L=sale[qk.line],P=MENU.products[L.prod];
+  if(qk.mode==="groups")cells=P.mg.map(gi=>`<button class="wt" onclick="qk.mode='mods';qk.g=${gi};render()">${esc(MENU.groups[gi].name)}<span class="dt"></span></button>`);
+  else if(qk.mode==="mods"){const G=MENU.groups[qk.g];cells=[`<button class="wt" onclick="qk={mode:'groups',line:qk.line};render()">&larr;</button>`].concat(G.mods.map((m,k)=>{const on=L.mods.some(x=>x.g===qk.g&&x.k===k);return `<button class="wt ${on?'s':''}" onclick="togMod(${k})">${esc(m.n)}</button>`}))}
+ }else if(qk&&qk.mode==="sizes"){const P=MENU.products[qk.p];cells=P.sizes.map((z,k)=>`<button class="wt" onclick="startItem(${qk.p},${k})">${esc(z.n)}<span class="tri"></span></button>`)}
+ $("quick").innerHTML=cells.slice(0,15).join("")+'<div class="tile e"></div>'.repeat(Math.max(0,15-cells.length));
+}
+function selectLine(i){selLine=i;qk={mode:"groups",line:i};render()}
 function go(id,sub){if(sub)trail.push(page);else trail=[];page=id;screen=0;render()}
-function back(){page=trail.pop()||tabsTop[0].id;screen=0;render()}
-function qty(i,d){sale[i].q+=d;if(sale[i].q<1)sale.splice(i,1);render()}
-function clearSale(){sale=[];render()}
+function back(){page=trail.pop()||tabs[0].id;screen=0;render()}
+function newOrder(){sale=[];selLine=-1;qk=null;ticket++;noteTxt="";render()}
+function delSel(){if(selLine>=0)sale.splice(selLine,1);else sale.pop();selLine=-1;qk=null;render()}
+function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>e.style.display="none",2200)}
+function otDlg(){$("mfull").innerHTML=`<div class="lt-d"><div class="h"><b onclick="hideM()">&times;</b>Change order type</div><div class="c">${MODES.map(m=>`<button class="ot" style="--c:${m[1]}" onclick="mode='${m[0]}';hideM();render()">${m[0]}</button>`).join("")}</div></div>`;$("mfull").classList.add("on")}
+function hideM(){$("mfull").classList.remove("on");$("mfull").innerHTML=""}
+function fnBtn(n){
+ if(n==="Void"){if(sale.length){sale=[];selLine=-1;qk=null;render();toast("Order voided")}else toast("Nothing to void")}
+ else if(n==="Card Pay"){if(sale.length)done("Card",total(),total());else toast("Add items first")}
+ else if(n==="Cash Pay"){if(sale.length)showPay();else toast("Add items first")}
+ else if(n==="Exact Cash"){if(sale.length)done("Cash",total(),total());else toast("Add items first")}
+ else if(n==="Add Note")note();else toast(n+" is not part of this preview")}
+function note(){show(`<h3>Add note</h3><div class="body"><input class="qi" id="nt" placeholder="Note for the kitchen" value="${esc(noteTxt)}"></div><div class="foot"><button class="btn" onclick="hide()">Cancel</button><button class="btn pri" onclick="noteTxt=$('nt').value;hide();toast('Note added')">Save</button></div>`)}
+function srch(){show(`<h3>Search</h3><div class="body"><input class="qi" id="q" placeholder="Search the menu" oninput="doS(this.value)"><div id="sr"></div></div><div class="foot"><button class="btn" onclick="hide()">Close</button></div>`);$("q").focus()}
+function doS(v){v=v.trim().toLowerCase();$("sr").innerHTML=v?MENU.products.map((p,i)=>[p,i]).filter(([p])=>p.name.toLowerCase().includes(v)).slice(0,10).map(([p,i])=>`<button class="sr" onclick="hide();pick(${i})">${esc(p.name)}</button>`).join(""):""}
 function show(h){$("dlg").innerHTML=h;$("veil").classList.add("on")}
 function hide(){$("veil").classList.remove("on")}
-let cur=null;
-function pick(i){const p=MENU.products[i];cur={p,size:p.sizes.length?null:undefined,sel:{}};if(!p.sizes.length&&!p.mg.length){add(p,null,[],p.price);return}drawOpts()}
-function drawOpts(){
- const {p,size,sel}=cur;
- let h=`<h3>${p.name}<small>${p.desc||""}</small></h3><div class="body">`;
- if(p.sizes.length)h+=`<div class="grp"><h4>Size <span class="tag req">Required</span></h4><div class="opts">${p.sizes.map((s,k)=>`<button class="opt ${size===k?'on':''}" onclick="cur.size=${k};drawOpts()">${s.n} - ${money(s.p)}</button>`).join("")}</div></div>`;
- p.mg.forEach(gi=>{const g=MENU.groups[gi];const ch=sel[gi]||[];
-  h+=`<div class="grp"><h4>${g.name} <span class="tag ${g.req?'req':''}">${g.req?'Required':'Optional'}${g.max?` - pick ${g.max}`:''}</span></h4><div class="opts">${g.mods.map((m,k)=>`<button class="opt ${ch.includes(k)?'on':''}" onclick="tog(${gi},${k})">${m.n}${m.p?` +${money(m.p)}`:''}</button>`).join("")}</div></div>`});
- h+=`</div><div class="foot"><button class="btn" onclick="hide()">Cancel</button><button class="btn pri" ${ready()?'':'disabled'} onclick="addCur()">Add - ${money(curPrice())}</button></div>`;
- show(h)}
-function tog(gi,k){const g=MENU.groups[gi];let a=cur.sel[gi]||(cur.sel[gi]=[]);if(a.includes(k))a.splice(a.indexOf(k),1);else{if(g.max===1)a.length=0;if(!g.max||a.length<g.max)a.push(k)}drawOpts()}
-function ready(){const {p,size,sel}=cur;if(p.sizes.length&&size===null)return false;return p.mg.every(gi=>!MENU.groups[gi].req||(sel[gi]||[]).length)}
-function chosen(){const o=[];cur.p.mg.forEach(gi=>(cur.sel[gi]||[]).forEach(k=>o.push(MENU.groups[gi].mods[k])));return o}
-function curPrice(){const b=cur.p.sizes.length?(cur.size===null?0:cur.p.sizes[cur.size].p):cur.p.price;return b+chosen().reduce((a,m)=>a+m.p,0)}
-function addCur(){if(!ready())return;add(cur.p,cur.p.sizes.length?cur.p.sizes[cur.size].n:null,chosen(),curPrice())}
-function add(p,size,mods,unit){const key=p.name+size+mods.map(m=>m.n).join("|");const e=sale.find(l=>l.key===key);if(e)e.q++;else sale.push({key,name:p.name,size,mods,unit,q:1});hide();render()}
-function pay(type){const t=sale.reduce((a,l)=>a+l.q*l.unit,0);if(type==="Cash"){cash(t);return}done(type,t,t)}
-function cash(t){const o=[...new Set([Math.ceil(t),Math.ceil(t/5)*5,Math.ceil(t/10)*10,Math.ceil(t/20)*20,Math.ceil(t/50)*50,100].filter(x=>x>=t))].slice(0,5);
- show(`<h3>Cash payment<small>Total ${money(t)}</small></h3><div class="body"><div class="keys"><button onclick="done('Cash',${t},${t})">Exact</button>${o.map(x=>`<button onclick="done('Cash',${t},${x})">${money(x)}</button>`).join("")}</div></div><div class="foot"><button class="btn" onclick="hide()">Back</button></div>`)}
+/* ---- adding items: sizes, required choices (full-screen), then optional groups as white tiles ---- */
+function pick(i){const p=MENU.products[i];if(p.sizes.length){qk={mode:"sizes",p:i};render();return}startItem(i,null)}
+function startItem(i,k){
+ const p=MENU.products[i],size=k===null?null:p.sizes[k],base=size?size.p:p.price;
+ const req=p.mg.filter(gi=>MENU.groups[gi].req);
+ if(req.length){openModal(i,size,base);return}
+ addLine(i,size?size.n:null,base,[]);
+}
+function addLine(i,sizeName,unit,mods){
+ const p=MENU.products[i];
+ let idx=-1;if(!mods.length)idx=sale.findIndex(l=>l.prod===i&&l.size===sizeName&&!l.mods.length);
+ if(idx>=0)sale[idx].q++;else{sale.push({prod:i,name:p.name,size:sizeName,unit,mods,q:1});idx=sale.length-1}
+ selLine=idx;qk=p.mg.length?{mode:"groups",line:idx}:null;render()}
+function togMod(k){
+ const L=sale[qk.line],G=MENU.groups[qk.g],m=G.mods[k];
+ const at=L.mods.findIndex(x=>x.g===qk.g&&x.k===k);
+ if(at>=0)L.mods.splice(at,1);
+ else{if(G.max===1)L.mods=L.mods.filter(x=>x.g!==qk.g);if(!G.max||L.mods.filter(x=>x.g===qk.g).length<G.max)L.mods.push({g:qk.g,k,n:m.n,p:m.p})}
+ render()}
+let M=null;
+function openModal(i,size,base){const p=MENU.products[i];M={i,size,base,sel:{},cur:p.mg[0]};drawModal();$("mfull").classList.add("on")}
+const mGroups=()=>MENU.products[M.i].mg;
+const mCount=gi=>(M.sel[gi]||[]).length;
+const mMet=gi=>!MENU.groups[gi].req||mCount(gi)>=Math.max(1,MENU.groups[gi].max?1:1);
+const mAllMet=()=>mGroups().every(mMet);
+function mTotal(){let t=M.base;mGroups().forEach(gi=>(M.sel[gi]||[]).forEach(k=>t+=MENU.groups[gi].mods[k].p));return t}
+function drawModal(){
+ const p=MENU.products[M.i],gs=mGroups(),G=MENU.groups[M.cur];
+ const side=gs.map(gi=>{const g=MENU.groups[gi],met=mMet(gi),n=mCount(gi);
+  const ic=!met?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f44336" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>':`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${n?'#4caf50':'#3e82f0'}" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>`;
+  const chosen=(M.sel[gi]||[]).map(k=>g.mods[k].n).join(", ");
+  return `<div class="mg">${esc(g.name)}${ic}</div>`+(gi===M.cur?`<div class="msel on">Select...<span>&rsaquo;</span></div>`:`<div class="msel" onclick="M.cur=${gi};drawModal()">Select...<span>&rsaquo;</span></div>`)+(chosen?`<div class="msub">${esc(chosen)}</div>`:'')}).join("");
+ const max=G.max||0,n=mCount(M.cur),req=G.req;
+ const opts=G.mods.map((m,k)=>`<button class="mo ${(M.sel[M.cur]||[]).includes(k)?'on':''}" onclick="mTog(${k})">${m.p?`<small>+${money(m.p)}</small>`:''}${esc(m.n)}</button>`).join("");
+ const last=gs.indexOf(M.cur)===gs.length-1;
+ $("mfull").innerHTML=`<div class="mbox" style="left:17px;top:17px;width:1247px;height:576px;border-radius:4px"><div class="mside"><div class="tt"><b onclick="closeModal()">&times;</b>${esc(p.name)}${M.size?'-'+esc(M.size.n):''}</div><div class="mnote">Add Note...</div>${side}<div class="mtot"><span>Total:</span><span>${money(mTotal())}</span></div></div><div class="mmain"><div class="mban ${req?'r':'o'}"><span><i></i>${esc(G.name)} (Select ${max||'any'})${req?'':' &ndash; Optional'}</span><em>${n} of ${max||n||0}</em></div><div class="mopts">${opts}</div><div class="mfoot"><button onclick="closeModal()">Dismiss</button><span class="sp"></span><button class="clr" onclick="M.sel[M.cur]=[];drawModal()">Clear Selection</button><button class="nx" ${last?'disabled':''} onclick="mNext()">Next Group</button><button class="ad" ${mAllMet()?'':'disabled'} onclick="mAdd()">Add to Cart</button></div></div></div>`}
+function mTog(k){const G=MENU.groups[M.cur];let a=M.sel[M.cur]||(M.sel[M.cur]=[]);
+ if(a.includes(k))a.splice(a.indexOf(k),1);else{if(G.max===1)a.length=0;if(!G.max||a.length<G.max)a.push(k)}
+ if(G.max===1&&a.length){const gs=mGroups(),nx=gs[gs.indexOf(M.cur)+1];if(nx!==undefined)M.cur=nx}
+ drawModal()}
+function mNext(){const gs=mGroups(),nx=gs[gs.indexOf(M.cur)+1];if(nx!==undefined)M.cur=nx;drawModal()}
+function closeModal(){M=null;hideM()}
+function mAdd(){if(!mAllMet())return;const mods=[];mGroups().forEach(gi=>(M.sel[gi]||[]).forEach(k=>mods.push({g:gi,k,n:MENU.groups[gi].mods[k].n,p:MENU.groups[gi].mods[k].p})));const i=M.i,sz=M.size?M.size.n:null,b=M.base;M=null;hideM();addLine(i,sz,b,mods)}
+function sendKitchen(){if(!sale.length)return;toast("Sent to the kitchen (demo)")}
+/* ---- payment screen ---- */
+function pay(){if(!sale.length){toast("Add items first");return}showPay()}
+function showPay(){
+ const t=total(),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+ const ups=[...new Set([t,Math.ceil(t/10)*10,Math.ceil(t/10)*10+10,Math.ceil(t/50)*50,Math.ceil(t/50)*50+50,100].filter(x=>x>=t))].slice(0,4);
+ $("payv").innerHTML=`<div id="sb2" class="a" style="left:0;top:0;width:1280px;height:25px;background:#000;display:flex;align-items:center;padding:0 8px;gap:16px;font-size:12px;white-space:nowrap">${$("sb").innerHTML}</div><div class="tbar"></div><button class="pbk" onclick="hidePay()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="pop">Order SP-1-${ticket}-${ymd}</div>
+ <div class="pcart"><div class="line"><div></div><div style="color:var(--tl)">&nbsp;</div><div></div></div>${cartHtml()}</div>
+ <div class="ptot"><div><span>Sub Total</span><span>${money(t)}</span></div><div><span>GST</span><span>${money(t/11)}</span></div><div class="t"><span>Total</span><span>${money(t)}</span></div></div>
+ <div class="ppan"><div class="hd">Set Payment Amount</div><div class="bd"><div class="amt">${money(t)}</div><div class="sg"><div class="on">Pay In Full</div><div onclick="toast('Split payments are not part of this preview')">Split Payments</div></div><h5>Cash Options</h5><div class="bt">${ups.map(u=>`<button style="background:#4caf50" onclick="done('Cash',${t},${u})">${money(u)}</button>`).join("")}<button style="background:#4caf50" onclick="toast('Other amounts are not part of this preview')">Other</button></div><h5>Other Options</h5><div class="bt"><button style="background:#2196f3" onclick="done('Card',${t},${t})">Card</button></div></div></div>`;
+ $("payv").classList.add("on")}
+function hidePay(){$("payv").classList.remove("on")}
 function done(type,t,given){
- const pad=(a,b)=>a+" ".repeat(Math.max(1,36-a.length-b.length))+b,esc=s=>s.replace(/</g,"&lt;");
+ hidePay();
+ const pad=(a,b)=>a+" ".repeat(Math.max(1,36-a.length-b.length))+b;
  let r=pad("Ticket #"+ticket,mode)+"\n"+"-".repeat(36)+"\n";
- sale.forEach(l=>{r+=pad(l.q+" x "+l.name+(l.size?" ("+l.size+")":""),money(l.q*l.unit))+"\n";l.mods.forEach(m=>r+="    + "+m.n+"\n")});
+ sale.forEach(l=>{r+=pad(l.q+" x "+l.name+(l.size?" ("+l.size+")":""),money(l.q*l.unit))+"\n";l.mods.forEach(m=>r+="    + "+m.n+(m.p?"  "+money(m.p*l.q):"")+"\n")});
  r+="-".repeat(36)+"\n"+pad("Total",money(t))+"\n"+pad("incl. GST",money(t/11))+"\n"+pad(type,money(given))+"\n";
  if(type==="Cash"&&given>t)r+=pad("Change",money(given-t))+"\n";
- const k=sale.map(l=>l.q+" x "+l.name+(l.size?" ("+l.size+")":"")+l.mods.map(m=>"\n    + "+m.n).join("")).join("\n");
- show(`<h3><span class="ok">Paid - ${type}</span><small>This is what the receipt and kitchen docket would look like</small></h3><div class="body"><b>Receipt</b><div class="receipt">${esc(r)}</div><b>Kitchen docket (${mode})</b><div class="receipt">${esc("Ticket #"+ticket+" - "+mode+"\n"+"-".repeat(36)+"\n"+k)}</div></div><div class="foot"><button class="btn pri" onclick="ticket++;sale=[];hide();render()">New sale</button></div>`)}
-render();
-</script><a href="/preview/coolangatta-677fb19d1168/" style="position:fixed;right:10px;bottom:10px;z-index:20;background:#2c2b2d;color:#e5e5e5;font:500 12px Inter,sans-serif;padding:7px 12px;border-radius:4px;text-decoration:none;border:.667px solid #333">All previews</a></body></html>
+ const k=sale.map(l=>l.q+" x "+l.name+(l.size?" ("+l.size+")":"")+l.mods.map(m=>"\n    + "+m.n).join("")).join("\n")+(noteTxt?"\nNOTE: "+noteTxt:"");
+ show(`<h3><span class="ok">Paid - ${type}</span><small>This is what the receipt and kitchen docket would look like</small></h3><div class="body"><b>Receipt</b><div class="receipt">${esc(r)}</div><b>Kitchen docket (${mode})</b><div class="receipt">${esc("Ticket #"+ticket+" - "+mode+"\n"+"-".repeat(36)+"\n"+k)}</div></div><div class="foot"><button class="btn pri" onclick="newOrder();hide()">New order</button></div>`)}
+fit();render();setInterval(render,60000);
+</script></body></html>
