@@ -215,17 +215,31 @@ body.kds-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .needs{display:grid;gap:4px;margin:0;padding:0;list-style:none}.needs label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.needs label.on{background:var(--accent-soft);text-decoration:line-through;color:var(--muted)}.needs input{width:auto;margin:0}
 .kit-go{display:flex;flex-wrap:wrap;gap:10px}.kit-go .go{width:auto;padding:12px 20px;font-size:1rem}
 .kit-ov{position:fixed;inset:0;z-index:80;background:#121212;display:flex;flex-direction:column}.kit-ov .kit-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#1e1e1e;color:#e5e5e5}.kit-ov iframe{flex:1;border:0;width:100%;background:#121212}
-.me{display:grid;gap:14px}.me-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.me-top input[type=search]{max-width:260px}
-.me-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 400px;align-items:start}@media(max-width:1100px){.me-grid{grid-template-columns:1fr}}
-.me-list{display:grid;gap:8px;max-height:640px;overflow:auto;padding-right:4px}
-.me-cat{border:1px solid var(--line);border-radius:12px;background:var(--bg)}.me-cat>summary{cursor:pointer;padding:10px 12px;font-weight:700}
-.me-row{display:grid;gap:6px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 150px auto;align-items:start;padding:8px 12px;border-top:1px solid var(--line)}@media(max-width:700px){.me-row{grid-template-columns:1fr}}
-.me-row.chg{box-shadow:inset 3px 0 0 var(--warn);background:var(--accent-soft)}.me-row.gone{opacity:.55}
-.me-row input,.me-row textarea{margin:0;font-size:.9rem;padding:7px 9px}.me-row textarea{min-height:46px;resize:vertical}
-.me-sz{display:grid;gap:4px}.me-sz label{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}.me-sz input{width:84px}
-.me-act{display:grid;gap:4px;font-size:.82rem}.me-act label{display:flex;gap:6px;align-items:center;font-weight:600}.me-act input{width:auto;margin:0}.me-act button{padding:4px 8px;font-size:.8rem}
-.me-frame{position:sticky;top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#121212}.me-frame iframe{display:block;width:100%;height:640px;border:0}
-.me-send{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.me{display:flex;flex-direction:column;flex:1;min-height:0}
+.ed-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.ed-bar h2{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex:1;min-width:170px}
+.ed-bar input[type=search]{width:260px;max-width:100%}.ed-bar b{font-size:.9rem}
+.ed-mob{display:none;gap:6px}
+.ed-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,5fr) minmax(0,6fr)}
+.ed-body[data-v=pos]{grid-template-columns:minmax(340px,4fr) minmax(0,8fr)}
+.ed-pane{min-height:0;overflow:auto;background:var(--bg)}
+.ed-pv{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:#121212}
+.ed-tabs{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}.ed-tabs span{margin-left:auto;font-size:.8rem;color:var(--muted)}
+.ed-tabs button{padding:7px 14px}.ed-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-text);border-color:transparent}
+.ed-pv iframe{flex:1;min-height:0;width:100%;border:0;background:#121212}
+.ed-foot{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;gap:10px;align-items:end;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}
+.ed-foot label{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}.ed-foot textarea{min-height:44px;height:44px}.ed-foot .go{width:auto;padding:11px 20px}.ed-foot .msg{grid-column:1/-1;margin:0}
+.ed-note summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:10px 0}.ed-note[open]{grid-column:1/-1;order:5}
+@media(max-width:900px){.ed-bar{padding:8px 12px;gap:8px}.ed-bar h2{display:none}.ed-bar input[type=search]{flex:1;width:auto;min-width:120px}.ed-foot{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}.ed-foot .go{width:auto;padding:11px 16px}.ed-note{grid-column:1/-1;order:5}.ed-foot .msg{order:6}.ed-body{grid-template-columns:1fr}.ed-body[data-show=edit] .ed-pv,.ed-body[data-show=view] .ed-pane{display:none}.ed-mob{display:flex}}
+.ed-ov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+.me-cat>summary{cursor:pointer;padding:12px 16px;font-weight:700;position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line)}
+.me-row{display:grid;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.me-row.chg{box-shadow:inset 4px 0 0 var(--warn,#c78a00);background:var(--accent-soft)}.me-row.gone{opacity:.6}
+.me-row label.mf{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.me-row input,.me-row textarea{margin:0;font-size:.95rem;padding:9px 11px}.me-row textarea{min-height:58px;resize:vertical}
+.me-prices{display:flex;flex-wrap:wrap;gap:10px}.me-prices label.mf{flex:1 1 110px;max-width:180px}
+.me-foot{display:flex;gap:14px;align-items:center;justify-content:space-between}.me-foot label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem}.me-foot input{width:auto;margin:0}.me-foot button{padding:6px 12px;font-size:.85rem}
+.ed-sum{margin:0;font-weight:600}
 </style>
 </head>
 <body>
@@ -484,7 +498,7 @@ function blockHtml(id){const P=PORTAL;switch(id){
   case'sign_menu':return partHtml('menu');case'layout':return partHtml('plan');case'kds':return partHtml('kds');case'sign_golive':return partHtml('golive');case'contact':return helpHtml();
   default:return''}}
 function drawPortal(){const el=$('portal');if(!PORTAL){el.hidden=true;return}const h=blockOrder().map(blockHtml).join('');el.hidden=!h;el.innerHTML=h;
-  if($('posed'))posInit();if($('kdsed'))kdsInit();if($('meed'))editorInit()}
+  if($('posed'))posInit();if($('kdsed'))kdsInit();if($('ed-sum')){edLoad();edSum()}if($('meed'))editorInit()}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-need]');if(!c)return;const id=c.dataset.need;NEEDS_DONE=NEEDS_DONE.filter(x=>x!==id);if(c.checked)NEEDS_DONE.push(id);c.closest('label').classList.toggle('on',c.checked);
   try{localStorage.setItem(NEEDS_KEY(),JSON.stringify(NEEDS_DONE))}catch(x){}const n=$('needs-n');if(n)n.textContent=NEEDS_DONE.filter(x=>(PORTAL.needs||[]).some(y=>y.id===x)).length+' of '+(PORTAL.needs||[]).length+' done';
   $('saved').textContent='Saved on this device. It goes to us when you send your answers.'});
@@ -493,7 +507,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kit]');if(
   ov.innerHTML='<div class="kit-top"><b>'+(which==='pos'?'Your till':'Your online store')+' (preview)</b><button type="button" class="sec" data-kitx style="color:#e5e5e5;border-color:#555">Close</button></div><iframe src="/kit/'+which+'.html?t='+encodeURIComponent(token)+'" title="'+(which==='pos'?'Your till':'Your online store')+'"></iframe>';
   document.body.append(ov);document.body.style.overflow='hidden';ov.querySelector('[data-kitx]').focus()});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-kitx]');if(!x)return;x.closest('.kit-ov').remove();document.body.style.overflow=''});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.kit-ov');if(o){o.remove();document.body.style.overflow=''}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.kit-ov');if(o){o.remove();document.body.style.overflow=document.querySelector('.ed-ov')?'hidden':''}else if(document.querySelector('.ed-ov'))closeEditor()}});
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='mh-kit-ready'||!e.source)return;try{e.source.postMessage({type:'mh-edits',edits:edList()},location.origin)}catch(x){}});
 /* ---------- the menu editor: names, descriptions, prices (every size) and hide; sent back as one revision ---------- */
 const PRODS=()=>PORTAL&&PORTAL.preview?PORTAL.preview.menu.products:[];
@@ -506,40 +520,54 @@ function edList(){const out=[];PRODS().forEach(p=>{const e=EDITS[p.name];if(!e)r
   if(e.hide)o.hide=true;if(Object.keys(o).length>1)out.push(o)});return out}
 function editsFromList(L){const m={};(L||[]).forEach(o=>{m[o.k]={name:o.name,desc:o.desc,price:o.price,sizes:o.sizes?Object.assign({},o.sizes):null,hide:!!o.hide}});return m}
 function editorHtml(){if(!PORTAL.preview||!PORTAL.preview.menu.products.length)return'';
-  return'<section class="card"><h2>'+ic('pencil')+'Check and change your menu</h2><p style="margin:0">Fix a name, a description or a price, or hide something you do not sell. The online store preview changes as you type. When you are happy, send your changes to us and we will update your system. To add a new item, tell us in the note.</p><div id="meed" class="me"></div></section>'}
-function editorInit(){const root=$('meed'),P=PORTAL.preview;let saved=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null')}catch(e){}
-  if(saved&&typeof saved==='object')EDITS=saved;else if(MREV&&MREV.ver===P.ver)EDITS=editsFromList(MREV.edits);else EDITS={};
+  return'<section class="card"><h2>'+ic('pencil')+'Check and change your menu</h2><p style="margin:0">Fix a name, a description or a price, or hide something you do not sell. You see the result on your till and your online store as you type. When you are happy, send your changes to us and we will update your system.</p><p class="ed-sum" id="ed-sum"></p><div class="prow"><button type="button" class="go" data-ed-open>'+ic('pencil')+'Open the menu editor</button></div></section>'}
+function edLoad(){const P=PORTAL.preview;let saved=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null')}catch(e){}
+  if(saved&&typeof saved==='object')EDITS=saved;else if(MREV&&MREV.ver===P.ver)EDITS=editsFromList(MREV.edits);else EDITS={};EDSENT=MREV&&MREV.ver===P.ver?JSON.stringify(MREV.edits||[]):''}
+let EDSENT='';
+function edSum(){const s=$('ed-sum');if(!s)return;const L=edList(),n=L.length;s.textContent=!n?'No changes yet.':JSON.stringify(L)===EDSENT?n+' change'+(n===1?'':'s')+' sent to us. You can keep changing things and send again.':n+' change'+(n===1?'':'s')+' so far, not sent yet.'}
+let EDV='store';
+function edView(w){EDV=w;const bd=$('ed-body');if(bd)bd.dataset.v=w;const f=$('meframe');if(!f)return;f.src='/kit/'+(w==='pos'?'pos':'store')+'.html?t='+encodeURIComponent(token);
+  document.querySelectorAll('#meed [data-edv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edv===w)))}
+function openEditor(){if($('meed'))return;const ov=document.createElement('div');ov.className='ed-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Check and change your menu');ov.innerHTML='<div id="meed" class="me"></div>';
+  document.body.append(ov);document.body.style.overflow='hidden';editorInit();const q=$('me-q');if(q)q.focus()}
+function closeEditor(){const o=document.querySelector('.ed-ov');if(o)o.remove();if(!document.querySelector('.kit-ov'))document.body.style.overflow='';edSum()}
+function editorInit(){const root=$('meed'),P=PORTAL.preview;
   const cats=[];P.menu.products.forEach(p=>{let c=cats.find(x=>x.n===(p.cat||'Other'));if(!c)cats.push(c={n:p.cat||'Other',L:[]});c.L.push(p)});
-  const row=p=>{const i=P.menu.products.indexOf(p);return'<div class="me-row" data-pi="'+i+'"><input data-e="name" value="'+esc(p.name)+'" aria-label="Name of '+esc(p.name)+'"><textarea data-e="desc" rows="2" aria-label="Description of '+esc(p.name)+'">'+esc(p.desc||'')+'</textarea>'+
-    (p.sizes.length?'<div class="me-sz">'+p.sizes.map(z=>'<label>'+esc(z.n)+'<input data-e="size" data-z="'+esc(z.n)+'" type="number" min="0" step="0.01" value="'+z.p+'"></label>').join('')+'</div>':'<div><input data-e="price" type="number" min="0" step="0.01" value="'+p.price+'" aria-label="Price of '+esc(p.name)+'"></div>')+
-    '<div class="me-act"><label><input type="checkbox" data-e="hide"> Hide</label><button type="button" class="sec" data-e="reset">Reset</button></div></div>'};
-  root.innerHTML='<div class="me-top"><input type="search" id="me-q" placeholder="Search your menu" aria-label="Search your menu"><b id="me-n"></b></div><div class="me-grid"><div><div class="me-list">'+cats.map(c=>'<details class="me-cat" open><summary>'+esc(c.n)+' <span class="muted">'+c.L.length+'</span></summary>'+c.L.map(row).join('')+'</details>').join('')+'</div></div>'+
-    '<div class="me-frame"><iframe id="meframe" src="/kit/store.html?t='+encodeURIComponent(token)+'" title="Your online store, as you edit"></iframe></div></div>'+
-    '<div class="me-send"><div class="grid"><label class="f">Your name<input id="me-name" value="'+esc(NAME)+'" autocomplete="name"></label></div><label class="f">Note<small>Anything else, like items to add</small><textarea id="me-note"></textarea></label><div class="prow"><button type="button" class="go" id="me-send" disabled>'+ic('send')+'Send my changes</button></div><p class="msg" id="me-msg" role="status" aria-live="polite"></p></div>';
+  const row=p=>{const i=P.menu.products.indexOf(p),nm=esc(p.name);return'<div class="me-row" data-pi="'+i+'"><label class="mf">Name<input data-e="name" value="'+nm+'"></label><label class="mf">Description<textarea data-e="desc" rows="2">'+esc(p.desc||'')+'</textarea></label>'+
+    '<div class="me-prices">'+(p.sizes.length?p.sizes.map(z=>'<label class="mf">'+esc(z.n)+' price<input data-e="size" data-z="'+esc(z.n)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+z.p+'"></label>').join(''):'<label class="mf">Price<input data-e="price" type="number" inputmode="decimal" min="0" step="0.01" value="'+p.price+'"></label>')+'</div>'+
+    '<div class="me-foot"><label><input type="checkbox" data-e="hide"> Hide this item (I do not sell it)</label><button type="button" class="sec" data-e="reset">Reset</button></div></div>'};
+  root.innerHTML='<div class="ed-bar"><h2>'+ic('pencil')+'Check and change your menu</h2><input type="search" id="me-q" placeholder="Search your menu" aria-label="Search your menu"><b id="me-n"></b><div class="ed-mob"><button type="button" class="sec" data-edshow="edit">Edit</button><button type="button" class="sec" data-edshow="view">Preview</button></div><button type="button" class="sec" data-ed-close>Close</button></div>'+
+    '<div class="ed-body" id="ed-body" data-show="edit" data-v="'+EDV+'"><div class="ed-pane">'+cats.map(c=>'<details class="me-cat" open><summary>'+esc(c.n)+' <span class="muted">'+c.L.length+'</span></summary>'+c.L.map(row).join('')+'</details>').join('')+'</div>'+
+    '<div class="ed-pv"><div class="ed-tabs"><button type="button" class="sec" data-edv="store" aria-pressed="true">Online store</button><button type="button" class="sec" data-edv="pos" aria-pressed="false">Till</button><span>Preview only, nothing is sent</span></div><iframe id="meframe" src="/kit/'+(EDV==='pos'?'pos':'store')+'.html?t='+encodeURIComponent(token)+'" title="Your menu, as you edit"></iframe></div></div>'+
+    '<div class="ed-foot"><label>Your name<input id="me-name" value="'+esc(NAME)+'" autocomplete="name"></label><details class="ed-note"><summary>Add a note</summary><label>Anything else, like items to add<textarea id="me-note" rows="3"></textarea></label></details><button type="button" class="go" id="me-send" disabled>'+ic('send')+'Send my changes</button><p class="msg" id="me-msg" role="status" aria-live="polite"></p></div>';
+  root.querySelectorAll('[data-edv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edv===EDV)));
   // put saved edits back into the boxes
   root.querySelectorAll('.me-row').forEach(r=>{const p=P.menu.products[+r.dataset.pi],e=EDITS[p.name];if(!e)return;
     if(e.name)r.querySelector('[data-e="name"]').value=e.name;if(e.desc!=null)r.querySelector('[data-e="desc"]').value=e.desc;
     const pr=r.querySelector('[data-e="price"]');if(pr&&e.price!=null&&e.price!=='')pr.value=e.price;
     if(e.sizes)r.querySelectorAll('[data-e="size"]').forEach(s=>{if(e.sizes[s.dataset.z]!=null)s.value=e.sizes[s.dataset.z]});
     if(e.hide)r.querySelector('[data-e="hide"]').checked=true});
-  edRefresh()}
-function edRefresh(){const root=$('meed');if(!root)return;const L=edList(),ks=new Set(L.map(o=>o.k));
+  edGrow();edRefresh()}
+function edGrow(){document.querySelectorAll('#meed textarea[data-e="desc"]').forEach(t=>{t.style.height='auto';t.style.height=Math.max(58,t.scrollHeight+2)+'px'})}
+function edRefresh(){edSum();const root=$('meed');if(!root)return;const L=edList(),ks=new Set(L.map(o=>o.k));
   root.querySelectorAll('.me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.classList.toggle('chg',ks.has(p.name));r.classList.toggle('gone',!!(EDITS[p.name]&&EDITS[p.name].hide))});
   $('me-n').textContent=L.length?L.length+' change'+(L.length===1?'':'s')+' so far':'No changes yet';$('me-send').disabled=!L.length;
   try{localStorage.setItem(MKEY(),JSON.stringify(EDITS))}catch(e){}
   const f=$('meframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage({type:'mh-edits',edits:L},location.origin)}catch(e){}}
 document.addEventListener('input',e=>{const t=e.target,r=t.closest&&t.closest('.me-row');if(r&&t.dataset.e){const p=PRODS()[+r.dataset.pi],E=EDITS[p.name]||(EDITS[p.name]={});
-    if(t.dataset.e==='name')E.name=t.value;else if(t.dataset.e==='desc')E.desc=t.value;else if(t.dataset.e==='price')E.price=t.value;else if(t.dataset.e==='size'){(E.sizes||(E.sizes={}))[t.dataset.z]=t.value}edRefresh();return}
-  if(t.id==='me-q'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#meed .me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.hidden=!!q&&!(p.name+' '+(p.desc||'')).toLowerCase().includes(q)})}});
+    if(t.dataset.e==='name')E.name=t.value;else if(t.dataset.e==='desc'){E.desc=t.value;t.style.height='auto';t.style.height=Math.max(58,t.scrollHeight+2)+'px'}else if(t.dataset.e==='price')E.price=t.value;else if(t.dataset.e==='size'){(E.sizes||(E.sizes={}))[t.dataset.z]=t.value}edRefresh();return}
+  if(t.id==='me-q'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#meed .me-row').forEach(r=>{const p=PRODS()[+r.dataset.pi];r.hidden=!!q&&!(p.name+' '+(p.desc||'')).toLowerCase().includes(q)});document.querySelectorAll('#meed .me-cat').forEach(c=>{c.hidden=![...c.querySelectorAll('.me-row')].some(r=>!r.hidden)})}});
 document.addEventListener('change',e=>{const t=e.target,r=t.closest&&t.closest('.me-row');if(r&&t.dataset.e==='hide'){const p=PRODS()[+r.dataset.pi];(EDITS[p.name]||(EDITS[p.name]={})).hide=t.checked;edRefresh()}});
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-ed-open]')){openEditor();return}if(t.closest('[data-ed-close]')){closeEditor();return}
+  const v=t.closest('[data-edv]');if(v){edView(v.dataset.edv);return}const sh=t.closest('[data-edshow]');if(sh){const bd=$('ed-body');if(bd)bd.dataset.show=sh.dataset.edshow}});
 document.addEventListener('click',async e=>{const b=e.target.closest('#meed [data-e="reset"]');if(b){const r=b.closest('.me-row'),p=PRODS()[+r.dataset.pi];delete EDITS[p.name];
-    r.querySelector('[data-e="name"]').value=p.name;r.querySelector('[data-e="desc"]').value=p.desc||'';const pr=r.querySelector('[data-e="price"]');if(pr)pr.value=p.price;
+    r.querySelector('[data-e="name"]').value=p.name;r.querySelector('[data-e="desc"]').value=p.desc||'';edGrow();const pr=r.querySelector('[data-e="price"]');if(pr)pr.value=p.price;
     r.querySelectorAll('[data-e="size"]').forEach(s=>{const z=p.sizes.find(x=>x.n===s.dataset.z);if(z)s.value=z.p});r.querySelector('[data-e="hide"]').checked=false;edRefresh();return}
   if(e.target.closest('#me-send')){const m=$('me-msg'),name=$('me-name').value.trim(),note=$('me-note').value.trim();m.className='msg';
     if(!name){m.className='msg err';m.textContent='Type your name first.';$('me-name').focus();return}
     const btn=$('me-send');btn.disabled=true;m.textContent='Sending your changes…';
     try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'menu',name,note,edits:edList(),ver:PORTAL.preview.ver})});
-      APPROVALS=j.approvals||APPROVALS;MREV=j.revision||MREV;NAME=name;try{localStorage.setItem('mh.intake.name',name)}catch(x){}
+      APPROVALS=j.approvals||APPROVALS;MREV=j.revision||MREV;EDSENT=JSON.stringify(edList());edSum();NAME=name;try{localStorage.setItem('mh.intake.name',name)}catch(x){}
       m.className='msg ok';m.textContent='Thanks, we have your changes. Your Oolio contact will update your system and let you know.';btn.disabled=false}
     catch(err){m.className='msg err';m.textContent=err.message;btn.disabled=false}}});
 /* ---------- which parts of the form the team switched on ---------- */
