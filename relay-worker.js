@@ -75,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.4';
+const VERSION = '2026-12-18.5';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -762,6 +762,15 @@ function cleanPackPages(pages, known) {
       if (c.t === 'i') { const pn = cStr(c.p, 120); if (known && !known.has(pn)) return null; return { t: 'i', p: pn, n: cStr(c.n, 80), c: cHex(c.c, '#673ab6') }; }
       return null; }) }));
 }
+// the online menu sections of a pack (also the venue's re-arranged copy): [{name, items: [product names]}]. With `known`, items that are not products are dropped.
+function cleanPackSecs(secs, known) {
+  if (!Array.isArray(secs)) return null;
+  const out = secs.slice(0, 20).filter(s => s && typeof s === 'object' && cStr(s.name, 80)).map(s => {
+    const seen = new Set();
+    return { name: cStr(s.name, 80), items: (Array.isArray(s.items) ? s.items : []).slice(0, 300).map(i => cStr(i, 120)).filter(i => i && (!known || known.has(i)) && !seen.has(i) && seen.add(i)) };
+  });
+  return out.length ? out : null;
+}
 function cleanPreview(p) {
   if (!p || typeof p !== 'object' || !p.menu || !Array.isArray(p.menu.products)) return null;
   const b = p.brand || {};
@@ -1043,6 +1052,7 @@ async function intakeStaff(path, req, env, user, q, u) {
     if (!p || !p.preview) return api({ error: 'There is no preview pack to change.' }, 409);
     // the re-arranged till goes in first, in the names the venue saw, so a rename in the same revision carries onto its tiles
     if (rev.layout) { const pages = cleanPackPages(rev.layout, new Set(p.preview.menu.products.map(x => x.name))); if (pages) p.preview.layout = { pages }; }
+    if (rev.secs) { const secs = cleanPackSecs(rev.secs, new Set(p.preview.menu.products.map(x => x.name))); if (secs) p.preview.secs = secs; }
     applyEditsTo(p.preview, rev.edits || []);
     p.preview.ver = (p.preview.ver || 1) + 1; p.preview.at = now; p.preview.sig = JSON.stringify(p.preview.menu);
     const json = JSON.stringify(p);
@@ -1130,16 +1140,18 @@ async function reviseMenu(b, r, token, env, now) {
   if (!portal || !portal.preview) return api({ error: 'There’s no menu here to change yet.' }, 409);
   // the till re-arranged (drag and drop): the whole set of pages, with any tile for a product that is not on the menu emptied
   const lay = cleanPackPages(b.layout && b.layout.pages, new Set(portal.preview.menu.products.map(x => x.name)));
-  if (!edits.length && !lay) return api({ error: 'Change something in the menu first.' }, 400);
+  const secs = cleanPackSecs(b.secs, new Set(portal.preview.menu.products.map(x => x.name)));
+  if (!edits.length && !lay && !secs) return api({ error: 'Change something in the menu first.' }, 400);
   if (Array.isArray(portal.blocks) && !portal.blocks.includes('editor')) return api({ error: 'The menu editor is not turned on for this link.' }, 403);
   const ap = jsonOr(r.approvals, {}) || {}, hist = Array.isArray(ap.history) ? ap.history : [];
   if (hist.length >= 200) return api({ error: 'This link has had too many sign-offs. Ask your Oolio contact for a new one.' }, 429);
   const ver = portal.preview.ver || 1, rev = { name, note, at: now, ver, edits };
   if (lay) rev.layout = lay;
+  if (secs) rev.secs = secs;
   const revs = (jsonOr(r.menu_revisions, []) || []).concat([rev]).slice(-REV_MAX);
   while (revs.length > 1 && JSON.stringify(revs).length > REV_BYTES) revs.shift();
   if (JSON.stringify(revs).length > REV_BYTES) return api({ error: 'Those changes are too big to send. Send fewer at a time.' }, 413);
-  const entry = { what: 'menu', decision: 'changes', name, note: note.trim() || 'Sent back ' + (edits.length ? edits.length + ' menu change' + (edits.length === 1 ? '' : 's') : '') + (edits.length && lay ? ' and ' : '') + (lay ? 'a new till layout' : '') + '.', at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
+  const entry = { what: 'menu', decision: 'changes', name, note: note.trim() || 'Sent back ' + [edits.length ? edits.length + ' menu change' + (edits.length === 1 ? '' : 's') : '', lay ? 'a new till layout' : '', secs ? 'a new online menu' : ''].filter(Boolean).join(', ') + '.', at: now, ver: (portal.menu && portal.menu.ver) || 1, rev: true };
   ap.menu = entry; ap.history = hist.concat([entry]).slice(-40);
   await env.DB.prepare('UPDATE intake SET approvals = ?2, approved_at = ?3, menu_revisions = ?4 WHERE token = ?1').bind(token, JSON.stringify(ap), now, JSON.stringify(revs)).run();
   return api({ ok: true, approvals: ap, revision: rev });

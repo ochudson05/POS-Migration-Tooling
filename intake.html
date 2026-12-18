@@ -171,6 +171,16 @@ body.ed-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .ed-foot{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;gap:10px;align-items:end;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}
 .ed-foot label{display:grid;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}.ed-foot textarea{min-height:60px}.ed-foot .go{width:auto;padding:11px 20px}.ed-foot .msg{grid-column:1/-1;margin:0;order:6}
 .ed-note summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:10px 0}.ed-note[open]{grid-column:1/-1;order:5}
+.ed-view{display:flex;gap:6px;margin-bottom:10px}.ed-view button{padding:6px 16px;font-size:.85rem}.ed-view button[aria-pressed=true]{background:var(--accent);color:var(--accent-text);border-color:transparent}
+.ed-sec{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.ed-sh{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.ed-sn{flex:1;font-weight:700;padding:6px 9px;margin:0}.ed-sh small{color:var(--muted)}.ed-sh button{padding:3px 9px;font-size:.78rem}
+.ed-sb{display:grid}.ed-sb:empty{min-height:38px}.ed-sb:empty::after{content:'Drop items here';color:var(--muted);font-size:.8rem;padding:10px 12px}
+.ed-si{display:flex;gap:8px;align-items:center;justify-content:flex-start;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;font-weight:500;font-size:.88rem;text-align:left;cursor:grab}.ed-si:last-child{border-bottom:0}
+.ed-si .ed-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-si .ed-pr{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.ed-si.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}.ed-si.off .ed-nm{text-decoration:line-through;opacity:.6}
+.ed-sec.drop,.ed-si.drop{outline:3px solid var(--accent);outline-offset:-3px}
+.ed-lab{margin:0 0 6px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.ed-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.ed-sw button{aspect-ratio:1;border-radius:7px;background:var(--c);border:2px solid transparent;padding:0;min-height:24px}.ed-sw button[aria-pressed=true]{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}.ed-sw input{grid-column:span 2;padding:0;height:auto;min-height:24px}
 @media(max-width:1100px){.ed-body{grid-template-columns:230px minmax(0,1fr) 260px}}
 @media(max-width:900px){.ed-bar{padding:8px 12px}.ed-bar h2{display:none}.ed-bar input[type=search]{flex:1;width:auto;min-width:120px}.ed-mob{display:flex}
   .ed-body{grid-template-columns:1fr}.ed-body[data-show=list] .ed-mid,.ed-body[data-show=list] .ed-right,.ed-body[data-show=till] .ed-left,.ed-body[data-show=till] .ed-right,.ed-body[data-show=edit] .ed-left,.ed-body[data-show=edit] .ed-mid{display:none}
@@ -379,7 +389,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.
    when the till was re-arranged, the whole set of pages (layout). Everything saves on this device until it is sent. */
 const PRODS=()=>PORTAL&&PORTAL.preview?PORTAL.preview.menu.products:[];
 const MKEY=()=>'mh.intake.menu.'+token+'.'+(PORTAL&&PORTAL.preview?PORTAL.preview.ver:0);
-const ELKEY=()=>MKEY()+'.layout';
+const ELKEY=()=>MKEY()+'.layout',SKEY=()=>MKEY()+'.secs';
 function edList(){const out=[];PRODS().forEach(p=>{const e=EDITS[p.name];if(!e)return;const o={k:p.name};
   if(e.name!=null&&String(e.name).trim()&&String(e.name).trim()!==p.name)o.name=String(e.name).trim();
   if(e.desc!=null&&e.desc!==(p.desc||''))o.desc=e.desc;
@@ -388,20 +398,24 @@ function edList(){const out=[];PRODS().forEach(p=>{const e=EDITS[p.name];if(!e)r
   if(e.hide)o.hide=true;if(Object.keys(o).length>1)out.push(o)});return out}
 function editsFromList(L){const m={};(L||[]).forEach(o=>{m[o.k]={name:o.name,desc:o.desc,price:o.price,sizes:o.sizes?Object.assign({},o.sizes):null,hide:!!o.hide}});return m}
 // the till pages being re-arranged (EL), against the team's version (ELBASE)
-let EL=null,ELBASE='',EPG=null,ESEL=null,ETILE=null,EUNDO=[],EQ='',EOPEN=new Set(),EDRAG=null,EDSENT='',EDV='store';
+let EL=null,ELBASE='',ES=null,ESBASE='',EVIEW='till',EPG=null,ESEL=null,ETILE=null,EUNDO=[],EQ='',EOPEN=new Set(),EDRAG=null,EDSENT='';
 const baseLay=()=>{const l=PORTAL&&PORTAL.preview&&PORTAL.preview.layout;return l&&Array.isArray(l.pages)?l.pages:[]};
 const elPg=id=>(EL&&EL.find(p=>p.id===id))||null;
 const layDirty=()=>!!EL&&EL.length>0&&JSON.stringify(EL)!==ELBASE;
-const edMsg=()=>({type:'mh-edits',edits:edList(),layout:layDirty()?{pages:EL}:null});
-const edSig=()=>JSON.stringify({e:edList(),l:layDirty()?EL:null});
-function edLoad(){const P=PORTAL.preview;let saved=null,sl=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null');sl=JSON.parse(localStorage.getItem(ELKEY())||'null')}catch(e){}
+const baseSecs=()=>{const x=PORTAL&&PORTAL.preview&&PORTAL.preview.secs;return Array.isArray(x)?x:[]};
+const secDirty=()=>!!ES&&ES.length>0&&JSON.stringify(ES)!==ESBASE;
+const edMsg=()=>({type:'mh-edits',edits:edList(),layout:layDirty()?{pages:EL}:null,secs:secDirty()?ES:null});
+const edSig=()=>JSON.stringify({e:edList(),l:layDirty()?EL:null,s:secDirty()?ES:null});
+function edLoad(){const P=PORTAL.preview;let saved=null,sl=null,ss=null;try{saved=JSON.parse(localStorage.getItem(MKEY())||'null');sl=JSON.parse(localStorage.getItem(ELKEY())||'null');ss=JSON.parse(localStorage.getItem(SKEY())||'null')}catch(e){}
   const fresh=MREV&&MREV.ver===P.ver?MREV:null;
   if(saved&&typeof saved==='object')EDITS=saved;else if(fresh)EDITS=editsFromList(fresh.edits);else EDITS={};
-  ELBASE=JSON.stringify(baseLay());EL=clone(Array.isArray(sl)&&sl.length?sl:fresh&&Array.isArray(fresh.layout)?fresh.layout:baseLay());EUNDO=[];
+  ELBASE=JSON.stringify(baseLay());EL=clone(Array.isArray(sl)&&sl.length?sl:fresh&&Array.isArray(fresh.layout)?fresh.layout:baseLay());
+  ESBASE=JSON.stringify(baseSecs());ES=clone(Array.isArray(ss)&&ss.length?ss:fresh&&Array.isArray(fresh.secs)?fresh.secs:baseSecs());EUNDO=[];
   if(!elPg(EPG))EPG=((EL.find(p=>!p.parent)||EL[0]||{}).id)||null;
-  EDSENT=fresh?JSON.stringify({e:fresh.edits||[],l:fresh.layout||null}):''}
-function edSum(){const s=$('ed-sum');if(!s)return;const n=edList().length,l=layDirty(),T=(n?n+' item change'+(n===1?'':'s'):'')+(n&&l?' and ':'')+(l?'a new till layout':''),U=T.charAt(0).toUpperCase()+T.slice(1);
-  s.textContent=!n&&!l?'No changes yet.':edSig()===EDSENT?U+' sent to us. You can keep changing things and send again.':U+' so far, not sent yet.'}
+  EDSENT=fresh?JSON.stringify({e:fresh.edits||[],l:fresh.layout||null,s:fresh.secs||null}):''}
+function edParts(){const n=edList().length,p=[];if(n)p.push(n+' item change'+(n===1?'':'s'));if(layDirty())p.push('a new till layout');if(secDirty())p.push('a new online menu');return p}
+function edSum(){const s=$('ed-sum');if(!s)return;const p=edParts(),T=p.length>1?p.slice(0,-1).join(', ')+' and '+p[p.length-1]:p[0]||'',U=T.charAt(0).toUpperCase()+T.slice(1);
+  s.textContent=!p.length?'No changes yet.':edSig()===EDSENT?U+' sent to us. You can keep changing things and send again.':U+' so far, not sent yet.'}
 function editorHtml(){if(!PORTAL.preview||!PORTAL.preview.menu.products.length)return'';
   return'<section class="card"><h2>'+ic('pencil')+'Check and change your menu</h2><p style="margin:0">Fix a name, a description or a price, hide something you do not sell, and drag items around your till. You can see the result on your till and your online store. When you are happy, send your changes to us and we will update your system.</p><p class="ed-sum" id="ed-sum"></p><div class="prow"><button type="button" class="go" data-ed-open>'+ic('pencil')+'Open the menu editor</button></div></section>'}
 function openEditor(){if($('meed'))return;const ov=document.createElement('div');ov.className='ed-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Check and change your menu');ov.innerHTML='<div id="meed" class="me"></div>';
@@ -422,11 +436,11 @@ function editorInit(){const root=$('meed');
     '<div class="ed-foot"><label>Your name<input id="me-name" value="'+esc(NAME)+'" autocomplete="name"></label><details class="ed-note"><summary>Add a note</summary><label>Anything else, like items to add<textarea id="me-note" rows="3"></textarea></label></details><button type="button" class="go" id="me-send" disabled>'+ic('send')+'Send my changes</button><p class="msg" id="me-msg" role="status" aria-live="polite"></p></div>';
   EQ='';edDrawPanel();edRefresh()}
 function edDrawList(){const el=$('ed-list');if(!el)return;const st=el.scrollTop,P=PRODS(),q=EQ.toLowerCase(),on=new Set(),ks=new Set(edList().map(o=>o.k));
-  (EL||[]).forEach(g=>g.cells.forEach(c=>{if(c&&c.t==='i')on.add(c.p)}));
+  (EL||[]).forEach(g=>g.cells.forEach(c=>{if(c&&c.t==='i')on.add(c.p)}));if(EVIEW==='store'){on.clear();(ES||[]).forEach(x=>x.items.forEach(i=>on.add(i)))}
   const cats=[];P.forEach((p,i)=>{if(q&&!(edNm(p)+' '+p.name+' '+(p.desc||'')+' '+(p.cat||'')).toLowerCase().includes(q))return;const n=p.cat||'Other';let c=cats.find(x=>x.n===n);if(!c)cats.push(c={n,L:[]});c.L.push(i)});
-  $('ed-added').textContent=(EL&&EL.length?'On the till '+P.filter(p=>on.has(p.name)).length+' of '+P.length:P.length+' items');
+  const has=EVIEW==='store'?ES&&ES.length:EL&&EL.length;$('ed-added').textContent=has?(EVIEW==='store'?'On the online menu ':'On the till ')+P.filter(p=>on.has(p.name)).length+' of '+P.length:P.length+' items';
   el.innerHTML=cats.length?cats.map(c=>{const open=!!q||EOPEN.has(c.n);return'<div class="ed-cat"><button type="button" class="ed-ch" data-cat="'+esc(c.n)+'" aria-expanded="'+open+'"><span aria-hidden="true">'+(open?'▾':'▸')+'</span> '+esc(c.n)+' <small>'+c.L.length+'</small></button>'+
-    (open?c.L.map(i=>{const p=P[i];return'<button type="button" class="ed-it'+(ESEL===i?' sel':'')+(ks.has(p.name)?' chg':'')+(edHidden(p)?' off':'')+'" data-pi="'+i+'"><span class="ed-nm">'+esc(edNm(p))+'</span>'+(EL&&EL.length&&!on.has(p.name)?'<em class="ed-no" title="Not on a till page yet">off till</em>':'')+'<span class="ed-pr">'+(p.sizes.length?'from ':'')+edMoney(edPrice(p))+'</span></button>'}).join(''):'')+'</div>'}).join(''):'<p class="ed-hint">Nothing matches.</p>';
+    (open?c.L.map(i=>{const p=P[i];return'<button type="button" class="ed-it'+(ESEL===i?' sel':'')+(ks.has(p.name)?' chg':'')+(edHidden(p)?' off':'')+'" data-pi="'+i+'"><span class="ed-nm">'+esc(edNm(p))+'</span>'+(has&&!on.has(p.name)?'<em class="ed-no">'+(EVIEW==='store'?'off menu':'off till')+'</em>':'')+'<span class="ed-pr">'+(p.sizes.length?'from ':'')+edMoney(edPrice(p))+'</span></button>'}).join(''):'')+'</div>'}).join(''):'<p class="ed-hint">Nothing matches.</p>';
   el.scrollTop=st}
 function edTile(c,i,pg,byName,sel){const a=' data-ci="'+i+'"';
   if(!c)return'<button type="button" class="ed-t empty"'+a+' aria-label="Empty slot"></button>';
@@ -435,13 +449,23 @@ function edTile(c,i,pg,byName,sel){const a=' data-ci="'+i+'"';
   if(c.t==='l'){const q=elPg(c.to);return'<button type="button" class="ed-t lnk'+(lightC(c.c)?' lt':'')+'"'+a+' style="--c:'+esc(c.c||'#009688')+'">'+esc(q?q.name:c.n||'Page')+'</button>'}
   const p=byName.get(c.p),e=EDITS[c.p],lab=e&&e.name&&String(e.name).trim()?String(e.name).trim().toUpperCase().slice(0,60):c.n||c.p;
   return'<button type="button" class="ed-t'+(lightC(c.c)?' lt':'')+(sel&&c.p===sel.name?' sel':'')+(p&&edHidden(p)?' off':'')+'"'+a+' style="--c:'+esc(c.c||'#673ab6')+'">'+esc(lab)+'</button>'}
-function edDrawGrid(){const el=$('ed-grid');if(!el)return;
-  if(!EL||!EL.length){el.innerHTML='<p class="ed-hint">There is no till layout in this preview yet. You can still change names, descriptions and prices.</p>';return}
+const edViewTabs=()=>'<div class="ed-view" role="tablist" aria-label="What to arrange"><button type="button" class="sec" data-edview="till" aria-pressed="'+(EVIEW==='till')+'">Till</button><button type="button" class="sec" data-edview="store" aria-pressed="'+(EVIEW==='store')+'">Online store</button></div>';
+function edDrawGrid(){const el=$('ed-grid');if(!el)return;if(EVIEW==='store'){edDrawStore();return}
+  if(!EL||!EL.length){el.innerHTML=edViewTabs()+'<p class="ed-hint">There is no till layout in this preview yet. You can still change names, descriptions and prices.</p>';return}
   const pg=elPg(EPG)||EL[0];EPG=pg.id;let top=pg;while(top.parent&&elPg(top.parent))top=elPg(top.parent);
   const byName=new Map(PRODS().map(p=>[p.name,p])),sel=ESEL!=null?PRODS()[ESEL]:null,tops=EL.filter(p=>!p.parent);
-  el.innerHTML='<div class="ed-gh"><span class="ed-help">Drag a tile to move it, or an item from the list onto a slot. On a phone, tap an item, then an empty slot.</span><span class="sp"></span><button type="button" class="sec" data-edundo'+(EUNDO.length?'':' disabled')+'>Undo</button><button type="button" class="sec" data-edlayreset'+(layDirty()?'':' disabled')+'>Put the till back how it was</button></div>'+
+  el.innerHTML=edViewTabs()+'<div class="ed-gh"><span class="ed-help">Drag a tile to move it, or an item from the list onto a slot. On a phone, tap an item, then an empty slot.</span><span class="sp"></span><button type="button" class="sec" data-edundo'+(EUNDO.length?'':' disabled')+'>Undo</button><button type="button" class="sec" data-edlayreset'+(layDirty()?'':' disabled')+'>Put the till back how it was</button></div>'+
     '<div class="ed-tabs" role="tablist" aria-label="Till pages">'+tops.map(p=>'<button type="button" role="tab" class="ed-tab'+(lightC(p.c)?' lt':'')+'" data-pg="'+esc(p.id)+'" style="--c:'+esc(p.c||'#673ab6')+'" aria-selected="'+(p.id===top.id)+'">'+esc(p.name)+'</button>').join('')+'</div>'+
     '<div class="ed-g">'+pg.cells.map((c,i)=>(i&&i%36===0?'<div class="ed-scr">Screen '+(i/36+1)+'</div>':'')+edTile(c,i,pg,byName,sel)).join('')+'</div>'}
+function edColours(tile,p){if(EVIEW!=='till'||!EL||!EL.length)return'';
+  if(!(tile&&tile.t==='i'&&tile.p===p.name))return'<p class="ed-hint" style="padding:0">Put it on the till to choose its colour.</p>';
+  return'<div><p class="ed-lab">Colour on the till</p><div class="ed-sw">'+PAL.map((h,k)=>'<button type="button" data-col="'+h+'" style="--c:'+h+'" aria-label="'+PALN[k]+'" title="'+PALN[k]+'"'+(String(tile.c).toLowerCase()===h?' aria-pressed="true"':'')+'></button>').join('')+
+    (CUSTOM_COLOURS?'<input type="color" data-f="colany" value="'+(/^#[0-9a-f]{6}$/i.test(tile.c||'')?tile.c:'#673ab6')+'" aria-label="Any colour" title="Any colour">':'')+'</div><button type="button" class="sec" data-f="colpage" style="margin-top:8px">Use this colour for every tile on this page</button></div>'}
+function edDrawStore(){const el=$('ed-grid');if(!el)return;const byName=new Map(PRODS().map(p=>[p.name,p])),sel=ESEL!=null?PRODS()[ESEL]:null;
+  el.innerHTML=edViewTabs()+'<div class="ed-gh"><span class="ed-help">This is the menu customers see online. Drag items to change their order or section, or drag one in from the list. Drop an item back on the list to take it off. On a phone, tap an item, then tap a section header.</span><span class="sp"></span><button type="button" class="sec" data-edundo'+(EUNDO.length?'':' disabled')+'>Undo</button><button type="button" class="sec" data-edlayreset'+(secDirty()?'':' disabled')+'>Put the online menu back how it was</button></div>'+
+    (ES&&ES.length?ES.map((x,si)=>'<div class="ed-sec" data-sec="'+si+'"><div class="ed-sh"><input class="ed-sn" data-secname="'+si+'" value="'+esc(x.name)+'" maxlength="80" aria-label="Section name"><small>'+x.items.length+'</small><button type="button" class="sec" data-secup="'+si+'"'+(si?'':' disabled')+' aria-label="Move section up">▲</button><button type="button" class="sec" data-secdn="'+si+'"'+(si<ES.length-1?'':' disabled')+' aria-label="Move section down">▼</button>'+(x.items.length?'':'<button type="button" class="sec" data-secdel="'+si+'">Remove</button>')+'</div><div class="ed-sb">'+
+      x.items.map((n,ii)=>{const p=byName.get(n);return'<button type="button" class="ed-si'+(sel&&sel.name===n?' sel':'')+(p&&edHidden(p)?' off':'')+'" data-si="'+si+'" data-ii="'+ii+'"><span class="ed-nm">'+esc(p?edNm(p):n)+'</span><span class="ed-pr">'+(p?(p.sizes.length?'from ':'')+edMoney(edPrice(p)):'')+'</span></button>'}).join('')+'</div></div>').join(''):'<p class="ed-hint">There is no online menu in this preview yet. Add a section, then drag items into it.</p>')+
+    '<div class="prow"><button type="button" class="sec" data-secadd>Add a section</button></div>'}
 function edDrawPanel(){const el=$('ed-panel');if(!el)return;
   if(ESEL==null){el.innerHTML='<p class="ed-hint" style="padding:0">Click an item in the list, or a tile on the till, to change its name, description or price.</p>';return}
   const p=PRODS()[ESEL],e=EDITS[p.name]||{},nm=e.name!=null?e.name:p.name,ds=e.desc!=null?e.desc:p.desc||'',tile=ETILE&&elPg(ETILE.pg)&&elPg(ETILE.pg).cells[ETILE.i];
@@ -449,16 +473,16 @@ function edDrawPanel(){const el=$('ed-panel');if(!el)return;
     '<label class="mf">Name<input data-f="name" value="'+esc(nm)+'" maxlength="100" autocomplete="off"></label>'+
     '<label class="mf">Description<textarea data-f="desc" rows="3">'+esc(ds)+'</textarea></label>'+
     '<div class="ed-prices">'+(p.sizes.length?p.sizes.map(z=>{const v=e.sizes&&e.sizes[z.n]!=null?e.sizes[z.n]:z.p;return'<label class="mf">'+esc(z.n)+' price<input data-f="size" data-z="'+esc(z.n)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+v+'"></label>'}).join(''):'<label class="mf">Price<input data-f="price" type="number" inputmode="decimal" min="0" step="0.01" value="'+(e.price!=null&&e.price!==''?e.price:p.price)+'"></label>')+'</div>'+
-    '<label class="ed-sell"><input type="checkbox" data-f="sell"'+(e.hide?'':' checked')+'> Selling (customers can see it)</label>'+
-    '<div class="prow"><button type="button" class="sec" data-f="reset">Reset this item</button>'+(tile&&tile.t==='i'&&tile.p===p.name?'<button type="button" class="sec" data-f="off">Take off the till</button>':'')+'</div>';
+    '<label class="ed-sell"><input type="checkbox" data-f="sell"'+(e.hide?'':' checked')+'> Selling (customers can see it)</label>'+edColours(tile,p)+
+    '<div class="prow"><button type="button" class="sec" data-f="reset">Reset this item</button>'+(EVIEW==='store'?((ES||[]).some(x=>x.items.includes(p.name))?'<button type="button" class="sec" data-f="offstore">Take off the online menu</button>':''):(tile&&tile.t==='i'&&tile.p===p.name?'<button type="button" class="sec" data-f="off">Take off the till</button>':''))+'</div>';
   const ta=el.querySelector('textarea');if(ta){ta.style.height='auto';ta.style.height=Math.max(70,ta.scrollHeight+2)+'px'}}
-function edRefresh(){edSum();try{localStorage.setItem(MKEY(),JSON.stringify(EDITS));if(EL)localStorage.setItem(ELKEY(),JSON.stringify(EL))}catch(e){}
-  if(!$('meed'))return;const n=edList().length,l=layDirty();$('me-n').textContent=!n&&!l?'No changes yet':(n?n+' item change'+(n===1?'':'s'):'')+(n&&l?' + ':'')+(l?'till layout':'');$('me-send').disabled=!n&&!l;
-  edDrawList();edDrawGrid()}
+function edRefresh(noGrid){edSum();try{localStorage.setItem(MKEY(),JSON.stringify(EDITS));if(EL)localStorage.setItem(ELKEY(),JSON.stringify(EL));if(ES)localStorage.setItem(SKEY(),JSON.stringify(ES))}catch(e){}
+  if(!$('meed'))return;const c=edList().length+(layDirty()?1:0)+(secDirty()?1:0);$('me-n').textContent=c?c+' change'+(c===1?'':'s'):'No changes yet';$('me-send').disabled=!c;
+  edDrawList();if(!noGrid)edDrawGrid()}
 function edSelect(pi,tile){ESEL=pi;ETILE=tile||null;const p=PRODS()[pi];if(p)EOPEN.add(p.cat||'Other');
   if(!tile&&p){const f=elFind(p.name);if(f){EPG=f.pg;ETILE=f}}else if(tile)EPG=tile.pg;
   edDrawPanel();edRefresh();if(matchMedia('(max-width:900px)').matches&&$('ed-body'))$('ed-body').dataset.show='edit'}
-function elSnap(){EUNDO.push(JSON.stringify(EL));if(EUNDO.length>60)EUNDO.shift()}
+function elSnap(){EUNDO.push(JSON.stringify({l:EL,s:ES}));if(EUNDO.length>60)EUNDO.shift()}
 // the first empty slot on a page; a full page gets another screen (35 slots and the arrow), up to the 216 cells a pack may hold
 function elSlot(pg){let j=pg.cells.indexOf(null);if(j>=0)return j;
   if(pg.cells.length>=216)return -1;
@@ -468,7 +492,15 @@ function edNewTile(pi,pg){const p=PRODS()[pi];let c=pg.c||'#673ab6';
   for(const g of EL)for(const x of g.cells){if(x&&x.t==='i'){const q=PRODS().find(y=>y.name===x.p);if(q&&q.cat===p.cat){c=x.c||c;return{t:'i',p:p.name,n:p.name.toUpperCase().slice(0,80),c}}}}
   return{t:'i',p:p.name,n:p.name.toUpperCase().slice(0,80),c}}
 // drop or tap-to-place: d is {k:'item',pi} or {k:'tile',i}; t is where it lands
-function edDrop(d,t){const pg=elPg(EPG);if(!pg)return;
+// dropping in the online menu: on an item = before it, on a section = at its end, an item dragged out onto the list = taken off
+function edDropStore(d,t){
+  if(t.id==='ed-list'){if(d.k==='sec'){elSnap();ES[d.si].items.splice(d.ii,1);edRefresh();edDrawPanel()}return}
+  const si=+(t.dataset.si!=null?t.dataset.si:t.dataset.sec),dest=ES[si];if(!dest)return;
+  const name=d.k==='item'?PRODS()[d.pi].name:ES[d.si].items[d.ii];let at=t.dataset.ii!=null?+t.dataset.ii:dest.items.length;
+  if(dest.items.includes(name)&&!(d.k==='sec'&&d.si===si))return;
+  elSnap();if(d.k==='sec'){const src=ES[d.si];src.items.splice(d.ii,1);if(src===dest&&d.ii<at)at--}
+  dest.items.splice(Math.min(at,dest.items.length),0,name);ESEL=PRODS().findIndex(p=>p.name===name);edRefresh();edDrawPanel()}
+function edDrop(d,t){if(EVIEW==='store'){edDropStore(d,t);return}const pg=elPg(EPG);if(!pg)return;
   if(t.dataset.pg){const dest=elPg(t.dataset.pg);if(!dest||(d.k==='tile'&&dest.id===pg.id))return;
     elSnap();const j=elSlot(dest);if(j<0){EUNDO.pop();alert(dest.name+' is full. Take something off it first.');return}
     if(d.k==='tile'){dest.cells[j]=pg.cells[d.i];pg.cells[d.i]=null;ETILE=null}else{dest.cells[j]=edNewTile(d.pi,dest);ESEL=d.pi}edRefresh();edDrawPanel();return}
@@ -482,6 +514,12 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-ed-op
   const sh=t.closest('[data-edshow]');if(sh){$('ed-body').dataset.show=sh.dataset.edshow;return}
   const ch=t.closest('[data-cat]');if(ch){const n=ch.dataset.cat;if(EOPEN.has(n))EOPEN.delete(n);else EOPEN.add(n);edDrawList();return}
   if(t.closest('[data-edall]')){const all=[...new Set(PRODS().map(p=>p.cat||'Other'))],b=t.closest('[data-edall]');if(EOPEN.size>=all.length){EOPEN=new Set();b.textContent='Expand all'}else{EOPEN=new Set(all);b.textContent='Collapse all'}edDrawList();return}
+  const vw=t.closest('[data-edview]');if(vw){EVIEW=vw.dataset.edview;edDrawList();edDrawGrid();edDrawPanel();return}
+  const si=t.closest('.ed-si[data-si]');if(si){const n=ES[+si.dataset.si].items[+si.dataset.ii],pi=PRODS().findIndex(p=>p.name===n);if(pi>=0)edSelect(pi);return}
+  if(t.closest('[data-secadd]')){elSnap();ES.push({name:'New section',items:[]});edRefresh();const ins=document.querySelectorAll('#ed-grid [data-secname]'),last=ins[ins.length-1];if(last){last.focus();last.select()}return}
+  const su=t.closest('[data-secup],[data-secdn]');if(su){const i=+(su.dataset.secup!=null?su.dataset.secup:su.dataset.secdn),j=su.dataset.secup!=null?i-1:i+1;if(ES[i]&&ES[j]){elSnap();[ES[i],ES[j]]=[ES[j],ES[i]];edRefresh()}return}
+  const sd=t.closest('[data-secdel]');if(sd){const i=+sd.dataset.secdel;if(ES[i]&&!ES[i].items.length){elSnap();ES.splice(i,1);edRefresh()}return}
+  const shd=t.closest('.ed-sh');if(shd&&!t.closest('input,button')&&ESEL!=null&&EVIEW==='store'){const x=ES[+shd.parentNode.dataset.sec],n=PRODS()[ESEL].name;if(x&&!x.items.includes(n)){elSnap();x.items.push(n);edRefresh();edDrawPanel()}return}
   const it=t.closest('.ed-it[data-pi]');if(it){edSelect(+it.dataset.pi);return}
   const tab=t.closest('.ed-tab[data-pg]');if(tab){EPG=tab.dataset.pg;ETILE=null;edDrawGrid();return}
   const cell=t.closest('.ed-t[data-ci]');if(cell){const pg=elPg(EPG),i=+cell.dataset.ci,c=pg&&pg.cells[i];
@@ -491,22 +529,30 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-ed-op
     if(c.t==='l'&&elPg(c.to)){EPG=c.to;ETILE=null;edDrawGrid();return}
     if(c.t==='b'){const q=elPg(pg.parent);if(q){EPG=q.id;ETILE=null;edDrawGrid()}return}
     if(c.t==='i'){const pi=PRODS().findIndex(p=>p.name===c.p);if(pi>=0)edSelect(pi,{pg:pg.id,i});return}return}
-  if(t.closest('[data-edundo]')){const u=EUNDO.pop();if(u){EL=JSON.parse(u);if(!elPg(EPG))EPG=EL[0].id;ETILE=null;edRefresh();edDrawPanel()}return}
-  if(t.closest('[data-edlayreset]')){if(!confirm('Put the till back how it was before your changes?'))return;elSnap();EL=clone(baseLay());ETILE=null;edRefresh();edDrawPanel();return}
+  if(t.closest('[data-edundo]')){const u=EUNDO.pop();if(u){const x=JSON.parse(u);EL=x.l;ES=x.s;if(!elPg(EPG)&&EL.length)EPG=EL[0].id;ETILE=null;edRefresh();edDrawPanel()}return}
+  if(t.closest('[data-edlayreset]')){if(!confirm(EVIEW==='store'?'Put the online menu back how it was before your changes?':'Put the till back how it was before your changes?'))return;elSnap();if(EVIEW==='store')ES=clone(baseSecs());else{EL=clone(baseLay());ETILE=null}edRefresh();edDrawPanel();return}
+  const sw=t.closest('#ed-panel [data-col]');if(sw&&ETILE){const g=elPg(ETILE.pg),c=g&&g.cells[ETILE.i];if(c&&c.t==='i'){elSnap();c.c=sw.dataset.col;edRefresh();edDrawPanel()}return}
   const f=t.closest('#ed-panel [data-f]');if(f&&ESEL!=null){const p=PRODS()[ESEL];
+    if(f.dataset.f==='offstore'){elSnap();ES.forEach(x=>{x.items=x.items.filter(i=>i!==p.name)});edDrawPanel();edRefresh();return}
+    if(f.dataset.f==='colpage'&&ETILE){const g=elPg(ETILE.pg),c=g&&g.cells[ETILE.i];if(c&&c.t==='i'){elSnap();g.cells.forEach(x=>{if(x&&x.t==='i')x.c=c.c});edRefresh();edDrawPanel()}return}
     if(f.dataset.f==='reset'){delete EDITS[p.name];edDrawPanel();edRefresh()}
     else if(f.dataset.f==='off'&&ETILE){const g=elPg(ETILE.pg);if(g&&g.cells[ETILE.i]&&g.cells[ETILE.i].p===p.name){elSnap();g.cells[ETILE.i]=null;ETILE=null;edDrawPanel();edRefresh()}}}});
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.secname!=null){const x=ES&&ES[+t.dataset.secname];if(x){x.name=t.value;edRefresh(true)}return}
   if(t.id==='me-q'){EQ=t.value.trim();edDrawList();return}
   const f=t.closest&&t.closest('#ed-panel')&&t.dataset.f;if(!f||ESEL==null)return;const p=PRODS()[ESEL],E=EDITS[p.name]||(EDITS[p.name]={});
   if(f==='name'){E.name=t.value;const h=document.querySelector('#ed-panel h3');if(h)h.textContent=edNm(p)}
   else if(f==='desc'){E.desc=t.value;t.style.height='auto';t.style.height=Math.max(70,t.scrollHeight+2)+'px'}
   else if(f==='price')E.price=t.value;else if(f==='size')(E.sizes||(E.sizes={}))[t.dataset.z]=t.value;else return;edRefresh()});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='sell'&&t.closest('#ed-panel')&&ESEL!=null){const p=PRODS()[ESEL];(EDITS[p.name]||(EDITS[p.name]={})).hide=!t.checked;edRefresh()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.f==='colany'&&ETILE){const g=elPg(ETILE.pg),c=g&&g.cells[ETILE.i];if(c&&c.t==='i'){elSnap();c.c=t.value.toLowerCase();edRefresh();edDrawPanel()}return}
+  if(t.dataset&&t.dataset.f==='sell'&&t.closest('#ed-panel')&&ESEL!=null){const p=PRODS()[ESEL];(EDITS[p.name]||(EDITS[p.name]={})).hide=!t.checked;edRefresh()}});
 // dragging (mouse and pen; on a touch screen use tap an item, then tap an empty slot)
-document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;const t=e.target.closest('#meed .ed-t[data-ci]:not(.empty),#meed .ed-it[data-pi]');if(!t)return;
-  EDRAG=t.dataset.pi!=null?{k:'item',pi:+t.dataset.pi,x:e.clientX,y:e.clientY,el:t,moved:false}:{k:'tile',i:+t.dataset.ci,x:e.clientX,y:e.clientY,el:t,moved:false}});
-const edAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||!t.closest)return null;return t.closest('#meed .ed-t[data-ci],#meed .ed-tab[data-pg]')||(EDRAG&&EDRAG.k==='tile'?t.closest('#ed-list'):null)};
+document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;const t=e.target.closest('#meed .ed-t[data-ci]:not(.empty),#meed .ed-it[data-pi],#meed .ed-si[data-si]');if(!t)return;
+  EDRAG=t.dataset.pi!=null?{k:'item',pi:+t.dataset.pi,x:e.clientX,y:e.clientY,el:t,moved:false}:t.dataset.si!=null?{k:'sec',si:+t.dataset.si,ii:+t.dataset.ii,x:e.clientX,y:e.clientY,el:t,moved:false}:{k:'tile',i:+t.dataset.ci,x:e.clientX,y:e.clientY,el:t,moved:false}});
+const edAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||!t.closest)return null;
+  if(EVIEW==='store')return t.closest('#meed .ed-si')||t.closest('#meed .ed-sec')||(EDRAG&&EDRAG.k==='sec'?t.closest('#ed-list'):null);
+  return t.closest('#meed .ed-t[data-ci],#meed .ed-tab[data-pg]')||(EDRAG&&EDRAG.k==='tile'?t.closest('#ed-list'):null)};
 document.addEventListener('pointermove',e=>{if(!EDRAG)return;
   if(!EDRAG.moved){if(Math.hypot(e.clientX-EDRAG.x,e.clientY-EDRAG.y)<8)return;EDRAG.moved=true;document.body.classList.add('ed-dragging');
     const g=EDRAG.g=document.createElement('div');g.className='ed-ghost';const col=EDRAG.el.style.getPropertyValue('--c');if(col)g.style.setProperty('--c',col);
@@ -520,7 +566,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#me-send')){const m=$('me-msg'),name=$('me-name').value.trim(),note=$('me-note').value.trim();m.className='msg';
     if(!name){m.className='msg err';m.textContent='Type your name first.';$('me-name').focus();return}
     const btn=$('me-send');btn.disabled=true;m.textContent='Sending your changes…';
-    try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'menu',name,note,edits:edList(),layout:layDirty()?{pages:EL}:undefined,ver:PORTAL.preview.ver})});
+    try{const j=await api('/revise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({what:'menu',name,note,edits:edList(),layout:layDirty()?{pages:EL}:undefined,secs:secDirty()?ES:undefined,ver:PORTAL.preview.ver})});
       APPROVALS=j.approvals||APPROVALS;MREV=j.revision||MREV;EDSENT=edSig();edSum();NAME=name;try{localStorage.setItem('mh.intake.name',name)}catch(x){}
       m.className='msg ok';m.textContent='Thanks, we have your changes. Your Oolio contact will update your system and let you know.';btn.disabled=false}
     catch(err){m.className='msg err';m.textContent=err.message;btn.disabled=false}}});
