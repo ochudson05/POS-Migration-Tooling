@@ -75,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.7';
+const VERSION = '2026-12-18.8';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -936,13 +936,22 @@ async function intakeStaff(path, req, env, user, q, u) {
   if (path === 'inbox') {
     if (user.tools && !user.tools.includes('setup')) return api({ items: [] });
     // a sign-off on the portal counts as a sending too (approved_at)
-    const rows = (await DB.prepare('SELECT i.token, i.venue, i.venue_name, i.created_by, MAX(COALESCE(i.submitted_at, 0), COALESCE(i.approved_at, 0)) AS sent_at, i.approved_at, i.submits, i.revoked, i.expires, s.seen_at, ' +
+    const rows = (await DB.prepare('SELECT i.token, i.venue, i.venue_name, i.created_by, MAX(COALESCE(i.submitted_at, 0), COALESCE(i.approved_at, 0)) AS sent_at, i.approved_at, i.approvals, i.submits, i.revoked, i.expires, s.seen_at, ' +
       '(SELECT COUNT(*) FROM intake_files f WHERE f.token = i.token) AS files FROM intake i LEFT JOIN intake_seen s ON s.token = i.token AND s.email = ?1 ' +
       'WHERE i.submitted_at > ?2 OR i.approved_at > ?2 ORDER BY sent_at DESC LIMIT 200').bind(user.email, now - INBOX_DAYS * 864e5).all()).results || [];
     // one row per venue: its newest link
     const by = new Map(); rows.forEach(r => { if (!by.has(r.venue)) by.set(r.venue, r); });
-    return api({ now, items: [...by.values()].map(r => ({ token: r.token, venue: r.venue, venueName: r.venue_name || '', createdBy: r.created_by, submittedAt: r.sent_at, signedOff: r.approved_at === r.sent_at,
-      submits: r.submits, files: r.files, live: liveLink(r), seenAt: r.seen_at || null, unseen: !r.seen_at || r.seen_at < r.sent_at })) });
+    // what the latest sending was, so the bell can word it: 'form' (the intake form), 'changes' (the venue sent changes back: the menu
+    // editor, a page plan or KDS routing) or 'signoff' (approved a part, or asked for changes in words); `what` is the part, `summary` the
+    // plain-English line of what changed (the part of the note after the venue's own words)
+    const latest = r => {
+      if (!(r.approved_at && r.approved_at === r.sent_at)) return { kind: 'form', what: '', decision: '', summary: '' };
+      const ap = jsonOr(r.approvals, {}) || {}, h = Array.isArray(ap.history) ? ap.history : [], l = h[h.length - 1];
+      if (!l) return { kind: 'signoff', what: '', decision: '', summary: '' };
+      return { kind: l.rev ? 'changes' : 'signoff', what: String(l.what || ''), decision: String(l.decision || ''), summary: l.rev ? String(l.note || '').split(' — ').pop().slice(0, 200) : '' };
+    };
+    return api({ now, items: [...by.values()].map(r => Object.assign({ token: r.token, venue: r.venue, venueName: r.venue_name || '', createdBy: r.created_by, submittedAt: r.sent_at, signedOff: r.approved_at === r.sent_at,
+      submits: r.submits, files: r.files, live: liveLink(r), seenAt: r.seen_at || null, unseen: !r.seen_at || r.seen_at < r.sent_at }, latest(r))) });
   }
   // this person has looked at the answers ({token}), or at all of them ({all: true}); view-only people can do this too
   if (path === 'seen') {

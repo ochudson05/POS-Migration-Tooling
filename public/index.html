@@ -2893,8 +2893,14 @@ function bell(){let b=g('mh-bell');if(b||!canBell())return b;const acts=document
   acts.insertBefore(b,acts.firstChild);drawBell();return b}
 function unseen(){return INBOX.items.filter(x=>x.unseen)}
 function vname(x){try{const v=window.OolioVenues&&window.OolioVenues.get(x.venue);if(v&&v.name)return v.name}catch(e){}return x.venueName||'A venue'}
+// what a venue's latest sending was (the Worker's inbox says kind: form | changes | signoff, what: the part, decision, summary: what changed)
+const PARTS={menu:'the menu',plan:'the POS page plan',kds:'KDS routing',golive:'go-live'};
+function upd(x){const k=x.kind||'form',part=PARTS[x.what]||'the portal';
+  if(k==='form')return{verb:'sent in their intake form',tag:'Intake form sent in',what:'Intake form',btn:'View answers',form:true};
+  if(k==='changes')return x.what==='menu'?{verb:'sent menu editor changes',tag:'Menu editor changes',what:'Menu editor changes',btn:'See the changes'}:{verb:'sent changes to '+part,tag:'Changes from a venue',what:'Changes to '+part.replace(/^the /,''),btn:'See the changes'};
+  return x.decision==='approve'?{verb:'approved '+part,tag:'Venue sign-off',what:'Approved '+part,btn:'View'}:{verb:'asked for changes to '+part,tag:'Venue sign-off',what:'Asked for changes to '+part,btn:'View'}}
 function drawBell(){const b=g('mh-bell');if(!b)return;const ni=unseen().length,nr=repUnseen().length,n=ni+nr;
-  const say=[ni?ni+' new intake form'+(ni===1?'':'s'):'',nr?nr+' new bug report'+(nr===1?'':'s'):''].filter(Boolean).join(', ');
+  const nf=unseen().filter(x=>upd(x).form).length,no=ni-nf,say=[nf?nf+' new intake form'+(nf===1?'':'s'):'',no?no+' new venue update'+(no===1?'':'s'):'',nr?nr+' new bug report'+(nr===1?'':'s'):''].filter(Boolean).join(', ');
   b.innerHTML=ic('bell')+(n?'<span class="mh-badge">'+(n>9?'9+':n)+'</span>':'');b.classList.toggle('has',!!n);
   b.setAttribute('aria-label',say||'Notifications');b.title=say||'Notifications'}
 function pop(){let d=g('mh-bellpop');if(d)return d;d=document.createElement('div');d.id='mh-bellpop';d.className='mh-pop';d.setAttribute('role','dialog');d.setAttribute('aria-label','Notifications');d.hidden=true;document.body.appendChild(d);
@@ -2916,10 +2922,10 @@ async function repSeen(id){REP.items.forEach(x=>{if(id==null||x.id===id)readR.ad
 function drawPop(){const d=g('mh-bellpop');if(!d||d.hidden)return;
   if(!canInbox()){d.innerHTML=drawRep();return}
   const L=INBOX.items,n=unseen().length;
-  let h=(canRep()?drawRep():'')+'<div class="mh-pop-h"><b>Intake forms sent in</b>'+(n?'<button type="button" class="mh-lnk" data-nb="all">Mark all as read</button>':'')+'</div>';
-  h+=L.length?'<ul class="mh-nl">'+L.slice(0,25).map(x=>'<li><button type="button" data-nb="open" data-v="'+esc(x.venue)+'" class="'+(x.unseen?'new':'')+'">'+ic(x.unseen?'mail':'circle-check')+
-      '<span><b>'+esc(vname(x))+'</b><small>'+(x.unseen?'New · ':'')+'Sent '+esc(ago(x.submittedAt))+(x.files?' · '+x.files+' file'+(x.files===1?'':'s'):'')+(x.submits>1?' · sent '+x.submits+' times':'')+'</small></span></button></li>').join('')+'</ul>'
-    :'<p class="mh-note" style="padding:12px 14px">No intake forms sent in during the last 60 days. When a venue sends theirs, it shows up here.</p>';
+  let h=(canRep()?drawRep():'')+'<div class="mh-pop-h"><b>Intake forms and venue updates</b>'+(n?'<button type="button" class="mh-lnk" data-nb="all">Mark all as read</button>':'')+'</div>';
+  h+=L.length?'<ul class="mh-nl">'+L.slice(0,25).map(x=>'<li><button type="button" data-nb="open" data-v="'+esc(x.venue)+'" title="'+esc(x.summary||'')+'" class="'+(x.unseen?'new':'')+'">'+ic(x.unseen?'mail':'circle-check')+
+      '<span><b>'+esc(vname(x))+'</b><small>'+(x.unseen?'New · ':'')+(upd(x).form?'Sent ':esc(upd(x).what)+' · ')+esc(ago(x.submittedAt))+(upd(x).form&&x.files?' · '+x.files+' file'+(x.files===1?'':'s'):'')+(x.submits>1?' · sent '+x.submits+' times':'')+'</small></span></button></li>').join('')+'</ul>'
+    :'<p class="mh-note" style="padding:12px 14px">Nothing from venues in the last 60 days. When a venue sends its intake form, signs something off or sends changes, it shows up here.</p>';
   if('Notification' in window&&Notification.permission!=='denied')h+='<div class="mh-pop-f">'+(Notification.permission==='granted'?ic('circle-check')+'Desktop alerts are on for this browser.':'<button type="button" class="mh-lnk" data-nb="desk">'+ic('bell')+'Also alert me on this computer</button>')+'</div>';
   d.innerHTML=h}
 function togglePop(force){const d=pop(),b=g('mh-bell'),show=force!=null?force:d.hidden;d.hidden=!show;if(b)b.setAttribute('aria-expanded',String(show));
@@ -2971,9 +2977,9 @@ function notices(){let w=g('mh-notices');if(!w){w=document.createElement('div');
     else if(t.dataset.nn==='rep'){card.remove();const id=+t.dataset.id;if(id){repOpen=id;const x=REP.items.find(y=>y.id===id);if(x&&x.unseen)repSeen(id)}togglePop(true)}else{(card.dataset.ks||'').split('|').forEach(k=>dismissed.add(k));card.remove()}})}return w}
 function notice(list,live){list=list.filter(x=>!dismissed.has(ikey(x)));if(!list.length)return;const w=notices(),one=list.length===1,x=list[0];
   const el=document.createElement('div');el.className='mh-notice'+(live?' live':'');el.dataset.vs=list.map(x=>x.venue).join('|');el.dataset.ks=list.map(ikey).join('|');
-  el.innerHTML='<span class="mh-nic">'+ic('mail')+'</span><div><b>'+(one?esc(vname(x))+(live?' just sent in':' sent in')+' their intake form':list.length+' venues'+(live?' just sent in':' have sent in')+' their intake forms')+'</b>'+
-    '<small>'+(one?'Sent '+esc(ago(x.submittedAt))+(x.files?' with '+x.files+' file'+(x.files===1?'':'s'):''):list.slice(0,3).map(y=>esc(vname(y))).join(', ')+(list.length>3?' and '+(list.length-3)+' more':''))+'</small>'+
-    '<div class="mh-btns">'+(one?'<button type="button" class="mh-btn" data-nn="open" data-v="'+esc(x.venue)+'">View answers</button>':'<button type="button" class="mh-btn" data-nn="list">See them</button>')+'<button type="button" class="mh-btn sec" data-nn="x">Later</button></div></div>'+
+  el.innerHTML='<span class="mh-nic">'+ic('mail')+'</span><div><b>'+(one?esc(vname(x))+' '+(live?'just ':'')+upd(x).verb:list.every(y=>upd(y).form)?list.length+' venues'+(live?' just sent in':' have sent in')+' their intake forms':list.length+' venue updates')+'</b>'+
+    '<small>'+(one?(upd(x).form?'Sent '+esc(ago(x.submittedAt))+(x.files?' with '+x.files+' file'+(x.files===1?'':'s'):''):esc(x.summary||upd(x).what)+' · '+esc(ago(x.submittedAt))):list.slice(0,3).map(y=>esc(vname(y))).join(', ')+(list.length>3?' and '+(list.length-3)+' more':''))+'</small>'+
+    '<div class="mh-btns">'+(one?'<button type="button" class="mh-btn" data-nn="open" data-v="'+esc(x.venue)+'">'+upd(x).btn+'</button>':'<button type="button" class="mh-btn" data-nn="list">See them</button>')+'<button type="button" class="mh-btn sec" data-nn="x">Later</button></div></div>'+
     '<button type="button" class="mh-x" data-nn="x" aria-label="Close">'+ic('x')+'</button>';
   w.prepend(el);while(w.children.length>3)w.lastChild.remove();placeNotices()}
 // just under the top bar (it is taller on small screens)
@@ -2982,7 +2988,7 @@ addEventListener('resize',placeNotices);addEventListener('scroll',placeNotices,{
 function closeNotice(v){const w=g('mh-notices');if(!w)return;[...w.children].forEach(c=>{const vs=(c.dataset.vs||'').split('|');if(!v||vs.includes(v)){if(vs.length<=1||!v)c.remove()}})}
 function askDesk(){try{Notification.requestPermission().then(p=>{drawPop();if(p==='granted')toast('Desktop alerts are on. You’ll get one when a venue sends its form while this page is open.')})}catch(e){}}
 function desk(list){if(!('Notification' in window)||Notification.permission!=='granted')return;
-  list.slice(0,3).forEach(x=>{try{const n=new Notification('Intake form sent in',{body:vname(x)+' just sent in their intake form'+(x.files?' with '+x.files+' file'+(x.files===1?'':'s'):'')+'.',tag:'mh-intake-'+x.token,icon:'/favicon.ico'});
+  list.slice(0,3).forEach(x=>{try{const n=new Notification(upd(x).tag,{body:vname(x)+' just '+upd(x).verb+(upd(x).form&&x.files?' with '+x.files+' file'+(x.files===1?'':'s'):'')+'.',tag:'mh-intake-'+x.token,icon:'/favicon.ico'});
     n.onclick=()=>{try{window.focus()}catch(e){}openIntake(x.venue);n.close()}}catch(e){}})}
 addEventListener('mh:me',()=>{if(canBell()){bell();if(!INBOX.loaded||(canRep()&&!REP.loaded))poll()}else{const b=g('mh-bell');if(b)b.remove()}});
 // the tracker's venue names arrive after the first poll; redraw the names then
