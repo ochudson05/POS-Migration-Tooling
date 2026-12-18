@@ -38,6 +38,9 @@
      MAIL_FROM       text (optional)  sender, default "Menu Hauler <login@menuhauler.com>" (verify the domain in Resend)
      GOOGLE_KEY      secret  Google Maps Platform key (Places API (New))
      RELAY_TOKEN     secret  password for the old relay endpoints
+     PUSH_KEY        secret (optional, 24+ characters)  lets Claude's skills push a venue's preview pack to its customer link
+                     (/api/push/*, Authorization: Bearer <key>). Without it pushing is simply off. Keep the same key in the
+                     MENUHAULER_PUSH_KEY environment variable on the computer that runs the skills.
      FIRECRAWL_KEY   secret  Firecrawl API key (fc-...)
      ABR_GUID        secret  ABN Lookup GUID, shared by the team
      FIRECRAWL_MONTHLY_CAP  text (optional)  Firecrawl credits the site may use per month, default 500
@@ -72,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.1';
+const VERSION = '2026-12-18.2';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -766,7 +769,8 @@ function cleanPreview(p) {
       if (c.t === 'i') return { t: 'i', p: cStr(c.p, 120), n: cStr(c.n, 80), c: cHex(c.c, '#673ab6') };
       return null; }) })) : null;
   const secs = (Array.isArray(p.secs) ? p.secs : []).slice(0, 20).filter(s => s && typeof s === 'object' && cStr(s.name, 80)).map(s => ({ name: cStr(s.name, 80), items: (Array.isArray(s.items) ? s.items : []).slice(0, 300).map(i => cStr(i, 120)).filter(Boolean) }));
-  return { brand, menu: { products, groups }, layout: lay ? { pages: lay } : null, secs };
+  // meta = where the pack came from ('claude' when pushed by the skills); only the team sees it
+  return { brand, menu: { products, groups }, layout: lay ? { pages: lay } : null, secs, meta: { source: cStr(p.meta && p.meta.source, 40), note: cStr(p.meta && p.meta.note, 300) } };
 }
 // the venue's menu edits, rebuilt field by field
 function cleanEdits(a) {
@@ -852,6 +856,52 @@ function cleanKds(K) {
 const linkOf = (u, token) => new URL('/intake/' + token, u).href;
 const liveLink = r => r && !r.revoked && r.expires > Date.now();
 
+// a new link for a venue; any earlier link for it stops working
+async function makeLink(env, venue, name, email, now, u) {
+  const token = b64url(crypto.getRandomValues(new Uint8Array(18)));
+  await env.DB.batch([env.DB.prepare('UPDATE intake SET revoked = 1 WHERE venue = ?1 AND revoked = 0').bind(venue),
+    env.DB.prepare('INSERT INTO intake (token, venue, venue_name, created_by, created_at, expires) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(token, venue, name, email, now, now + INTAKE_DAYS * 864e5),
+    log(env, email, 'admin', 'Made a customer intake link for ' + (name || venue))]);
+  return { ok: true, url: linkOf(u, token), token, expires: now + INTAKE_DAYS * 864e5 };
+}
+/* ---------- pushes from Claude (2026-12-18) ----------
+   The skills build a venue's preview pack (menu, till layout, online sections) and push it here with PUSH_KEY instead of a
+   sign-in, so the Customer links page is pre-filled and nobody has to drop CSVs in. Only these routes, and nothing that
+   reads answers or files: venues (find the venue id by name), status, ensure (a live link, or a new one when there is none:
+   it never replaces a live link), preview, config. Everything is cleaned by the same code as the signed-in routes. */
+const PUSH_USER = { email: 'claude@push.menuhauler', name: 'Claude (push key)', canEdit: true, tools: null, role: 'member' };
+async function sameKey(a, b) {
+  const enc = new TextEncoder(), k = await crypto.subtle.importKey('raw', enc.encode('push-compare'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const x = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(String(a)))), y = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(String(b))));
+  let d = 0; for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i]; return d === 0;
+}
+async function pushApi(route, req, env, u, p) {
+  const key = env.PUSH_KEY || '';
+  if (key.length < 24) return api({ error: 'Pushing from Claude is not set up. Add the PUSH_KEY secret in Cloudflare (at least 24 characters).' }, 503);
+  if (!(await sameKey((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), key))) return api({ error: 'Wrong or missing push key.' }, 401);
+  if (+(req.headers.get('Content-Length') || 0) > 1500000) return api({ error: 'That is too big to push.' }, 413);
+  await intakeTables(env);
+  const now = Date.now();
+  if (route === 'venues') {
+    const needle = (p.get('name') || '').toLowerCase().slice(0, 100);
+    const rows = (await env.DB.prepare("SELECT id, data FROM docs WHERE coll = 'orgs'").all()).results || [];
+    const venues = rows.map(r => { const d = jsonOr(r.data, {}) || {}; return { id: r.id, name: String(d.name || 'Untitled') }; })
+      .filter(v => !needle || v.name.toLowerCase().includes(needle)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 50);
+    return api({ venues });
+  }
+  if (route === 'status') return intakeStaff('status', req, env, PUSH_USER, p, u);
+  if (!['ensure', 'preview', 'config'].includes(route)) return api({ error: 'Unknown address.' }, 404);
+  if (req.method !== 'POST') return api({ error: 'Use POST.' }, 405);
+  if (route === 'ensure') {
+    const b = await req.json().catch(() => ({})), venue = String(b.venue || '').slice(0, 200), name = String(b.venueName || '').slice(0, 200);
+    if (!venue) return api({ error: 'No venue.' }, 400);
+    const r = await env.DB.prepare('SELECT token, expires, revoked FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
+    if (r && liveLink(r)) return api({ ok: true, existing: true, token: r.token, url: linkOf(u, r.token), expires: r.expires });
+    return api(Object.assign(await makeLink(env, venue, name, PUSH_USER.email, now, u), { existing: false }));
+  }
+  return intakeStaff(route, req, env, PUSH_USER, p, u);
+}
+
 // the team's side (signed in)
 async function intakeStaff(path, req, env, user, q, u) {
   await intakeTables(env);
@@ -903,11 +953,7 @@ async function intakeStaff(path, req, env, user, q, u) {
   if (path === 'create') {
     const venue = String(b.venue || '').slice(0, 200), name = String(b.venueName || '').slice(0, 200);
     if (!venue) return api({ error: 'No venue.' }, 400);
-    const token = b64url(crypto.getRandomValues(new Uint8Array(18)));
-    await DB.batch([DB.prepare('UPDATE intake SET revoked = 1 WHERE venue = ?1 AND revoked = 0').bind(venue),
-      DB.prepare('INSERT INTO intake (token, venue, venue_name, created_by, created_at, expires) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(token, venue, name, user.email, now, now + INTAKE_DAYS * 864e5),
-      log(env, user.email, 'admin', 'Made a customer intake link for ' + (name || venue))]);
-    return api({ ok: true, url: linkOf(u, token), token, expires: now + INTAKE_DAYS * 864e5 });
+    return api(await makeLink(env, venue, name, user.email, now, u));
   }
   if (path === 'revoke') {
     await DB.prepare('UPDATE intake SET revoked = 1 WHERE token = ?1').bind(String(b.token || '')).run();
@@ -972,8 +1018,8 @@ async function intakeStaff(path, req, env, user, q, u) {
     if (!venue || !body) return api({ error: 'Build the preview pack first (menu and groups).' }, 400);
     const r = await DB.prepare('SELECT token, portal, revoked, expires FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
     if (!r || !liveLink(r)) return api({ error: 'This venue has no live link. Make one first.' }, 409);
-    const old = jsonOr(r.portal, {}) || {}, was = old.preview || {}, sig = JSON.stringify(body);
-    const p = Object.assign({}, old, { preview: Object.assign({}, body, { ver: was.sig === sig ? (was.ver || 1) : (was.ver || 0) + 1, sig, at: now }) });
+    const old = jsonOr(r.portal, {}) || {}, was = old.preview || {}, { meta, ...core } = body, sig = JSON.stringify(core);
+    const p = Object.assign({}, old, { preview: Object.assign({}, core, { meta: Object.assign({}, meta, { by: user.name || user.email }), ver: was.sig === sig ? (was.ver || 1) : (was.ver || 0) + 1, sig, at: now }) });
     if (!p.at) p.at = now;
     const json = JSON.stringify(p);
     if (json.length > PORTAL_MAX) return api({ error: 'That pack is too big (' + Math.round(json.length / 1000) + ' KB, limit ' + PORTAL_MAX / 1000 + ' KB). Use smaller logo and banner pictures.' }, 413);
@@ -1086,7 +1132,7 @@ async function intakePublic(rest, req, env) {
   if (!action && req.method === 'GET') {
     let data = null; try { data = r.data ? JSON.parse(r.data) : null; } catch (e) { }
     let portal = jsonOr(r.portal, null);
-    if (portal) { delete portal.by; for (const k of SIGNOFFS) if (portal[k]) delete portal[k].sig; if (portal.preview) delete portal.preview.sig; portal = filterPortal(portal); }
+    if (portal) { delete portal.by; for (const k of SIGNOFFS) if (portal[k]) delete portal[k].sig; if (portal.preview) { delete portal.preview.sig; delete portal.preview.meta; } portal = filterPortal(portal); }
     const blocks = portal && Array.isArray(portal.blocks) ? portal.blocks : null, has = id => !blocks || blocks.includes(id);
     // the venue's own newest revision of the page layout, so their edits are still there when they come back
     const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null, krevs = jsonOr(r.kds_revisions, []) || [], mrevs = jsonOr(r.menu_revisions, []) || [];
@@ -1473,6 +1519,9 @@ async function handle(req, env) {
       if (u.pathname.startsWith('/api/public/intake/')) return intakePublic(u.pathname.slice('/api/public/intake/'.length), req, env);
       // the form itself: /intake/<token> is served the page public/intake.html
       if (u.pathname.startsWith('/intake/') && env.ASSETS) return env.ASSETS.fetch(new Request(new URL('/intake', u), req));
+
+      /* ----- pushes from Claude's skills (PUSH_KEY, not a sign-in): the customer link's preview pack and settings ----- */
+      if (u.pathname.startsWith('/api/push/')) return pushApi(u.pathname.slice(10), req, env, u, p);
 
       /* ----- the website's API: signed-in people only ----- */
       if (u.pathname.startsWith('/api/')) {

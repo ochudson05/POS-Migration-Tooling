@@ -221,12 +221,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <p class="muted small" style="margin:0">The till and online store previews, and the menu editor, are drawn from a preview pack. Build it from the venue's Oolio import. Everything stays on the venue's link; nothing is sent to Oolio.</p>
       <div id="lk-pack-s"></div>
       <div class="two">
-        <div class="card" style="border-style:dashed">
-          <h3 style="margin-top:0">Menu</h3>
+        <details class="card" id="lk-csv" style="border-style:dashed">
+          <summary><b>Menu from CSV files</b> <span class="muted small">Optional. Skip this when Claude has already pushed the menu.</span></summary>
           <label class="f">Oolio One import file (CSV)<small class="muted">The "combined" import with products, sizes, prices and descriptions</small><input type="file" id="lk-f-import" accept=".csv,text/csv"></label>
           <label class="f">Modifier groups file (CSV)<small class="muted">Group, modifier, price, required, maximum, linked products</small><input type="file" id="lk-f-groups" accept=".csv,text/csv"></label>
           <label class="f">Till layout (optional)<small class="muted">A layout file from demo-builder. Without one, the till is laid out by category.</small><input type="file" id="lk-f-layout" accept=".json,application/json"></label>
-        </div>
+        </details>
         <div class="card" style="border-style:dashed">
           <h3 style="margin-top:0">Brand</h3>
           <div class="row"><label class="f grow">Venue name<input id="lk-b-name"></label><label class="f grow">Address<input id="lk-b-addr"></label></div>
@@ -329,8 +329,10 @@ function drawBlocks(){const groups=[...new Set(BLOCKS.map(b=>b[3]))];
   $('lk-blocks').innerHTML=groups.map(g=>'<h3>'+esc(g)+'</h3>'+BLOCKS.filter(b=>b[3]===g).map(b=>'<label class="'+(ORDER.includes(b[0])?'on':'')+'"><input type="checkbox" data-b="'+b[0]+'"'+(ORDER.includes(b[0])?' checked':'')+'><div><b>'+esc(b[1])+'</b><span>'+esc(b[2])+'</span></div></label>').join('')).join('');
   const nm=Object.fromEntries(BLOCKS.map(b=>[b[0],b[1]]));
   $('lk-order').innerHTML=ORDER.map((id,i)=>'<li><span>'+esc(nm[id])+'</span><button type="button" class="sec" data-up="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>▲</button><button type="button" class="sec" data-dn="'+i+'" aria-label="Move down"'+(i<ORDER.length-1?'':' disabled')+'>▼</button></li>').join('')||'<li class="muted">Nothing ticked. Tick at least one block.</li>'}
-function drawPack(){const P=(LINK&&LINK.portal)||{},pv=P.preview;
-  $('lk-pack-s').innerHTML=pv?'<p style="margin:0"><span class="chip ok">Preview ready</span> <span class="muted small">'+pv.menu.products.length+' products · '+pv.menu.groups.length+' option groups · '+(pv.layout?pv.layout.pages.length:0)+' till pages · version '+pv.ver+(pv.at?' · '+esc(new Date(pv.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):'')+'</span></p>':'<p style="margin:0"><span class="chip warn">No preview yet</span> <span class="muted small">Build one below to turn on the till, online store and menu editor.</span></p>'}
+function drawPack(){const P=(LINK&&LINK.portal)||{},pv=P.preview,m=(pv&&pv.meta)||{},name=(VEN.find(v=>v.id===V)||{}).name||'this venue';
+  const csv=$('lk-csv');if(csv)csv.open=!pv;
+  $('lk-pack-s').innerHTML=pv?'<p style="margin:0"><span class="chip ok">Preview ready</span> '+(m.source==='claude'?'<span class="chip">Built by Claude</span> ':'')+'<span class="muted small">'+pv.menu.products.length+' products · '+pv.menu.groups.length+' option groups · '+(pv.layout?pv.layout.pages.length:0)+' till pages · version '+pv.ver+(pv.at?' · '+esc(new Date(pv.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})):'')+'</span></p>'+(m.note?'<p class="small muted" style="margin:0">'+esc(m.note)+'</p>':'')+'<p class="small muted" style="margin:0">Nothing more to add. To refresh it, ask Claude to build the demo for '+esc(name)+' again, or use the CSV files below.</p>'
+    :'<p style="margin:0"><span class="chip warn">No preview yet</span></p><p class="small" style="margin:0">Easiest: ask Claude <b>“Build the demo for '+esc(name)+' and push it”</b>. It reads the venue\'s till layout and menu and fills this in for you. Or build it from CSV files below.</p>'}
 function drawRevs(){const L=LINK,P=(L&&L.portal)||{},R=(L&&L.menuRevisions)||[];
   if(!R.length){$('lk-revs').innerHTML='<p class="muted" style="margin:0">Nothing yet. When the venue sends menu changes from the editor, they show here with a before and after, and in the bell.</p>';return}
   const name=(VEN.find(v=>v.id===V)||{}).name||'';
