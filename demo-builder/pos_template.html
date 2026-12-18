@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coolangatta Pizzeria - POS layout preview</title>
+<meta name="claude:search" content="An interactive demo of a pizzeria's point-of-sale order screen laid out like the real till: a status bar, the current order on the left, a six by six grid of coloured item buttons, page tabs down the right and function buttons along the bottom, with a wine sub-page and a second screen of pizzas. Tap items, choose sizes and extras, and pay by card or cash to see a sample receipt and kitchen docket. Dark screen with bright buttons. Also known as a POS demo or till layout.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--primary:#673ab6;--e0:#121212;--e1:#1e1e1e;--e2:#222;--bd:rgba(0,0,0,.04);--tl:#a6a6a6;--t:#e5e5e5}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font:400 14px Inter,sans-serif;color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+#stage{position:absolute;left:0;top:0;width:1280px;height:609px;transform-origin:0 0;background:var(--e0)}
+.a{position:absolute}
+#sb{left:0;top:0;width:1280px;height:25px;background:#000;display:flex;align-items:center;padding:0 8px;gap:16px;font-size:12px;white-space:nowrap}
+#sb i,#sb2 i{font-style:normal;color:var(--tl);font-weight:500;margin-right:4px}
+#sb b,#sb2 b{font-weight:500;color:#fff;font-size:13px}
+#sb .dm,#sb2 .dm{margin-left:auto;color:#ff9800;font-weight:500}
+.box{background:var(--e1);border:.667px solid var(--bd);border-radius:4px}
+#cust{left:6px;top:33px;width:308px;height:44px;display:flex;align-items:center;padding:0 12px;color:var(--tl);font-size:15px;justify-content:space-between}
+#cust span:last-child{color:#4caf50;font-size:24px;line-height:1}
+#seg{left:455px;top:33px;width:370px;height:44px;padding:4px;display:flex;gap:2px;background:var(--e1);border-radius:4px}
+#seg button{flex:1;border-radius:4px;font-size:15px;font-weight:500;color:var(--tl)}
+#seg button.on{background:#fff;color:#000}
+.sq{top:33px;width:44px;height:44px;display:grid;place-items:center}
+#bnew{left:1041px;top:33px;width:101px;height:44px;background:#3e82f0;color:#fff;font-weight:600;font-size:15px}
+#blk{left:1212px;top:33px;width:60px;height:44px;background:#57211d;border-radius:4px;display:grid;place-items:center}
+.dotg{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#4caf50}
+#ot{left:6px;top:91px;width:254px;height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:15px;font-weight:500}
+#ot .n{width:26px;height:26px;border-radius:4px;background:#3e82f0;display:grid;place-items:center;font-size:13px;font-weight:600}
+#ot .cv{margin-left:auto;color:var(--tl)}
+#otp{left:264px;top:91px;width:50px;height:40px;display:grid;place-items:center;color:#3e82f0;font-size:24px}
+#cart{left:6px;top:135px;width:308px;height:356px;background:var(--e1);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+#stage.has #cart{height:300px}#stage.has #tools{top:439px}
+#due{left:6px;top:487px;width:308px;height:50px;background:var(--e1);border-radius:4px;display:none;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;font-weight:500;color:var(--t)}#stage.has #due{display:flex}
+#due span:last-child{font-weight:600}
+#cart .empty{margin:auto;color:var(--tl);font-weight:500;font-size:13px;text-align:center;padding:0 24px}
+#lines{flex:1;overflow:auto}
+#lines{padding:8px 8px 0}
+.line{display:grid;grid-template-columns:30px 1fr auto;align-items:center;min-height:28px;padding:0 10px 0 10px;font-size:13px;font-weight:500;color:var(--t);cursor:pointer;border-radius:4px}
+.line.m{grid-template-columns:1fr auto;padding-left:50px;cursor:default}
+.line.it{background:#222;margin-top:4px}
+.line.it.sel{background:#333}
+#sum{padding:8px 16px 10px;font-size:13px;font-weight:500;color:var(--tl)}
+#sum div{display:flex;justify-content:space-between;line-height:24px}
+#sum div span:last-child{color:var(--t)}
+#tools{left:6px;top:495px;width:308px;height:44px;display:flex;gap:4px}
+#tools button{flex:1;background:var(--e1);border-radius:4px;display:grid;place-items:center;color:var(--tl)}
+#pay,#send{top:543px;width:152px;height:60px;background:var(--e2);border:.667px solid var(--bd);border-radius:4px;color:#808080;font-weight:500;font-size:14px;text-transform:uppercase}
+#pay{left:6px}#send{left:162px}
+#pay.en{background:#4caf50;color:#fff;font-weight:600}#send.en{background:#3e82f0;color:#fff;font-weight:600}
+#tools button.d{color:#f44336}#tools button.g{color:#4caf50}
+#items{left:320px;top:91px;width:788px;height:220px;display:grid;grid-template-columns:repeat(6,128px);grid-template-rows:repeat(6,33px);gap:4px}
+.tile{border:.667px solid var(--bd);border-radius:4px;padding:8px;color:#fff;font-weight:600;font-size:13px;line-height:15px;text-transform:uppercase;text-align:center;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+.tile.lt{color:#222}
+.tile.e{background:var(--e1);cursor:default}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.half button{background:var(--e2);border-radius:4px;color:var(--t);font-size:18px}
+.half button:disabled{background:var(--e0);color:#444;cursor:default}
+#quick{left:320px;top:319px;width:788px;height:132px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,41px);gap:4px}
+#fn{left:320px;top:459px;width:788px;height:144px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:70px 70px;gap:4px}
+.fb{position:relative;background:#000;border:.667px solid #222;border-radius:4px;font-weight:600;font-size:13px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+.fb:before{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:var(--c,transparent)}
+.fb .wd{position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:50%;background:#fff}
+#tb{left:1114px;top:91px;width:160px;display:flex;flex-direction:column;gap:4px}
+#tb button{height:70px;border-radius:4px;padding:10px;color:#fff;font-weight:600;font-size:14px;line-height:20px;text-transform:uppercase;position:relative;border:0}
+#tb button.on:before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:3px;border-radius:2px;background:#fff}
+.wt{background:#fff;color:#000;border:.667px solid var(--bd);border-radius:4px;font-weight:600;font-size:13px;line-height:15px;text-transform:uppercase;text-align:center;display:flex;align-items:center;justify-content:center;padding:6px 14px;position:relative;cursor:pointer;overflow:hidden}
+.wt .dt{position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#000}
+.wt .tri{position:absolute;top:0;right:0;border-style:solid;border-width:0 12px 12px 0;border-color:transparent #3e82f0 transparent transparent}
+.wt.s:after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:#4caf50}
+#crumb{left:320px;top:80px;font-size:11px;color:var(--tl);display:none}
+.mfull{position:absolute;inset:0;display:none;background:rgba(0,0,0,.8);z-index:40}.mfull.on{display:block}
+.mbox{position:absolute;display:flex;background:#1e1e1e;overflow:hidden}
+.mside{width:260px;background:#222;padding:0 20px;display:flex;flex-direction:column;flex:none}
+.mside .tt{display:flex;align-items:center;gap:16px;height:94px;border-bottom:.667px solid #333;color:var(--t);font-weight:500}
+.mside .tt b{font-size:22px;font-weight:400;width:30px;text-align:center;cursor:pointer}
+.mnote{margin:20px 0 20px;height:44px;border:.667px solid #333;border-radius:6px;background:#1e1e1e;color:var(--tl);padding:0 12px;display:flex;align-items:center}
+.mg{background:#333;border-radius:6px;min-height:38px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;color:var(--t);margin-top:8px;font-size:14px}
+.mg svg{flex:none}
+.msel{height:38px;border-radius:4px;margin-top:10px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#222;color:var(--tl);cursor:pointer}
+.msel.on{background:#3e82f0;color:#fff}
+.msub{font-size:13px;color:var(--t);padding:10px 0 0 2px}
+.mtot{margin-top:auto;display:flex;justify-content:space-between;padding:0 0 20px;color:#fff;font-weight:600;font-size:15px}
+.mmain{flex:1;display:flex;flex-direction:column;padding:20px;min-width:0}
+.mban{height:53px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--t);font-weight:500;flex:none}
+.mban.r{background:#57211d}.mban.o{background:#1a281a}
+.mban i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
+.mban.r i{background:#f44336}.mban.o i{background:#4caf50}
+.mban em{font-style:normal;padding:6px 18px;border-radius:4px;color:#fff;font-size:14px}
+.mban.r em{background:#f44336}.mban.o em{background:#4caf50}
+.mopts{flex:1;overflow:auto;margin-top:10px;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:120px;gap:8px;align-content:start}
+.mo{position:relative;background:#1e1e1e;border:.667px solid #333;border-radius:4px;color:var(--t);font-weight:600;font-size:14px;text-transform:uppercase;text-align:center;padding:14px 8px 4px;display:flex;align-items:center;justify-content:center;line-height:17px}
+.mo small{position:absolute;left:8px;top:8px;font-weight:500;font-size:13px;text-transform:none}
+.mo.on{border-color:#4caf50;box-shadow:inset 0 -4px 0 #4caf50}
+.mfoot{display:flex;gap:10px;padding-top:12px;flex:none}
+.mfoot button{height:44px;border-radius:4px;padding:0 24px;font-weight:500;font-size:14px;background:#222;color:var(--t);border:.667px solid var(--bd)}
+.mfoot .sp{flex:1}
+.mfoot .clr{background:#57211d;color:#f44336}.mfoot .nx{background:#16344c;color:#2196f3}.mfoot .ad{background:#4caf50;color:#fff;font-weight:600;min-width:250px}
+.mfoot button:disabled{opacity:.5;cursor:default}.mfoot .ad:disabled{background:#222;color:#808080;opacity:1}
+.lt-d{background:#fff;color:#222;border-radius:4px;width:742px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
+.lt-d .h{height:44px;display:grid;place-items:center;font-weight:500;color:#222;position:relative}.lt-d .h b{position:absolute;left:14px;font-weight:400;font-size:20px;cursor:pointer}
+.lt-d .c{background:#f5f5f5;margin-top:8px;padding:30px;display:flex;gap:8px;justify-content:center}
+.ot{width:130px;height:90px;background:#fafafa;border:.667px solid #eee;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;text-transform:uppercase;color:#222;position:relative}
+.ot:after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:var(--c)}
+#openv{position:absolute;left:0;top:25px;width:1280px;height:584px;background:#121212;display:none;z-index:20}#openv.on{display:block}
+#openv .tbar2{position:absolute;left:0;top:0;width:1280px;height:60px;background:#000}
+#openv .a2{position:absolute}
+#openv .osg{left:455px;top:8px;width:370px;height:44px;background:#1e1e1e;border-radius:4px;padding:4px;display:flex;gap:2px}
+#openv .osg button{flex:1;border-radius:4px;font-size:14px;color:#a6a6a6}#openv .osg button.on{background:#fff;color:#222}
+#openv .ob{height:44px;top:8px;border-radius:4px;background:#1e1e1e;border:.667px solid rgba(0,0,0,.04);display:grid;place-items:center}
+#openv .flt{left:20px;top:80px;width:180px;height:44px;background:#1e1e1e;border:.667px solid #333;border-radius:4px;color:#e5e5e5;font:inherit;font-size:14px;padding:0 10px}
+#openv .srch{left:208px;top:80px;width:1052px;height:44px;background:#1e1e1e;border:.667px solid #333;border-radius:4px;display:flex;align-items:center;padding:0 12px;gap:8px}
+#openv .srch input{flex:1;background:none;border:0;color:#e5e5e5;font:inherit;font-size:14px;outline:none}
+#openv .tbl{left:20px;top:144px;width:1240px}
+.orow{display:grid;grid-template-columns:232px 145px 128px 114px 99px 117px 132px 106px 167px;align-items:center;text-align:center;font-size:14px;color:#e5e5e5;border-radius:4px;min-width:0}
+.orow>*{padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow.h{height:38px;background:#1e1e1e;color:#808080}.orow.h .wrap2{white-space:normal;line-height:19px}
+.orow.r{height:48px;background:#1e1e1e;margin-top:4px;cursor:pointer}.orow.r:hover{background:#262626}
+.otag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;color:#fff}
+.oemp{margin-top:8px;height:156px;background:#1e1e1e;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#a6a6a6;font-size:14px}
+#payv{position:absolute;inset:0;background:#121212;display:none;z-index:30}#payv.on{display:block}
+#payv .tbar{position:absolute;left:0;top:25px;width:1280px;height:60px;background:#000}
+.pbk{position:absolute;left:8px;top:33px;width:44px;height:44px;background:#1e1e1e;border-radius:4px;display:grid;place-items:center}
+.pop{position:absolute;left:455px;top:33px;width:370px;height:44px;background:#121212;border-radius:4px;display:grid;place-items:center;font-weight:500}
+.pcart{position:absolute;left:6px;top:91px;width:308px;height:394px;background:#1e1e1e;border-radius:4px;padding:8px 8px 0;overflow:hidden}
+.ptot{position:absolute;left:6px;top:499px;width:308px;height:104px;background:#1e1e1e;border-radius:4px;padding:14px 16px;font-size:14px;color:var(--tl);font-weight:500}.ptot div{display:flex;justify-content:space-between;line-height:24px}.ptot div span:last-child{color:var(--t)}.ptot .t span{color:#fff!important;font-weight:600;font-size:15px}
+.ppan{position:absolute;left:490px;top:91px;width:620px;height:518px}
+.ppan .hd{height:44px;background:#1e1e1e;border-radius:6px;display:grid;place-items:center;font-weight:500;color:var(--t)}
+.ppan .bd{margin-top:8px;height:466px;background:#1e1e1e;border-radius:6px;padding:40px}
+.ppan .amt{height:80px;background:#121212;border-radius:4px;display:grid;place-items:center;color:#ff9800;font-size:32px;font-weight:600}
+.ppan .sg{margin-top:10px;height:44px;background:#333;border-radius:4px;padding:4px;display:flex}.ppan .sg div{flex:1;display:grid;place-items:center;border-radius:4px;color:var(--tl)}.ppan .sg .on{background:#fff;color:#000;font-weight:500}
+.ppan h5{margin:30px 0 20px;text-align:center;font-weight:500;font-size:14px;color:var(--tl)}
+.ppan .bt{display:flex;gap:8px}.ppan .bt button{width:100px;height:60px;border-radius:4px;color:#fff;font-weight:500;font-size:14px}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+.veil.on{display:flex}
+.dlg{background:var(--e0);color:var(--t);border-radius:4px;width:min(460px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:.667px solid #333;box-shadow:0 0 6px rgba(0,0,0,.15)}
+.dlg>h3{margin:0;padding:18px 20px 8px;font-size:18px;font-weight:600;line-height:26px}
+.dlg>h3 small{display:block;font-weight:500;color:var(--tl);font-size:14px;line-height:20px;margin-top:2px}
+.body{overflow:auto;padding:4px 20px 14px}
+.grp{margin-top:14px}.grp h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.tag{font-size:12px;font-weight:500;color:var(--tl)}.tag.req{color:#ff9800}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:.667px solid #333;background:var(--e1);border-radius:4px;padding:9px 12px;font-weight:500;color:var(--t)}
+.opt.on{background:#fff;color:#000;border-color:#fff}
+.foot{display:flex;gap:8px;padding:12px;border-top:.667px solid #333}
+.btn{flex:1;height:44px;padding:0 14px;border-radius:4px;background:var(--e1);border:.667px solid rgba(255,255,255,.06);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center}
+.btn.pri{background:#3e82f0;border-color:transparent;font-weight:600}
+.btn.grn{background:#4caf50;border-color:transparent;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.receipt{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;background:var(--e1);border:.667px solid #333;padding:12px;border-radius:4px;margin:8px 0}
+.ok{color:#4caf50;font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.keys button{height:44px;border:.667px solid #333;background:var(--e1);border-radius:4px;font-weight:500}
+.sr{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:6px;border:.667px solid #333;border-radius:4px;background:var(--e1);font-weight:500}
+input.qi,input.q{width:100%;height:44px;padding:0 12px;border:.667px solid #333;border-radius:4px;background:var(--e1);color:#fff;font:inherit}
+#toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#2c2b2d;color:#e5e5e5;padding:10px 16px;border-radius:4px;font-weight:500;display:none;z-index:60}
+</style></head><body>
+<div id="stage">
+ <div class="a" id="sb"></div>
+ <button class="a box" id="cust" onclick="toast('Customers are not part of this preview')"><span>Add Customer</span><span>+</span></button>
+ <div class="a box" id="seg"></div>
+ <button class="a box sq" style="left:937px" onclick="srch()" title="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></button>
+ <button class="a box sq" style="left:989px" onclick="toast('Printing is not part of this preview')" title="Print"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button>
+ <button class="a" id="bnew" onclick="newOrder()" style="border-radius:4px">New Order</button>
+ <button class="a box sq" style="left:1150px" onclick="toast('More options are not part of this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e5e5e5"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="dotg"></span></button>
+ <button class="a" id="blk" onclick="toast('The till does not lock in this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+ <button class="a box" id="ot" onclick="otDlg()"></button>
+ <button class="a box" id="otp" onclick="toast('Adding order types is not part of this preview')">+</button>
+ <div class="a" id="cart"><div id="lines"></div><div id="sum"></div></div>
+ <div class="a" id="tools"><button id="tdel" onclick="delSel()" title="Delete line"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button id="tdol" onclick="toast('Discounts are not part of this preview')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.9-1.3-1.4-2.5-1.4-1.4 0-2.4.7-2.4 1.8 0 2.6 5 1.2 5 3.8 0 1.1-1.1 1.9-2.6 1.9-1.3 0-2.3-.6-2.7-1.6M12 6.5v1.3M12 16.2v1.3"/></svg></button><button onclick="toast('Adjustments are not part of this preview')">&plusmn;</button><button onclick="toast('Splitting is not part of this preview')">&harr;</button></div>
+ <div class="a" id="due"><span>Amount Due &nearr;</span><span id="dueV"></span></div>
+ <button class="a" id="pay" onclick="pay()">Pay</button><button class="a" id="send" onclick="sendKitchen()">Send</button>
+ <div class="a" id="items"></div>
+ <div class="a" id="quick"></div>
+ <div class="a" id="fn"></div>
+ <div class="a" id="tb"></div>
+ <div class="mfull" id="mfull"></div>
+ <div id="payv"></div>
+ <div id="openv"></div>
+</div>
+<div class="veil" id="veil"><div class="dlg" id="dlg"></div></div>
+<div id="toast"></div>
+<script>
+const MENU=__MENU__;
+const LAY=__LAYOUT__;
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(2);
+const esc=s=>String(s).replace(/</g,"&lt;");
+const byName={};MENU.products.forEach((p,i)=>byName[p.name]=i);
+const pageById={};LAY.pages.forEach(p=>pageById[p.id]=p);
+const tabs=LAY.pages.filter(p=>!p.parent);
+let page=tabs[0].id,screen=0,sale=[],mode="Dine In",ticket=1,trail=[],selLine=-1,view="Current",qk=null,noteTxt="";
+const MODES=[["Dine In","#2196f3"],["Takeaway","#ff9800"],["Pickup","#673ab6"],["Delivery","#009688"],["Catering","#e91e63"]];
+const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>170};
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/609);const st=$("stage");st.style.transform=`scale(${s})`;st.style.left=((innerWidth-1280*s)/2)+"px";st.style.top=((innerHeight-609*s)/2)+"px"}
+addEventListener("resize",fit);
+function clock(){const d=new Date();return d.toLocaleDateString("en-AU",{weekday:"short",month:"short",day:"numeric"}).replace(",","")+" - "+d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).toUpperCase().replace(/\s+/g," ")}
+const lineTotal=l=>l.q*(l.unit+l.mods.reduce((a,m)=>a+m.p,0));
+const total=()=>sale.reduce((a,l)=>a+lineTotal(l),0);
+function cartHtml(){return sale.map((l,i)=>`<div class="line it ${i===selLine?'sel':''}" onclick="selectLine(${i})"><div>${l.q}</div><div>${esc(l.name)}</div><div>${money(l.q*l.unit)}</div></div>`+(l.size?`<div class="line m"><div>${esc(l.size.toLowerCase())}</div><div></div></div>`:'')+l.mods.map(m=>`<div class="line m"><div>${esc(m.n)}</div><div>${money(m.p*l.q)}</div></div>`).join("")).join("")}
+function render(){
+ $("sb").innerHTML=`<span><i>User</i><b>Demo</b></span><span><i>Device</i><b>Demo till</b></span><span><i>Profile</i><b>Default</b></span><span><i>Menu</i><b>Standard Menu</b></span><span><i>Prices</i><b>Standard</b></span><span><i>Layout</i><b>Default</b></span><span class="dm">Demo only - nothing is sent or charged</span><span><b>${clock()}</b></span>`;
+ $("seg").innerHTML=["Current","Open"].map(v=>`<button class="${v===view?'on':''}" onclick="view='${v}';render()">${v}</button>`).join("");
+ $("ot").innerHTML=`<span class="n">${ticket}</span><span>${mode}</span><span class="cv">&#9662;</span>`;
+ const p=pageById[page],root=p.parent?pageById[p.parent]:p,ns=Math.max(1,Math.ceil(p.cells.length/36));
+ $("tb").innerHTML=tabs.map(t=>`<button class="${t.id===root.id?'on':''}" style="background:${t.c}${light(t.c)?';color:#222':''}" onclick="go('${t.id}')">${t.name}</button>`).join("");
+ let h="";
+ for(let i=0;i<36;i++){
+  const c=p.cells[screen*36+i];
+  if(i===35&&(ns>1||(c&&c.t==="a")||!c)){h+=`<div class="half"><button ${screen<=0?'disabled':''} onclick="screen--;render()">&#8249;</button><button ${screen>=ns-1?'disabled':''} onclick="screen++;render()">&#8250;</button></div>`;continue}
+  if(!c||c.t==="a")h+='<div class="tile e"></div>';
+  else if(c.t==="b")h+=`<button class="tile" style="background:#222" onclick="back()">&larr;</button>`;
+  else if(c.t==="l")h+=`<button class="tile ${light(c.c)?'lt':''}" style="background:${c.c}" onclick="go('${c.to}',true)">${c.n}</button>`;
+  else h+=`<button class="tile ${light(c.c)?'lt':''}" style="background:${c.c}" onclick="pick(${byName[c.p]})">${c.n}</button>`;
+ }
+ $("items").innerHTML=h;
+ quick();
+ const F=[["Open Table","#2196f3",0],["Void","#f44336",0],["Discounts","",1],["Add Note","#2196f3",0],["Surcharges","",1],["Card Pay","#4caf50",0],["Cash Pay","#4caf50",0],["Exact Cash","#4caf50",0],["Print Options","",1]];
+ $("fn").innerHTML=F.map(f=>`<button class="fb" style="${f[1]?'--c:'+f[1]:''}" onclick="fnBtn('${f[0]}')">${f[0]}${f[2]?'<span class="wd"></span>':''}</button>`).join("")+`<div class="half"><button disabled>&#8249;</button><button>&#8250;</button></div>`;
+ const t=total(),has=sale.length>0;
+ $("stage").classList.toggle("has",has);
+ $("lines").innerHTML=has?cartHtml():"";
+ $("cart").querySelector(".empty")?.remove();
+ if(!has)$("cart").insertAdjacentHTML("afterbegin",'<div class="empty">No items have been added to this cart yet.</div>');
+ $("sum").innerHTML=has?`<div><span>Sub Total</span><span>${money(t)}</span></div><div><span>GST</span><span>${money(t/11)}</span></div><div><span>Total</span><span>${money(t)}</span></div>`:"";
+ $("dueV").textContent=money(t);
+ $("tdel").classList.toggle("d",has);$("tdol").classList.toggle("g",has);
+ $("pay").classList.toggle("en",has);$("send").classList.toggle("en",has);
+ drawOpen();
+}
+function quick(){
+ let cells=[];
+ if(qk&&sale[qk.line]){
+  const L=sale[qk.line],P=MENU.products[L.prod];
+  if(qk.mode==="groups")cells=P.mg.map(gi=>`<button class="wt" onclick="qk.mode='mods';qk.g=${gi};render()">${esc(MENU.groups[gi].name)}<span class="dt"></span></button>`);
+  else if(qk.mode==="mods"){const G=MENU.groups[qk.g];cells=[`<button class="wt" onclick="qk={mode:'groups',line:qk.line};render()">&larr;</button>`].concat(G.mods.map((m,k)=>{const on=L.mods.some(x=>x.g===qk.g&&x.k===k);return `<button class="wt ${on?'s':''}" onclick="togMod(${k})">${esc(m.n)}</button>`}))}
+ }else if(qk&&qk.mode==="sizes"){const P=MENU.products[qk.p];cells=P.sizes.map((z,k)=>`<button class="wt" onclick="startItem(${qk.p},${k})">${esc(z.n)}<span class="tri"></span></button>`)}
+ $("quick").innerHTML=cells.slice(0,15).join("")+'<div class="tile e"></div>'.repeat(Math.max(0,15-cells.length));
+}
+function selectLine(i){selLine=i;qk={mode:"groups",line:i};render()}
+function go(id,sub){if(sub)trail.push(page);else trail=[];page=id;screen=0;render()}
+function back(){page=trail.pop()||tabs[0].id;screen=0;render()}
+function newOrder(){view="Current";sale=[];selLine=-1;qk=null;ticket++;noteTxt="";render()}
+function delSel(){if(selLine>=0)sale.splice(selLine,1);else sale.pop();selLine=-1;qk=null;render()}
+function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>e.style.display="none",2200)}
+function otDlg(){$("mfull").innerHTML=`<div class="lt-d"><div class="h"><b onclick="hideM()">&times;</b>Change order type</div><div class="c">${MODES.map(m=>`<button class="ot" style="--c:${m[1]}" onclick="mode='${m[0]}';hideM();render()">${m[0]}</button>`).join("")}</div></div>`;$("mfull").classList.add("on")}
+function hideM(){$("mfull").classList.remove("on");$("mfull").innerHTML=""}
+function fnBtn(n){
+ if(n==="Void"){if(sale.length){sale=[];selLine=-1;qk=null;render();toast("Order voided")}else toast("Nothing to void")}
+ else if(n==="Card Pay"){if(sale.length)done("Card",total(),total());else toast("Add items first")}
+ else if(n==="Cash Pay"){if(sale.length)showPay();else toast("Add items first")}
+ else if(n==="Exact Cash"){if(sale.length)done("Cash",total(),total());else toast("Add items first")}
+ else if(n==="Add Note")note();else toast(n+" is not part of this preview")}
+function note(){show(`<h3>Add note</h3><div class="body"><input class="qi" id="nt" placeholder="Note for the kitchen" value="${esc(noteTxt)}"></div><div class="foot"><button class="btn" onclick="hide()">Cancel</button><button class="btn pri" onclick="noteTxt=$('nt').value;hide();toast('Note added')">Save</button></div>`)}
+function srch(){show(`<h3>Search</h3><div class="body"><input class="qi" id="q" placeholder="Search the menu" oninput="doS(this.value)"><div id="sr"></div></div><div class="foot"><button class="btn" onclick="hide()">Close</button></div>`);$("q").focus()}
+function doS(v){v=v.trim().toLowerCase();$("sr").innerHTML=v?MENU.products.map((p,i)=>[p,i]).filter(([p])=>p.name.toLowerCase().includes(v)).slice(0,10).map(([p,i])=>`<button class="sr" onclick="hide();pick(${i})">${esc(p.name)}</button>`).join(""):""}
+function show(h){$("dlg").innerHTML=h;$("veil").classList.add("on")}
+function hide(){$("veil").classList.remove("on")}
+/* ---- adding items: sizes, required choices (full-screen), then optional groups as white tiles ---- */
+function pick(i){const p=MENU.products[i];if(p.sizes.length){qk={mode:"sizes",p:i};render();return}startItem(i,null)}
+function startItem(i,k){
+ const p=MENU.products[i],size=k===null?null:p.sizes[k],base=size?size.p:p.price;
+ const req=p.mg.filter(gi=>MENU.groups[gi].req);
+ if(req.length){openModal(i,size,base);return}
+ addLine(i,size?size.n:null,base,[]);
+}
+function addLine(i,sizeName,unit,mods){
+ const p=MENU.products[i];
+ let idx=-1;if(!mods.length)idx=sale.findIndex(l=>l.prod===i&&l.size===sizeName&&!l.mods.length);
+ if(idx>=0)sale[idx].q++;else{sale.push({prod:i,name:p.name,size:sizeName,unit,mods,q:1});idx=sale.length-1}
+ selLine=idx;qk=p.mg.length?{mode:"groups",line:idx}:null;render()}
+function togMod(k){
+ const L=sale[qk.line],G=MENU.groups[qk.g],m=G.mods[k];
+ const at=L.mods.findIndex(x=>x.g===qk.g&&x.k===k);
+ if(at>=0)L.mods.splice(at,1);
+ else{if(G.max===1)L.mods=L.mods.filter(x=>x.g!==qk.g);if(!G.max||L.mods.filter(x=>x.g===qk.g).length<G.max)L.mods.push({g:qk.g,k,n:m.n,p:m.p})}
+ render()}
+let M=null;
+function openModal(i,size,base){const p=MENU.products[i];M={i,size,base,sel:{},cur:p.mg[0]};drawModal();$("mfull").classList.add("on")}
+const mGroups=()=>MENU.products[M.i].mg;
+const mCount=gi=>(M.sel[gi]||[]).length;
+const mMet=gi=>!MENU.groups[gi].req||mCount(gi)>=Math.max(1,MENU.groups[gi].max?1:1);
+const mAllMet=()=>mGroups().every(mMet);
+function mTotal(){let t=M.base;mGroups().forEach(gi=>(M.sel[gi]||[]).forEach(k=>t+=MENU.groups[gi].mods[k].p));return t}
+function drawModal(){
+ const p=MENU.products[M.i],gs=mGroups(),G=MENU.groups[M.cur];
+ const side=gs.map(gi=>{const g=MENU.groups[gi],met=mMet(gi),n=mCount(gi);
+  const ic=!met?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f44336" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>':`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${n?'#4caf50':'#3e82f0'}" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>`;
+  const chosen=(M.sel[gi]||[]).map(k=>g.mods[k].n).join(", ");
+  return `<div class="mg">${esc(g.name)}${ic}</div>`+(gi===M.cur?`<div class="msel on">Select...<span>&rsaquo;</span></div>`:`<div class="msel" onclick="M.cur=${gi};drawModal()">Select...<span>&rsaquo;</span></div>`)+(chosen?`<div class="msub">${esc(chosen)}</div>`:'')}).join("");
+ const max=G.max||0,n=mCount(M.cur),req=G.req;
+ const opts=G.mods.map((m,k)=>`<button class="mo ${(M.sel[M.cur]||[]).includes(k)?'on':''}" onclick="mTog(${k})">${m.p?`<small>+${money(m.p)}</small>`:''}${esc(m.n)}</button>`).join("");
+ const last=gs.indexOf(M.cur)===gs.length-1;
+ $("mfull").innerHTML=`<div class="mbox" style="left:17px;top:17px;width:1247px;height:576px;border-radius:4px"><div class="mside"><div class="tt"><b onclick="closeModal()">&times;</b>${esc(p.name)}${M.size?'-'+esc(M.size.n):''}</div><div class="mnote">Add Note...</div>${side}<div class="mtot"><span>Total:</span><span>${money(mTotal())}</span></div></div><div class="mmain"><div class="mban ${req?'r':'o'}"><span><i></i>${esc(G.name)} (Select ${max||'any'})${req?'':' &ndash; Optional'}</span><em>${n} of ${max||n||0}</em></div><div class="mopts">${opts}</div><div class="mfoot"><button onclick="closeModal()">Dismiss</button><span class="sp"></span><button class="clr" onclick="M.sel[M.cur]=[];drawModal()">Clear Selection</button><button class="nx" ${last?'disabled':''} onclick="mNext()">Next Group</button><button class="ad" ${mAllMet()?'':'disabled'} onclick="mAdd()">Add to Cart</button></div></div></div>`}
+function mTog(k){const G=MENU.groups[M.cur];let a=M.sel[M.cur]||(M.sel[M.cur]=[]);
+ if(a.includes(k))a.splice(a.indexOf(k),1);else{if(G.max===1)a.length=0;if(!G.max||a.length<G.max)a.push(k)}
+ if(G.max===1&&a.length){const gs=mGroups(),nx=gs[gs.indexOf(M.cur)+1];if(nx!==undefined)M.cur=nx}
+ drawModal()}
+function mNext(){const gs=mGroups(),nx=gs[gs.indexOf(M.cur)+1];if(nx!==undefined)M.cur=nx;drawModal()}
+function closeModal(){M=null;hideM()}
+function mAdd(){if(!mAllMet())return;const mods=[];mGroups().forEach(gi=>(M.sel[gi]||[]).forEach(k=>mods.push({g:gi,k,n:MENU.groups[gi].mods[k].n,p:MENU.groups[gi].mods[k].p})));const i=M.i,sz=M.size?M.size.n:null,b=M.base;M=null;hideM();addLine(i,sz,b,mods)}
+function sendKitchen(){if(!sale.length)return;const rec={ticket,no:orderNo(ticket),placed:tm(),due:"ASAP",user:"Demo",name:"",notes:noteTxt,last:"Sent",amount:total(),mode,lines:JSON.parse(JSON.stringify(sale))};const at=openOrders.findIndex(o=>o.ticket===ticket);if(at>=0){rec.placed=openOrders[at].placed;openOrders[at]=rec}else openOrders.push(rec);toast("Sent to the kitchen (demo). It now shows under Open.")}
+/* ---- payment screen ---- */
+function pay(){if(!sale.length){toast("Add items first");return}showPay()}
+function showPay(){
+ const t=total(),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+ const ups=[...new Set([t,Math.ceil(t/10)*10,Math.ceil(t/10)*10+10,Math.ceil(t/50)*50,Math.ceil(t/50)*50+50,100].filter(x=>x>=t))].slice(0,4);
+ $("payv").innerHTML=`<div id="sb2" class="a" style="left:0;top:0;width:1280px;height:25px;background:#000;display:flex;align-items:center;padding:0 8px;gap:16px;font-size:12px;white-space:nowrap">${$("sb").innerHTML}</div><div class="tbar"></div><button class="pbk" onclick="hidePay()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="pop">Order SP-1-${ticket}-${ymd}</div>
+ <div class="pcart"><div class="line"><div></div><div style="color:var(--tl)">&nbsp;</div><div></div></div>${cartHtml()}</div>
+ <div class="ptot"><div><span>Sub Total</span><span>${money(t)}</span></div><div><span>GST</span><span>${money(t/11)}</span></div><div class="t"><span>Total</span><span>${money(t)}</span></div></div>
+ <div class="ppan"><div class="hd">Set Payment Amount</div><div class="bd"><div class="amt">${money(t)}</div><div class="sg"><div class="on">Pay In Full</div><div onclick="toast('Split payments are not part of this preview')">Split Payments</div></div><h5>Cash Options</h5><div class="bt">${ups.map(u=>`<button style="background:#4caf50" onclick="done('Cash',${t},${u})">${money(u)}</button>`).join("")}<button style="background:#4caf50" onclick="toast('Other amounts are not part of this preview')">Other</button></div><h5>Other Options</h5><div class="bt"><button style="background:#2196f3" onclick="done('Card',${t},${t})">Card</button></div></div></div>`;
+ $("payv").classList.add("on")}
+function hidePay(){$("payv").classList.remove("on")}
+function done(type,t,given){
+ hidePay();openOrders=openOrders.filter(o=>o.ticket!==ticket);
+ const pad=(a,b)=>a+" ".repeat(Math.max(1,36-a.length-b.length))+b;
+ let r=pad("Ticket #"+ticket,mode)+"\n"+"-".repeat(36)+"\n";
+ sale.forEach(l=>{r+=pad(l.q+" x "+l.name+(l.size?" ("+l.size+")":""),money(l.q*l.unit))+"\n";l.mods.forEach(m=>r+="    + "+m.n+(m.p?"  "+money(m.p*l.q):"")+"\n")});
+ r+="-".repeat(36)+"\n"+pad("Total",money(t))+"\n"+pad("incl. GST",money(t/11))+"\n"+pad(type,money(given))+"\n";
+ if(type==="Cash"&&given>t)r+=pad("Change",money(given-t))+"\n";
+ const k=sale.map(l=>l.q+" x "+l.name+(l.size?" ("+l.size+")":"")+l.mods.map(m=>"\n    + "+m.n).join("")).join("\n")+(noteTxt?"\nNOTE: "+noteTxt:"");
+ show(`<h3><span class="ok">Paid - ${type}</span><small>This is what the receipt and kitchen docket would look like</small></h3><div class="body"><b>Receipt</b><div class="receipt">${esc(r)}</div><b>Kitchen docket (${mode})</b><div class="receipt">${esc("Ticket #"+ticket+" - "+mode+"\n"+"-".repeat(36)+"\n"+k)}</div></div><div class="foot"><button class="btn pri" onclick="newOrder();hide()">New order</button></div>`)}
+
+/* ---- Open orders screen ---- */
+let openOrders=[],oFilter="All Order Types",oQuery="";
+const tm=()=>new Date().toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).toUpperCase();
+function orderNo(t){const d=new Date();return "SP-1-"+t+"-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
+function drawOpen(){
+ const el=$("openv");el.classList.toggle("on",view==="Open");if(view!=="Open"){el.innerHTML="";return}
+ const rows=openOrders.filter(o=>(oFilter==="All Order Types"||o.mode===oFilter)&&(!oQuery||(o.no+" "+o.notes+" "+o.name).toLowerCase().includes(oQuery.toLowerCase())));
+ const col=n=>(MODES.find(m=>m[0]===n)||[0,"#2196f3"])[1];
+ el.innerHTML=`<div class="tbar2"></div>
+ <button class="a2 ob" style="left:8px;width:44px" onclick="view='Current';render()" title="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+ <div class="a2 osg"><button onclick="view='Current';render()">Current</button><button class="on">Open</button></div>
+ <button class="a2" style="left:1041px;top:8px;width:101px;height:44px;background:#3e82f0;border-radius:4px;font-weight:600;font-size:15px" onclick="view='Current';newOrder()">New Order</button>
+ <button class="a2 ob" style="left:1150px;width:44px" onclick="toast('More options are not part of this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e5e5e5"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="dotg"></span></button>
+ <button class="a2" style="left:1212px;top:8px;width:60px;height:44px;background:#57211d;border-radius:4px;display:grid;place-items:center" onclick="toast('The till does not lock in this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+ <select class="a2 flt" onchange="oFilter=this.value;drawOpen()">${["All Order Types"].concat(MODES.map(m=>m[0])).map(n=>`<option ${n===oFilter?'selected':''}>${n}</option>`).join("")}</select>
+ <div class="a2 srch"><input id="oq" placeholder="Search orders by order no, customer or notes..." value="${esc(oQuery)}" oninput="oQuery=this.value;drawOpen();const i=$('oq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a6a6a6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></div>
+ <div class="a2 tbl"><div class="orow h"><div>Placed At</div><div>Due At</div><div>Order No.</div><div>User</div><div class="wrap2">Order Name</div><div>Notes</div><div>Last Action</div><div>Amount</div><div></div></div>`+
+ (rows.length?rows.map((o,i)=>`<div class="orow r" onclick="loadOrder(${openOrders.indexOf(o)})"><div>${o.placed}</div><div>${o.due}</div><div>${o.no}</div><div>${o.user}</div><div>${esc(o.name)||"-"}</div><div>${esc(o.notes)||"-"}</div><div>${o.last}</div><div>${money(o.amount)}</div><div><span class="otag" style="background:${col(o.mode)}">${o.mode}</span></div></div>`).join(""):`<div class="oemp"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#3e82f0" stroke-width="1.4"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span>No open orders found.</span></div>`)+`</div>`;
+}
+function loadOrder(i){const o=openOrders[i];if(!o)return;sale=JSON.parse(JSON.stringify(o.lines));ticket=o.ticket;mode=o.mode;noteTxt=o.notes||"";view="Current";selLine=-1;qk=null;render()}
+fit();render();setInterval(render,60000);
+</script></body></html>
