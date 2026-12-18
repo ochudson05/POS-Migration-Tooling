@@ -75,7 +75,7 @@ const FIELDS = [
   'servesVegetarianFood', 'outdoorSeating', 'liveMusic', 'goodForGroups', 'menuForChildren', 'allowsDogs',
 ].map(f => 'places.' + f).join(',');
 // bump on every change, so /ping shows which version Cloudflare is running
-const VERSION = '2026-12-18.2';
+const VERSION = '2026-12-18.3';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const HEAD = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const API_HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -1033,6 +1033,7 @@ async function intakeStaff(path, req, env, user, q, u) {
     if (!r) return api({ error: 'No link for this venue.' }, 409);
     const revs = jsonOr(r.menu_revisions, []) || [], rev = revs[at], p = jsonOr(r.portal, null);
     if (!rev) return api({ error: 'That change is no longer there.' }, 404);
+    if (rev.dismissed) return api({ error: 'That change was dismissed. Restore it first if you want to apply it.' }, 409);
     if (!p || !p.preview) return api({ error: 'There is no preview pack to change.' }, 409);
     applyEditsTo(p.preview, rev.edits || []);
     p.preview.ver = (p.preview.ver || 1) + 1; p.preview.at = now; p.preview.sig = JSON.stringify(p.preview.menu);
@@ -1041,6 +1042,21 @@ async function intakeStaff(path, req, env, user, q, u) {
     revs[at] = Object.assign({}, rev, { applied: now, appliedBy: user.name || user.email });
     await DB.batch([DB.prepare('UPDATE intake SET portal = ?2, menu_revisions = ?3 WHERE token = ?1').bind(r.token, json, JSON.stringify(revs)), log(env, user.email, 'admin', 'Applied a menu change from the venue to the preview for ' + venue)]);
     return api({ ok: true, ver: p.preview.ver });
+  }
+  // the team sets aside one of the venue's menu revisions (a test, a mistake): {venue, index, undo?}. It is kept as a record, marked
+  // dismissed, so it stops showing as new, the venue's editor stops restoring it, and it can no longer be applied. When it is the
+  // revision behind the menu's "asked for changes", that sign-off goes back to waiting (the history keeps the entry).
+  if (path === 'dismiss-edits') {
+    const venue = String(b.venue || '').slice(0, 200), at = Math.round(+b.index);
+    const r = await DB.prepare('SELECT token, approvals, menu_revisions FROM intake WHERE venue = ?1 ORDER BY created_at DESC LIMIT 1').bind(venue).first();
+    if (!r) return api({ error: 'No link for this venue.' }, 409);
+    const revs = jsonOr(r.menu_revisions, []) || [], rev = revs[at], ap = jsonOr(r.approvals, {}) || {};
+    if (!rev) return api({ error: 'That change is no longer there.' }, 404);
+    if (b.undo) { delete rev.dismissed; delete rev.dismissedBy; }
+    else { rev.dismissed = now; rev.dismissedBy = user.name || user.email; if (ap.menu && ap.menu.rev && ap.menu.at === rev.at) delete ap.menu; }
+    await DB.batch([DB.prepare('UPDATE intake SET approvals = ?2, menu_revisions = ?3 WHERE token = ?1').bind(r.token, JSON.stringify(ap), JSON.stringify(revs)),
+      log(env, user.email, 'admin', (b.undo ? 'Restored' : 'Dismissed') + ' a menu change from the venue for ' + venue)]);
+    return api({ ok: true, dismissed: !b.undo });
   }
   // publish what the venue sees on its portal: {token, portal: {stage, stages, golive, training, progress, menu, plan, contact}}
   if (path === 'publish') {
@@ -1136,7 +1152,7 @@ async function intakePublic(rest, req, env) {
     const blocks = portal && Array.isArray(portal.blocks) ? portal.blocks : null, has = id => !blocks || blocks.includes(id);
     // the venue's own newest revision of the page layout, so their edits are still there when they come back
     const revs = jsonOr(r.revisions, []) || [], last = revs[revs.length - 1] || null, krevs = jsonOr(r.kds_revisions, []) || [], mrevs = jsonOr(r.menu_revisions, []) || [];
-    return api({ kdsRevision: has('kds') ? krevs[krevs.length - 1] || null : null, menuRevision: has('editor') ? mrevs[mrevs.length - 1] || null : null, venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
+    return api({ kdsRevision: has('kds') ? krevs[krevs.length - 1] || null : null, menuRevision: has('editor') ? mrevs.filter(x => !x.dismissed).slice(-1)[0] || null : null, venue: r.venue_name || '', expires: r.expires, submittedAt: r.submitted_at, data, files: await filesOf(env, token), limits: { file: FILE_MAX, total: TOKEN_MAX_BYTES, files: TOKEN_MAX_FILES },
       portal, approvals: jsonOr(r.approvals, {}), revision: has('layout') ? last : null, guides: has('guides') ? await guidesForVenue(env, r.venue) : [] });
   }
   // a picture in one of the guides this venue can see (Guides tab, "Venues can see this")
