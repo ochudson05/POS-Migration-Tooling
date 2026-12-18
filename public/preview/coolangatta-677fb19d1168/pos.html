@@ -105,6 +105,22 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .lt-d .c{background:#f5f5f5;margin-top:8px;padding:30px;display:flex;gap:8px;justify-content:center}
 .ot{width:130px;height:90px;background:#fafafa;border:.667px solid #eee;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;text-transform:uppercase;color:#222;position:relative}
 .ot:after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;border-radius:4px;background:var(--c)}
+#openv{position:absolute;left:0;top:25px;width:1280px;height:584px;background:#121212;display:none;z-index:20}#openv.on{display:block}
+#openv .tbar2{position:absolute;left:0;top:0;width:1280px;height:60px;background:#000}
+#openv .a2{position:absolute}
+#openv .osg{left:455px;top:8px;width:370px;height:44px;background:#1e1e1e;border-radius:4px;padding:4px;display:flex;gap:2px}
+#openv .osg button{flex:1;border-radius:4px;font-size:14px;color:#a6a6a6}#openv .osg button.on{background:#fff;color:#222}
+#openv .ob{height:44px;top:8px;border-radius:4px;background:#1e1e1e;border:.667px solid rgba(0,0,0,.04);display:grid;place-items:center}
+#openv .flt{left:20px;top:80px;width:180px;height:44px;background:#1e1e1e;border:.667px solid #333;border-radius:4px;color:#e5e5e5;font:inherit;font-size:14px;padding:0 10px}
+#openv .srch{left:208px;top:80px;width:1052px;height:44px;background:#1e1e1e;border:.667px solid #333;border-radius:4px;display:flex;align-items:center;padding:0 12px;gap:8px}
+#openv .srch input{flex:1;background:none;border:0;color:#e5e5e5;font:inherit;font-size:14px;outline:none}
+#openv .tbl{left:20px;top:144px;width:1240px}
+.orow{display:grid;grid-template-columns:232px 145px 128px 114px 99px 117px 132px 106px 167px;align-items:center;text-align:center;font-size:14px;color:#e5e5e5;border-radius:4px;min-width:0}
+.orow>*{padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow.h{height:38px;background:#1e1e1e;color:#808080}.orow.h .wrap2{white-space:normal;line-height:19px}
+.orow.r{height:48px;background:#1e1e1e;margin-top:4px;cursor:pointer}.orow.r:hover{background:#262626}
+.otag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;color:#fff}
+.oemp{margin-top:8px;height:156px;background:#1e1e1e;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#a6a6a6;font-size:14px}
 #payv{position:absolute;inset:0;background:#121212;display:none;z-index:30}#payv.on{display:block}
 #payv .tbar{position:absolute;left:0;top:25px;width:1280px;height:60px;background:#000}
 .pbk{position:absolute;left:8px;top:33px;width:44px;height:44px;background:#1e1e1e;border-radius:4px;display:grid;place-items:center}
@@ -163,6 +179,7 @@ input.qi,input.q{width:100%;height:44px;padding:0 12px;border:.667px solid #333;
  <div class="a" id="tb"></div>
  <div class="mfull" id="mfull"></div>
  <div id="payv"></div>
+ <div id="openv"></div>
 </div>
 <div class="veil" id="veil"><div class="dlg" id="dlg"></div></div>
 <div id="toast"></div>
@@ -212,6 +229,7 @@ function render(){
  $("dueV").textContent=money(t);
  $("tdel").classList.toggle("d",has);$("tdol").classList.toggle("g",has);
  $("pay").classList.toggle("en",has);$("send").classList.toggle("en",has);
+ drawOpen();
 }
 function quick(){
  let cells=[];
@@ -225,7 +243,7 @@ function quick(){
 function selectLine(i){selLine=i;qk={mode:"groups",line:i};render()}
 function go(id,sub){if(sub)trail.push(page);else trail=[];page=id;screen=0;render()}
 function back(){page=trail.pop()||tabs[0].id;screen=0;render()}
-function newOrder(){sale=[];selLine=-1;qk=null;ticket++;noteTxt="";render()}
+function newOrder(){view="Current";sale=[];selLine=-1;qk=null;ticket++;noteTxt="";render()}
 function delSel(){if(selLine>=0)sale.splice(selLine,1);else sale.pop();selLine=-1;qk=null;render()}
 function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>e.style.display="none",2200)}
 function otDlg(){$("mfull").innerHTML=`<div class="lt-d"><div class="h"><b onclick="hideM()">&times;</b>Change order type</div><div class="c">${MODES.map(m=>`<button class="ot" style="--c:${m[1]}" onclick="mode='${m[0]}';hideM();render()">${m[0]}</button>`).join("")}</div></div>`;$("mfull").classList.add("on")}
@@ -284,7 +302,7 @@ function mTog(k){const G=MENU.groups[M.cur];let a=M.sel[M.cur]||(M.sel[M.cur]=[]
 function mNext(){const gs=mGroups(),nx=gs[gs.indexOf(M.cur)+1];if(nx!==undefined)M.cur=nx;drawModal()}
 function closeModal(){M=null;hideM()}
 function mAdd(){if(!mAllMet())return;const mods=[];mGroups().forEach(gi=>(M.sel[gi]||[]).forEach(k=>mods.push({g:gi,k,n:MENU.groups[gi].mods[k].n,p:MENU.groups[gi].mods[k].p})));const i=M.i,sz=M.size?M.size.n:null,b=M.base;M=null;hideM();addLine(i,sz,b,mods)}
-function sendKitchen(){if(!sale.length)return;toast("Sent to the kitchen (demo)")}
+function sendKitchen(){if(!sale.length)return;const rec={ticket,no:orderNo(ticket),placed:tm(),due:"ASAP",user:"Demo",name:"",notes:noteTxt,last:"Sent",amount:total(),mode,lines:JSON.parse(JSON.stringify(sale))};const at=openOrders.findIndex(o=>o.ticket===ticket);if(at>=0){rec.placed=openOrders[at].placed;openOrders[at]=rec}else openOrders.push(rec);toast("Sent to the kitchen (demo). It now shows under Open.")}
 /* ---- payment screen ---- */
 function pay(){if(!sale.length){toast("Add items first");return}showPay()}
 function showPay(){
@@ -297,7 +315,7 @@ function showPay(){
  $("payv").classList.add("on")}
 function hidePay(){$("payv").classList.remove("on")}
 function done(type,t,given){
- hidePay();
+ hidePay();openOrders=openOrders.filter(o=>o.ticket!==ticket);
  const pad=(a,b)=>a+" ".repeat(Math.max(1,36-a.length-b.length))+b;
  let r=pad("Ticket #"+ticket,mode)+"\n"+"-".repeat(36)+"\n";
  sale.forEach(l=>{r+=pad(l.q+" x "+l.name+(l.size?" ("+l.size+")":""),money(l.q*l.unit))+"\n";l.mods.forEach(m=>r+="    + "+m.n+(m.p?"  "+money(m.p*l.q):"")+"\n")});
@@ -305,5 +323,26 @@ function done(type,t,given){
  if(type==="Cash"&&given>t)r+=pad("Change",money(given-t))+"\n";
  const k=sale.map(l=>l.q+" x "+l.name+(l.size?" ("+l.size+")":"")+l.mods.map(m=>"\n    + "+m.n).join("")).join("\n")+(noteTxt?"\nNOTE: "+noteTxt:"");
  show(`<h3><span class="ok">Paid - ${type}</span><small>This is what the receipt and kitchen docket would look like</small></h3><div class="body"><b>Receipt</b><div class="receipt">${esc(r)}</div><b>Kitchen docket (${mode})</b><div class="receipt">${esc("Ticket #"+ticket+" - "+mode+"\n"+"-".repeat(36)+"\n"+k)}</div></div><div class="foot"><button class="btn pri" onclick="newOrder();hide()">New order</button></div>`)}
+
+/* ---- Open orders screen ---- */
+let openOrders=[],oFilter="All Order Types",oQuery="";
+const tm=()=>new Date().toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).toUpperCase();
+function orderNo(t){const d=new Date();return "SP-1-"+t+"-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
+function drawOpen(){
+ const el=$("openv");el.classList.toggle("on",view==="Open");if(view!=="Open"){el.innerHTML="";return}
+ const rows=openOrders.filter(o=>(oFilter==="All Order Types"||o.mode===oFilter)&&(!oQuery||(o.no+" "+o.notes+" "+o.name).toLowerCase().includes(oQuery.toLowerCase())));
+ const col=n=>(MODES.find(m=>m[0]===n)||[0,"#2196f3"])[1];
+ el.innerHTML=`<div class="tbar2"></div>
+ <button class="a2 ob" style="left:8px;width:44px" onclick="view='Current';render()" title="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+ <div class="a2 osg"><button onclick="view='Current';render()">Current</button><button class="on">Open</button></div>
+ <button class="a2" style="left:1041px;top:8px;width:101px;height:44px;background:#3e82f0;border-radius:4px;font-weight:600;font-size:15px" onclick="view='Current';newOrder()">New Order</button>
+ <button class="a2 ob" style="left:1150px;width:44px" onclick="toast('More options are not part of this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e5e5e5"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="dotg"></span></button>
+ <button class="a2" style="left:1212px;top:8px;width:60px;height:44px;background:#57211d;border-radius:4px;display:grid;place-items:center" onclick="toast('The till does not lock in this preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+ <select class="a2 flt" onchange="oFilter=this.value;drawOpen()">${["All Order Types"].concat(MODES.map(m=>m[0])).map(n=>`<option ${n===oFilter?'selected':''}>${n}</option>`).join("")}</select>
+ <div class="a2 srch"><input id="oq" placeholder="Search orders by order no, customer or notes..." value="${esc(oQuery)}" oninput="oQuery=this.value;drawOpen();const i=$('oq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a6a6a6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></div>
+ <div class="a2 tbl"><div class="orow h"><div>Placed At</div><div>Due At</div><div>Order No.</div><div>User</div><div class="wrap2">Order Name</div><div>Notes</div><div>Last Action</div><div>Amount</div><div></div></div>`+
+ (rows.length?rows.map((o,i)=>`<div class="orow r" onclick="loadOrder(${openOrders.indexOf(o)})"><div>${o.placed}</div><div>${o.due}</div><div>${o.no}</div><div>${o.user}</div><div>${esc(o.name)||"-"}</div><div>${esc(o.notes)||"-"}</div><div>${o.last}</div><div>${money(o.amount)}</div><div><span class="otag" style="background:${col(o.mode)}">${o.mode}</span></div></div>`).join(""):`<div class="oemp"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#3e82f0" stroke-width="1.4"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span>No open orders found.</span></div>`)+`</div>`;
+}
+function loadOrder(i){const o=openOrders[i];if(!o)return;sale=JSON.parse(JSON.stringify(o.lines));ticket=o.ticket;mode=o.mode;noteTxt=o.notes||"";view="Current";selLine=-1;qk=null;render()}
 fit();render();setInterval(render,60000);
 </script></body></html>
