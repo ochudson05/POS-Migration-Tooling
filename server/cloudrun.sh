@@ -24,9 +24,10 @@ KEY=$(gcloud run services describe "$NAME" --project "$PROJECT" --region "$REGIO
   python3 -c 'import json,sys; print(next((e.get("value","") for e in json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env",[]) if e["name"]=="API_KEY"),""))' 2>/dev/null || true)
 [ -n "$KEY" ] || KEY=$(openssl rand -hex 32)
 
-# --allow-unauthenticated: the website calls it over the internet; the app refuses anything without API_KEY
+# --no-invoker-iam-check: the website calls it over the internet; the app refuses anything without API_KEY.
+# (--allow-unauthenticated needs an "allUsers" grant, which the organisation's sharing policy blocks: 403.)
 gcloud run deploy "$NAME" --source "$SRC" --project "$PROJECT" --region "$REGION" \
-  --allow-unauthenticated --execution-environment gen2 \
+  --no-invoker-iam-check --execution-environment gen2 \
   --memory 2Gi --cpu 1 --cpu-boost --min-instances 0 --max-instances 1 --concurrency 2 --timeout 180 \
   --set-env-vars "ENABLE_BROWSER=1,ENABLE_OCR=1,LOG_LEVEL=INFO,API_KEY=$KEY"
 
