@@ -26,6 +26,18 @@ browser ──> menuhauler.com (Worker) ──key──> Cloudflare Tunnel ─�
 The website works exactly as before without this server. Each part switches on only when `SERVER_URL` and
 `SERVER_KEY` are set on the Worker.
 
+## Cloud Run instead of a VM
+
+The scraper and OCR can run on Google Cloud Run, which scales to zero and fits the free tier at light use. No VM,
+tunnel, gateway or Cloud NAT. The local model (Ollama) isn't available this way.
+
+1. Open Cloud Shell (console.cloud.google.com, the `>_` button) and upload `cloudrun-upload.zip` (`cloudrun.sh` plus
+   `menu-scraper/`).
+2. `unzip -o cloudrun-upload.zip -d mh && bash mh/cloudrun.sh`
+3. Set the printed `SERVER_URL` and `SERVER_KEY` on the Worker. To go back to the VM, restore the old two values.
+
+Run step 2 again to update it. The rest of this file is the VM setup.
+
 ## Set it up (Google Cloud)
 
 ### 1. Make the VM (console.cloud.google.com)

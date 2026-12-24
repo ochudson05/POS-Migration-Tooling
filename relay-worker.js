@@ -1456,7 +1456,8 @@ const OCR_MAX = 12e6;
 async function server(path, req, env) {
   if (!serverOn(env)) return api({ error: 'The Menu Hauler server isn’t set up on the website.', code: 'server_not_connected' }, 503);
   if (req.method !== 'POST') return api({ error: 'Use POST.' }, 405);
-  const base = env.SERVER_URL.replace(/\/+$/, ''), key = { 'X-MH-Key': env.SERVER_KEY };
+  // X-MH-Key is checked by the VM's gateway, X-API-Key by the scraper itself when it runs on Cloud Run
+  const base = env.SERVER_URL.replace(/\/+$/, ''), key = { 'X-MH-Key': env.SERVER_KEY, 'X-API-Key': env.SERVER_KEY };
   let r;
   try {
     if (path === 'scrape') {
