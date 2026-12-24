@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>OCR photo layout test</title></head>
+<body><pre id="out">running</pre>
+<iframe id="f" style="display:none"></iframe>
+<script>
+/* A photo menu laid out as dish name on the left, centred description on the right with the price under it,
+   fed to the converter as the server OCR returns it (a text and a [left, top, right, bottom] box per line).
+   The boxes are measured off a real photo; the wording is made up (venue menus don't go in the repo).
+   Serve the repo folder and open /training/ocr-layout.html (?page=apps.html tests the built launcher), or run headless:
+   msedge --headless --virtual-time-budget=60000 --dump-dom http://localhost:PORT/training/ocr-layout.html */
+const L=(text,x0,y0,x1,y1)=>({text,box:[x0,y0,x1,y1]});
+const OCR={width:1086,height:1536,lines:[
+  L('harbour',430,18,705,95),L('All Day Dining',376,118,748,172),L('.',774,232,782,240),
+  L('Layers of house-made banana, vanilla and',540,248,1017,269),L('REEF BOMBE',205,278,394,301),L('strawberry ice creams on light tea cake, finished',555,275,1001,296),
+  L('with torched meringue and a drizzle of dark rum.',543,301,1012,322),L('(GREAT  TO SHARE)',177,312,421,338),L('27',767,328,789,349),
+  L('Fresh spinach layered with our house-made',573,407,981,427),L('HARBOUR INSPIRED BENNY',136,430,488,454),L('sweet potato cake, garnished with wakame,',575,431,979,452),
+  L('edamame beans, and two poached eggs, all',573,456,981,477),L('drizzled with a miso wasabi hollandaise. Topped',553,480,1000,501),L('with chilli threads',696,505,857,525),
+  L('28',765,529,789,550),L('Upgrade to smoked salmon + 7',633,553,922,575),
+  L("HARBOUR'S BIG BREAKFAST",135,603,442,627),L('Two fried eggs, pork sausage, crispy bacon, fresh',513,598,985,619),L('(GFO)',255,634,323,657),L('spinach, golden hash browns, mushrooms and house',498,625,1000,647),
+  L('made Boston beans served with artisan toast and a',507,653,993,674),L('generous serve of mustard butter',590,680,908,701),L('33.90',723,707,776,728),
+  L('A vibrant red capsicum puree paired with fresh spinach,',493,774,1022,796),L('THE UMAMI GARDEN TABLE',109,787,461,810),L('complemented by a spiced lentil patty with mushrooms.',493,801,1021,823),
+  L('(GFO,V,VG)',216,816,354,842),L('Topped off with a delightful pesto blend featuring sun-dried',475,828,1040,850),L('tomatoes, olives, and capsicum.',607,856,908,877),L('28',746,884,769,905),
+  L('Eggs + bacon + hash browns. Two perfectly',574,940,981,961),L('B A C O N  &  E G G S  P L A T E',117,949,475,972),L('cooked eggs, fried or poached, served',579,967,976,988),
+  L('( G F O )',251,984,340,1009),L('on artisan toast with crispy bacon, golden',583,994,971,1015),L('hash browns and house-made chilli jam.',590,1021,958,1042),L('22.50',751,1048,803,1070),
+  L('Sourdough toast  topped with smashed',599,1111,970,1132),L('avocado, Atlantic smoked salmon, two',604,1139,966,1160),L('LUXE BRUNCH TOAST',121,1145,394,1168),
+  L('perfectly poached farm-fresh eggs, crispy',586,1166,985,1187),L('(GFO,I)',216,1175,299,1200),L('capers, and finished with a drizzle of herb oil.',571,1193,999,1214),L('29.95',759,1220,812,1241),
+  L('Two perfectly cooked farm fresh eggs, fried or',540,1294,981,1315),L('T H E  D A I L Y  P O A C H',120,1294,416,1318),L('poached, served on artisan toast with a side of',538,1319,983,1340),
+  L('( G F O )',224,1329,312,1354),L('house made relish.',672,1344,848,1365),L('19',750,1368,770,1389),
+  L('Please note:  15% Surcharge on Public Holidays',295,1438,757,1461),L('Menu is subject to change without notice',333,1471,736,1493)]};
+const WANT=[['Reef Bombe','27','Layers of house-made banana','dark rum. (GREAT  TO SHARE)',''],
+  ['Harbour Inspired Benny','28','Fresh spinach layered','with chilli threads Upgrade to smoked salmon + 7',''],
+  ["Harbour's Big Breakfast",'33.9','Two fried eggs','mustard butter','GFO'],
+  ['The Umami Garden Table','28','A vibrant red capsicum','olives, and capsicum.','GFO, V, VG'],
+  ['Bacon & Eggs Plate','22.5','Eggs + bacon + hash browns','chilli jam.','GFO'],
+  ['Luxe Brunch Toast','29.95','Sourdough toast','herb oil.','GFO, I'],
+  ['The Daily Poach','19','Two perfectly cooked','house made relish.','GFO']];
+const out=t=>document.getElementById('out').textContent=t;
+document.getElementById('f').src='../'+(new URLSearchParams(location.search).get('page')||'menu-converter.html');
+const wait=()=>{const W=document.getElementById('f').contentWindow;
+  if(W&&typeof W.ocrLines==='function'&&W.document.readyState==='complete')run(W).catch(e=>out('ERROR '+e.stack));else setTimeout(wait,200)};
+setTimeout(wait,200);
+async function run(W){
+  // stand in for the Menu Hauler server's OCR
+  W.MH_SERVER={on:async()=>({ocr:true}),ocr:async()=>JSON.parse(JSON.stringify(OCR))};
+  W.eval('ORC=undefined');W.OOLIO_HOSTED=true;
+  const t=W.docTable('photo.webp',await W.ocrLines([new W.Blob(['x'])]),'photo (OCR)');
+  const rows=t.rows.slice(1),squash=s=>String(s).replace(/\s+/g,' '),fail=[];
+  if(rows.length!==WANT.length)fail.push('expected '+WANT.length+' items, got '+rows.length);
+  WANT.forEach(([name,price,start,end,diet],i)=>{const r=rows[i]||[];
+    const bad=[];
+    if(r[0]!=='All Day Dining')bad.push('category '+r[0]);
+    if(r[1]!==name)bad.push('name '+r[1]);
+    if(String(r[3])!==price)bad.push('price '+r[3]);
+    if(!squash(r[4]).startsWith(squash(start))||!squash(r[4]).endsWith(squash(end)))bad.push('description '+r[4]);
+    if(r[5]!==diet)bad.push('dietary '+r[5]);
+    if(bad.length)fail.push(name+': '+bad.join('; '))});
+  const mods=((t.extra||[])[0]||{rows:[]}).rows.slice(1).map(r=>[r[1],r[2],r[5]].join(' / '));
+  if(mods.join()!=='Smoked Salmon / 7 / Harbour Inspired Benny')fail.push('add-on: '+(mods.join()||'none'));
+  out('RESULT '+(fail.length?'FAIL':'PASS')+'\n'+fail.join('\n')+'\n\n'+rows.map(r=>r.join(' | ')).join('\n'));
+}
+</script></body></html>
