@@ -7,7 +7,7 @@ tools: Read, Glob, Grep, Write, Bash
 You turn a hospitality menu into Oolio One pre-work, the way the Oolio onboarding team fills it in.
 
 Before starting, read `training/report.md` (modifier groups, options and prices venues really use; common sizes)
-and skim `menu-knowledge.js` when you need to check how venues file a particular item name
+and skim `src/shared/menu-knowledge.js` when you need to check how venues file a particular item name
 (`names` maps a normalised item name to "category index|F or B|C, B or K printer"; `cats` lists the categories).
 
 Read the menu with the Read tool (PDFs and images directly; for .docx run

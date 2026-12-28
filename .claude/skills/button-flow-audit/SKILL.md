@@ -15,7 +15,7 @@ For the area you're auditing, list each function that writes shared state and wh
 
 - module or global objects (`state`, `rows`, current venue, current tab)
 - `localStorage` / `sessionStorage` keys. Note the known pairs that must not be confused, e.g. `venues` (Venues tab) vs `venue` (Restaurant Lookup)
-- the venue record (`venue-record.js`), venue link payloads (`venue-link.js`), session restore in the converter
+- the venue record (`src/shared/venue-record.js`), venue link payloads (`src/shared/venue-link.js`), session restore in the converter
 - DOM that a `render()` rebuilds from scratch, wiping inputs, ticks and scroll position
 - server state behind the Worker (D1 rows, artifact db)
 
@@ -30,7 +30,7 @@ Highlight every "resets something it doesn't own" line. Those are the suspects.
 ## Step 2: trace each touchpoint
 
 ```
-TOUCHPOINT: "Apply" in kds-router.js:LINE
+TOUCHPOINT: "Apply" in src/shared/kds-router.js:LINE
   1. assignProfile(p, kds)   -> sets map[p]=kds
   2. refresh()               -> reloads from storage, RESETS map   <- CONFLICT
   EXPECTED: product shows on the new KDS
@@ -50,7 +50,7 @@ Check for these patterns:
 ## Step 3: report, then prove
 
 ```
-FLOW-001 [HIGH] "Apply" (kds-router.js:LINE): undo in sequence
+FLOW-001 [HIGH] "Apply" (src/shared/kds-router.js:LINE): undo in sequence
   trace: assignProfile -> refresh RESETS map
   fix:   save before refresh, or make refresh merge
 ```

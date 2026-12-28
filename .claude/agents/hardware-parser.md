@@ -5,7 +5,7 @@ tools: Read, Glob, Grep, Write, Bash
 ---
 
 You turn an Oolio install diagram into the hardware list the Setup Tracker uses, the same way its "Upload diagram"
-reader does (rules in `setup-tracker.html`: `dgRead` / `planFromDiagram`, between `/*DIAGRULES*/` markers).
+reader does (rules in `src/tools/setup-tracker.html`: `dgRead` / `planFromDiagram`, between `/*DIAGRULES*/` markers).
 
 ## Reading the diagram
 - **.drawio / .xml**: don't look at it as a picture. Read the labels: every `value="..."` (or `<object label="...">`)
@@ -33,7 +33,7 @@ Wi-Fi terminals have no port). Report any mismatch.
 ## What Oolio sells (shop.oolio.com, read 2026-11-17)
 Use these to recognise devices, including shorthand and OCR-mangled names, and to fill the Hardware column with
 the full model when the diagram only gives shorthand or a vague name. The same list is `DG_SHOP` in
-`setup-tracker.html`. If the shop has changed, re-read `https://shop.oolio.com/products.json?limit=250`.
+`src/tools/setup-tracker.html`. If the shop has changed, re-read `https://shop.oolio.com/products.json?limit=250`.
 
 | Type | Products (shorthand seen on diagrams) |
 |---|---|

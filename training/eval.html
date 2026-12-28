@@ -8,7 +8,7 @@
    msedge --headless --virtual-time-budget=60000 --dump-dom http://localhost:PORT/training/eval.html */
 const SPIRITS=['Vodka','Gin','Rum','Whisky','Bourbon','Tequila','Brandy & Cognac','Liqueurs','Aperitifs'];
 const fam=c=>SPIRITS.includes(c)?'Spirits':c;
-document.getElementById('f').src='../'+(new URLSearchParams(location.search).get('page')||'menu-converter.html');
+document.getElementById('f').src='../'+(new URLSearchParams(location.search).get('page')||'src/tools/menu-converter.html');
 const out=t=>document.getElementById('out').textContent=t;
 const wait=()=>{const W=document.getElementById('f').contentWindow;if(W&&typeof W.highCat==='function'&&W.document.readyState==='complete')run(W).catch(e=>out('ERROR '+e.stack));else setTimeout(wait,200)};
 setTimeout(wait,200);

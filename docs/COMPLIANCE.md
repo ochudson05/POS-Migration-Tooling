@@ -1,10 +1,10 @@
 # Website legal and compliance: status
 
 How Menu Hauler (the website at menuhauler.com and the claude.ai copy) covers each item on the
-*Website Legal and Compliance Checklist* (11 Nov 2026). The public pages are in `legal.html`. The business details are in
-`BUSINESS` in `build_apps.py`. Run `python build_apps.py` after changing either.
+*Website Legal and Compliance Checklist* (11 Nov 2026). The public pages are in `src/pages/legal.html`. The business details are in
+`BUSINESS` in `scripts/build_apps.py`. Run `python scripts/build_apps.py` after changing either.
 
-What the site is matters here: an internal tool for approved staff, behind its own email-code sign-in (`/login`, in `relay-worker.js`). It's free, so there
+What the site is matters here: an internal tool for approved staff, behind its own email-code sign-in (`/login`, in `worker/relay-worker.js`). It's free, so there
 are no sales, payments, subscriptions, deliveries, marketing, public user content or social features. Many items below are
 "not applicable" for that reason. **If any of that changes, look at those items again.**
 
@@ -22,7 +22,7 @@ A lawyer should review the final set before you rely on it. The checklist says t
 6. **Trade mark.** The site was renamed "Menu Hauler" on 11 Nov 2026. Search ATMOSS (IP Australia) for "Menu Hauler" before
    using it widely. The tools still mention "Oolio" and "Oolio One" only to describe the products they work with.
 7. **Yearly review** (each November): delete venues no longer being set up (the Privacy Policy promises this),
-   check this file, update `updated` in `BUSINESS`, and renew `Expires` in security.txt (it's written by `build_apps.py`).
+   check this file, update `updated` in `BUSINESS`, and renew `Expires` in security.txt (it's written by `scripts/build_apps.py`).
 
 ## Checklist
 
@@ -30,7 +30,7 @@ A lawyer should review the final set before you rely on it. The checklist says t
 |---|---|---|
 | **Legal pages** | | |
 | Privacy Policy (APP 1 and 5) | Done | `#privacy`, `/legal/#privacy` |
-| Collection notice at every form | Done: sign-in page, venue form, Restaurant Lookup and file upload | `venue-link.js`, `restaurant-lookup.html`, `menu-converter.html` |
+| Collection notice at every form | Done: sign-in page, venue form, Restaurant Lookup and file upload | `src/shared/venue-link.js`, `src/tools/restaurant-lookup.html`, `src/tools/menu-converter.html` |
 | Terms of Use | Done | `#terms` |
 | Acceptable Use Policy (accounts exist) | Done | `#use` |
 | Cookie notice / consent banner | Done. Only a strictly necessary sign-in cookie and local storage, so no banner is needed | `#cookies` |
@@ -54,7 +54,7 @@ A lawyer should review the final set before you rely on it. The checklist says t
 | **Privacy and data** | | |
 | Consent/notice at collection; marketing opt-in | Notices added; no marketing | |
 | Data breach response plan (NDB) | Done | below |
-| HTTPS, hashed passwords, access control, encryption at rest | HTTPS (Cloudflare certificates for menuhauler.com); no passwords (one-time codes); every page and /api call checks the session (codes and session tokens are stored only as HMAC hashes); D1 is encrypted at rest by Cloudflare | `relay-worker.js` |
+| HTTPS, hashed passwords, access control, encryption at rest | HTTPS (Cloudflare certificates for menuhauler.com); no passwords (one-time codes); every page and /api call checks the session (codes and session tokens are stored only as HMAC hashes); D1 is encrypted at rest by Cloudflare | `worker/relay-worker.js` |
 | Overseas disclosure list | Done (table of every service and its country) | `#privacy` |
 | Retention and deletion schedule | Done | `#privacy`, below |
 | Access and correction (response time) | 30 days | `#privacy` |

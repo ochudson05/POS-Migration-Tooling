@@ -1,6 +1,6 @@
 ---
 name: change-impact
-description: Before a change that crosses files, list everything it can break, with evidence from real code references (grep), not guesses. That covers which pages include a shared file, built outputs, storage keys, Worker routes, D1 tables, venue links and hosted vs local copies. After the change, compare the actual diff with that list. Use before renaming or reshaping a shared function, storage key, CSV column, venue record field, Worker endpoint or D1 table, before touching build_apps.py or hosted.js, or when asked "what will this break?".
+description: Before a change that crosses files, list everything it can break, with evidence from real code references (grep), not guesses. That covers which pages include a shared file, built outputs, storage keys, Worker routes, D1 tables, venue links and hosted vs local copies. After the change, compare the actual diff with that list. Use before renaming or reshaping a shared function, storage key, CSV column, venue record field, Worker endpoint or D1 table, before touching scripts/build_apps.py or src/shared/hosted.js, or when asked "what will this break?".
 ---
 
 # Change impact
@@ -11,7 +11,7 @@ Distilled from ECC `change-impact`, fitted to this repo. Read-only until the lis
 
 Use `Grep` across `*.html`, `*.js`, `*.py` (and `server/`, `guide-recorder/`, `menu-scraper/` when relevant). Write `unverified` against anything you couldn't prove. Don't infer from file names.
 
-1. **Code**: who calls it? Shared files are inlined into the launcher by `build_apps.py`: `menu-knowledge.js`, `venue-link.js`, `venue-search.js`, `venue-record.js`, `kds-router.js`, `guide-import.js`, `hypercare.js`, `team-views.js`, `global-search.js`, `shell.js`, `theme-boot.js`, `hosted.js`. A change there affects every tab. `kg-steps.js` is **generated** from `setup-tracker.html`.
+1. **Code**: who calls it? Shared files are inlined into the launcher by `scripts/build_apps.py`: `src/shared/menu-knowledge.js`, `src/shared/venue-link.js`, `src/shared/venue-search.js`, `src/shared/venue-record.js`, `src/shared/kds-router.js`, `src/shared/guide-import.js`, `src/shared/hypercare.js`, `src/shared/team-views.js`, `src/shared/global-search.js`, `src/shared/shell.js`, `src/shared/theme-boot.js`, `src/shared/hosted.js`. A change there affects every tab. `worker/kg-steps.js` is **generated** from `src/tools/setup-tracker.html`.
 2. **Built outputs**: `apps.html`, `public/index.html`, `public/admin.html`, `public/planner.html`, `public/intake.html`, `public/knowledge.html`, `public/login.html`, `public/legal/`. Also any claude.ai artifact copies (tool map, menu converter, setup tracker). Do they need rebuilding or republishing?
 3. **Stored data**: `localStorage` keys, the session restore format, venue records, venue link payloads, D1 tables, the artifact db. Will data saved yesterday still load? If not, you need a migration or a fallback read of the old shape.
 4. **Interfaces**: CSV/xlsx columns (Oolio import, price lists, Setup Tracker hardware CSV), Worker routes and JSON shapes, the server kit's endpoints, the Guide Recorder export format. Who reads them? Oolio's importer, other tabs, the vault sync task.

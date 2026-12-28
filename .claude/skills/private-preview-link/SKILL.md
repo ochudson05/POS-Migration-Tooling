@@ -5,9 +5,9 @@ description: Put a customer-facing page on the Menu Hauler site at a private, ha
 
 # Private preview link
 
-**Since 2026-12-18 prefer Customer links (`/links`):** a venue's normal link (`/intake/<token>`) can now show the till and online-store previews and a menu editor, chosen per venue by the team, with nothing the team did not tick sent to the browser (`filterPortal` in `relay-worker.js`). The previews are the generic kit pages `public/kit/pos.html` and `public/kit/store.html` (source `kit/`), which read the venue's saved pack from the public link API (`?t=<token>`), so no per-venue files are needed. Use the `/preview/<folder>` route below only for a one-off static page.
+**Since 2026-12-18 prefer Customer links (`/links`):** a venue's normal link (`/intake/<token>`) can now show the till and online-store previews and a menu editor, chosen per venue by the team, with nothing the team did not tick sent to the browser (`filterPortal` in `worker/relay-worker.js`). The previews are the generic kit pages `public/kit/pos.html` and `public/kit/store.html` (source `kit/`), which read the venue's saved pack from the public link API (`?t=<token>`), so no per-venue files are needed. Use the `/preview/<folder>` route below only for a one-off static page.
 
-How the static route works (already built in `relay-worker.js`, 18 Dec 2026):
+How the static route works (already built in `worker/relay-worker.js`, 18 Dec 2026):
 - `PUBLIC` lets `/preview/*` through without a session; the final asset branch fetches the file and adds `X-Robots-Tag: noindex, nofollow`.
 - Files live in `public/preview/<venue>-<random>/` (`index.html` landing page, plus one file per preview, for example `pos.html`, `store.html`). The folder name is the secret: 12 random hex characters (`secrets.token_hex(6)`). Everything under `/preview/` is public, so **never put a page there that has anything private**, and never use a guessable folder name.
 - Each page carries `<meta name="robots" content="noindex,nofollow">` and a small fixed "All previews" link (landing page: `/preview/<folder>/`). Use absolute links (`/preview/<folder>/pos`); the asset server serves `pos.html` at `/pos`.
@@ -25,6 +25,6 @@ How the static route works (already built in `relay-worker.js`, 18 Dec 2026):
 Overwrite the file in the same folder (the link stays the same) and ask the user to push again. The claude.ai artifact copies (private to the owner) are for checking only; they are not the customer link.
 
 ## Gotchas
-- **The privacy plugin refuses any shell command that reads `relay-worker.js`** (it holds an email address): `node --check`, `grep`, `git diff` on it all fail. Use the Read, Grep and Edit tools on that file, and verify an edit by reading it back.
+- **The privacy plugin refuses any shell command that reads `worker/relay-worker.js`** (it holds an email address): `node --check`, `grep`, `git diff` on it all fail. Use the Read, Grep and Edit tools on that file, and verify an edit by reading it back.
 - The artifact tool cannot make an artifact public; only the Menu Hauler folder gives a link a customer can open.
 - Revoking a preview = delete the folder and push.

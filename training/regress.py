@@ -2,9 +2,9 @@
 
     python training/regress.py            # score the built launcher (apps.html) and compare with training/baseline.json
     python training/regress.py --update   # same, then save these scores as the new baseline
-    python training/regress.py --page menu-converter.html
+    python training/regress.py --page src/tools/menu-converter.html
 
-Run it after any change to menu-converter.html, menu-knowledge.js or the build, before pushing. It serves the repo on
+Run it after any change to src/tools/menu-converter.html, src/shared/menu-knowledge.js or the build, before pushing. It serves the repo on
 127.0.0.1, opens training/eval.html in headless Edge or Chrome (no install needed), reads the scores, and compares
 category, food/drink and printer accuracy with the baseline. A drop of more than TOLERANCE points fails (exit code 1).
 Needs training/testset.json and knowledge-train.json (made by build_knowledge.py; local only, they hold venue data).

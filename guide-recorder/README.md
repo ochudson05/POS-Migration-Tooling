@@ -67,7 +67,7 @@ The extension itself doesn't change: the web page is the hand-over. Who can add 
 | export.js | Draws the box into each picture; builds the Word, HTML and print versions (no libraries, works offline) |
 | db.js | Storage (IndexedDB) shared by all of the above |
 
-Tests: serve the project folder and open `_test-guide-recorder.html`. It checks the exports and the step wording. The clicks need real mouse events, so it is driven by a DevTools script (see the commit that added it).
+Tests: serve the project folder and open `tests/_test-guide-recorder.html`. It checks the exports and the step wording. The clicks need real mouse events, so it is driven by a DevTools script (see the commit that added it).
 
 ## Publishing to the Chrome Web Store
 Everything for the listing is in `store/`:

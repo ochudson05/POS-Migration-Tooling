@@ -1,11 +1,11 @@
 ---
 name: database-migrations
-description: Change the D1 database safely in this repo, where tables are created in code by relay-worker.js (tables() and the per-feature CREATE TABLE IF NOT EXISTS batches) and columns are added with ALTER TABLE ... catch. Covers adding columns and tables, renaming or reshaping in two steps without breaking rows saved earlier, backfilling in batches, indexes, keeping old browser data (localStorage, venue records, session restore) readable, and how to back out. Use before adding, renaming or removing a D1 column or table, changing what a JSON-in-a-column field holds, or changing the shape of anything saved in the browser.
+description: Change the D1 database safely in this repo, where tables are created in code by worker/relay-worker.js (tables() and the per-feature CREATE TABLE IF NOT EXISTS batches) and columns are added with ALTER TABLE ... catch. Covers adding columns and tables, renaming or reshaping in two steps without breaking rows saved earlier, backfilling in batches, indexes, keeping old browser data (localStorage, venue records, session restore) readable, and how to back out. Use before adding, renaming or removing a D1 column or table, changing what a JSON-in-a-column field holds, or changing the shape of anything saved in the browser.
 ---
 
 # Database migrations (D1 + saved browser data)
 
-Distilled from ECC `database-migrations`, fitted to how this repo works. There is no migrations folder and no `wrangler d1 migrations`. Schema lives in `relay-worker.js`:
+Distilled from ECC `database-migrations`, fitted to how this repo works. There is no migrations folder and no `wrangler d1 migrations`. Schema lives in `worker/relay-worker.js`:
 
 - `tables(env)` near the top (login_codes, sessions, users, activity, settings, claude_calls, claude_cache) runs once per isolate (`TABLES` flag).
 - Feature blocks further down create their own tables (intake*, guides/guide_imgs, reports, planner_plans, kg_notes).
@@ -47,13 +47,13 @@ Treat these like a schema too:
 
 ## Data saved in the browser
 
-The same rules apply to `localStorage` keys, venue records (`venue-record.js`), venue link payloads (`venue-link.js`), converter session restore and Guide Recorder `chrome.storage`:
+The same rules apply to `localStorage` keys, venue records (`src/shared/venue-record.js`), venue link payloads (`src/shared/venue-link.js`), converter session restore and Guide Recorder `chrome.storage`:
 - A renamed key → read the new key, fall back to the old one and copy it across once. Keep the fallback for a while (people return after weeks).
 - A changed shape → version + `upgrade()` as above.
 - Venue links and intake links sent to other people may be opened months later. Old payloads must still load or fail with a clear message.
 
 ## Check before deploy
 
-- Run `_test-syntax.html` (Worker imports) and the other rows in `prove-the-fix`.
+- Run `tests/_test-syntax.html` (Worker imports) and the other rows in `prove-the-fix`.
 - Write down: the old-data case you tested (an existing row or saved key), what happens if the old Worker version is still serving for a minute, and how to back out (usually: redeploy the previous version. Added columns can stay).
 - Run `change-impact` first if the column or key is read by more than one page.

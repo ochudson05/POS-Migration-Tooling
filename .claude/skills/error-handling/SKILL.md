@@ -5,7 +5,7 @@ description: How failures should behave in this app - Worker routes returning { 
 
 # Error handling
 
-Distilled from ECC `error-handling`, fitted to `relay-worker.js` and the plain-JS pages.
+Distilled from ECC `error-handling`, fitted to `worker/relay-worker.js` and the plain-JS pages.
 
 ## Rules
 
@@ -15,7 +15,7 @@ Distilled from ECC `error-handling`, fitted to `relay-worker.js` and the plain-J
 
 ## Worker side
 
-- Reply through the existing `api({ error, code }, status)` shape. Keep `code` machine-readable and stable, since pages branch on it. Reuse the codes `relay-worker.js` already has before inventing one: `invalid_argument`, `not_granted` / `not_granted_edit`, `rate_limited`, `unavailable`, `server_not_connected`, `tool_error`, `refused`, `image_rejected`, `sampling_disabled`, `expired`. A new code needs a matching message in the page helper.
+- Reply through the existing `api({ error, code }, status)` shape. Keep `code` machine-readable and stable, since pages branch on it. Reuse the codes `worker/relay-worker.js` already has before inventing one: `invalid_argument`, `not_granted` / `not_granted_edit`, `rate_limited`, `unavailable`, `server_not_connected`, `tool_error`, `refused`, `image_rejected`, `sampling_disabled`, `expired`. A new code needs a matching message in the page helper.
 - Status: 400 bad input, 401 not signed in, 403 not allowed, 404 missing, 413 too big, 429 limit hit, 502 an outside service failed, 503 switched off or not configured. Don't return 200 with an error inside.
 - Copy the existing style of message: "Claude is busy right now. Try again in a minute."
 - Outside services:

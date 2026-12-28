@@ -12,7 +12,7 @@ Most menu and template text repeats a pattern ("Flat White  R 4.5 / L 5.5", Redc
 ```
 source (PDF text / OCR / xlsx / .drawio)
   -> clean      strip page numbers, headers, dot leaders, currency noise
-  -> rules      regex + menu-knowledge.js lookups -> rows
+  -> rules      regex + src/shared/menu-knowledge.js lookups -> rows
   -> score      every row gets confidence 0..1 + reasons[]
   -> >= 0.9     keep as-is
   -> <  0.9     send ONLY those rows (plus a few lines of nearby source) to the AI step
@@ -31,10 +31,10 @@ source (PDF text / OCR / xlsx / .drawio)
 
 ## Where this already applies here
 
-- Converter: `menu-knowledge.js` (learned conventions) + the `menu-converter.html` readers; scored by `training/regress.py`.
+- Converter: `src/shared/menu-knowledge.js` (learned conventions) + the `src/tools/menu-converter.html` readers; scored by `training/regress.py`.
 - AI check / shelf photos: OCR reads, AI only flags differences. Keep it that way.
 - Diagram reader: server OCR / `.drawio` + rules first, Claude only as a fallback.
-- Guide import (`guide-import.js`): SPEC format check before anything else.
+- Guide import (`src/shared/guide-import.js`): SPEC format check before anything else.
 
 ## Anti-patterns
 

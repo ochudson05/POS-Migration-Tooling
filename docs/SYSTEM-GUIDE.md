@@ -2,7 +2,7 @@
 
 A plain-language map of the whole system: what it does, which tools exist, where each piece runs, and what has
 to be set up for everything to work. Written 2026-11-13. If something here disagrees with the code, the code wins.
-The Worker's own header comment (top of `relay-worker.js`) and `server/README.md` hold the detailed setup steps.
+The Worker's own header comment (top of `worker/relay-worker.js`) and `server/README.md` hold the detailed setup steps.
 
 ---
 
@@ -20,7 +20,7 @@ behind an email-code sign-in.
 
 ```
                          ┌──────────────────────────────── Cloudflare (free plan) ───────────────────────────────┐
-  Your browser  ───────▶ │  Worker "menurunner"  (relay-worker.js)                                               │
+  Your browser  ───────▶ │  Worker "menurunner"  (worker/relay-worker.js)                                               │
   menuhauler.com         │   • serves the website files (public/)                                                │
                          │   • sign-in, admin, shared records API                                                │
                          │   • calls paid services with the team's keys ──▶ Firecrawl, Google Places, Claude,    │
@@ -53,12 +53,12 @@ through four stages: lookup → menu → photos → checklist.
 
 | Tool | What it does | Source file | Costs money? |
 |---|---|---|---|
-| **Venues** | Searches the venues the team has already saved (name, organisation, suburb, ABN, legal name, owner, phone, email), with filters for stage, go-live soon, overdue steps and "mine". Opens a venue in any tool. Not found → add it or look it up. | `venue-search.js` | Free (reads the saved records only) |
-| **Restaurant Lookup** | Type a venue name and suburb. Gets the Google listing, hours, reviews, website, ABN, POS/ordering tech, delivery-app links, and a Claude summary. | `restaurant-lookup.html` | Google Places (1,000 free/month), Firecrawl only as last resort (~13–23 credits), ABN Lookup free |
-| **Menu Converter** ("Menu Reader 2.0") | Reads menus from files (PDF, Word, Excel, photos) or web addresses ("Find all menus": website, Hungry Hungry, me&u/Mr Yum, DoorDash, Uber Eats). Sorts items into categories, food/drink, printers, sizes and modifier groups, then writes the **Oolio One import CSV**. Includes a pre-flight check, "menu changes vs last version", spirit-brand sorting and standard option groups. | `menu-converter.html` + `menu-knowledge.js` (trained rules) | Free reading first; Firecrawl capped per search; Claude if switched on |
-| **Photo Finder** | Takes an Oolio product export and finds a photo per product: the venue's own photos first (Hungry Hungry, website, Uber Eats, DoorDash), then free libraries (Pexels, Pixabay, Openverse, Wikimedia). Saves a folder or ZIP with credits. | `photo-finder.html` (runs in a frame) | Free libraries; DoorDash ~5 credits |
-| **Setup Tracker** | The Oolio "Config Recap Checklist" per venue: steps, owners, due dates, devices/printers (can read a site diagram), staff list, brand, a Board view, organisations (groups of venues), and a go-live pack (.docx). Has links to help.oolio.com guides. Can create a **customer intake link**. | `setup-tracker.html` | Free |
-| **Image to Word** | Turns photos/scans of documents into a formatted, editable Word file. | `image-to-word.html` | Claude if on, otherwise free Tesseract OCR in the browser |
+| **Venues** | Searches the venues the team has already saved (name, organisation, suburb, ABN, legal name, owner, phone, email), with filters for stage, go-live soon, overdue steps and "mine". Opens a venue in any tool. Not found → add it or look it up. | `src/shared/venue-search.js` | Free (reads the saved records only) |
+| **Restaurant Lookup** | Type a venue name and suburb. Gets the Google listing, hours, reviews, website, ABN, POS/ordering tech, delivery-app links, and a Claude summary. | `src/tools/restaurant-lookup.html` | Google Places (1,000 free/month), Firecrawl only as last resort (~13–23 credits), ABN Lookup free |
+| **Menu Converter** ("Menu Reader 2.0") | Reads menus from files (PDF, Word, Excel, photos) or web addresses ("Find all menus": website, Hungry Hungry, me&u/Mr Yum, DoorDash, Uber Eats). Sorts items into categories, food/drink, printers, sizes and modifier groups, then writes the **Oolio One import CSV**. Includes a pre-flight check, "menu changes vs last version", spirit-brand sorting and standard option groups. | `src/tools/menu-converter.html` + `src/shared/menu-knowledge.js` (trained rules) | Free reading first; Firecrawl capped per search; Claude if switched on |
+| **Photo Finder** | Takes an Oolio product export and finds a photo per product: the venue's own photos first (Hungry Hungry, website, Uber Eats, DoorDash), then free libraries (Pexels, Pixabay, Openverse, Wikimedia). Saves a folder or ZIP with credits. | `src/tools/photo-finder.html` (runs in a frame) | Free libraries; DoorDash ~5 credits |
+| **Setup Tracker** | The Oolio "Config Recap Checklist" per venue: steps, owners, due dates, devices/printers (can read a site diagram), staff list, brand, a Board view, organisations (groups of venues), and a go-live pack (.docx). Has links to help.oolio.com guides. Can create a **customer intake link**. | `src/tools/setup-tracker.html` | Free |
+| **Image to Word** | Turns photos/scans of documents into a formatted, editable Word file. | `src/tools/image-to-word.html` | Claude if on, otherwise free Tesseract OCR in the browser |
 
 Other pages:
 
@@ -68,11 +68,11 @@ Other pages:
 | Admin | `/admin` | Owner and admins: people, roles, per-tool access, view-only, block, Firecrawl on/off, Claude settings and spend, activity log |
 | Customer intake form | `/intake/<token>` | Public. A venue's customer uploads their menus, staff list and other files through it. Links last 30 days. |
 | Legal | `/legal/` | Public: privacy, terms, and the other policy pages |
-| Knowledge graph | `/knowledge` | The owner's two accounts, plus anyone the owner ticks on `/admin` (read-only). The owner's Obsidian vault as notes and a graph (`knowledge.html`), synced both ways with the vault folder from the page (Chrome/Edge) and by an hourly Claude task on the owner's PC. The Worker writes one note per venue from Setup Tracker into `Menu Hauler/Venues/` (step names from `kg-steps.js`, generated by `build_apps.py`). |
+| Knowledge graph | `/knowledge` | The owner's two accounts, plus anyone the owner ticks on `/admin` (read-only). The owner's Obsidian vault as notes and a graph (`src/pages/knowledge.html`), synced both ways with the vault folder from the page (Chrome/Edge) and by an hourly Claude task on the owner's PC. The Worker writes one note per venue from Setup Tracker into `Menu Hauler/Venues/` (step names from `worker/kg-steps.js`, generated by `scripts/build_apps.py`). |
 
-**Shared "glue" files** (in the launcher, not tools themselves): `venue-link.js` (one active venue flows through
-every tool), `shell.js` / `shell.css` / `theme-boot.js` / `icons.svg` (light/dark, settings panel, icons),
-`hosted.js` (makes the tools work on the website, see §5), `oolio-theme.css`.
+**Shared "glue" files** (in the launcher, not tools themselves): `src/shared/venue-link.js` (one active venue flows through
+every tool), `src/shared/shell.js` / `src/shared/shell.css` / `src/shared/theme-boot.js` / `src/shared/icons.svg` (light/dark, settings panel, icons),
+`src/shared/hosted.js` (makes the tools work on the website, see §5), `src/shared/oolio-theme.css`.
 
 ---
 
@@ -88,7 +88,7 @@ every tool), `shell.js` / `shell.css` / `theme-boot.js` / `icons.svg` (light/dar
 | **Code** | GitHub, private | `github.com/ochudson05/POS-Migration-Tooling`, branch `main` | `git push` |
 | **Sign-in emails** | Resend | sender `login@menuhauler.com` | Key in Worker secret `RESEND_KEY` |
 | **Older copy on claude.ai** | claude.ai artifact "Oolio Menu Tools" | https://claude.ai/artifact/2z2y6N7C1PsCdcaZgn4kHG | Republished by hand (see §7). Uses its own separate database, not D1. |
-| **Monthly menu scan** | Claude desktop scheduled task `oolio-monthly-menu-scan` (1st of the month, 9am) | follows `menu-scan-task.md` | Runs only while this PC + Claude app are on |
+| **Monthly menu scan** | Claude desktop scheduled task `oolio-monthly-menu-scan` (1st of the month, 9am) | follows `docs/menu-scan-task.md` | Runs only while this PC + Claude app are on |
 
 > **Important:** a push to `main` goes **live straight away**. There is no staging site.
 
@@ -109,7 +109,7 @@ every tool), `shell.js` / `shell.css` / `theme-boot.js` / `icons.svg` (light/dar
 
 ## 5. How the same tools run in three places
 
-The tools were first written for claude.ai, and they still run there. `hosted.js` translates the claude.ai features
+The tools were first written for claude.ai, and they still run there. `src/shared/hosted.js` translates the claude.ai features
 into calls to the website's own API, so the tool code is identical everywhere:
 
 | Feature the tools ask for | On **menuhauler.com** | On **claude.ai** | As a **local file** (`apps.html`) |
@@ -173,20 +173,20 @@ To **change** the software:
 | What | Why | Notes |
 |---|---|---|
 | **Git** (with Git Credential Manager) | Push changes → deploys the site | Already set up; pushing from the agent shell works |
-| **Python 3** | Run `build_apps.py` (rebuilds the pages), `make_icons.py`, `training/*.py` | Microsoft Store Python works |
+| **Python 3** | Run `scripts/build_apps.py` (rebuilds the pages), `scripts/make_icons.py`, `training/*.py` | Microsoft Store Python works |
 | **Claude Code / desktop app** | How this was built; runs the monthly scan task | |
 | **Node.js** *(only for the data viewer)* | `site-viewer/` | `C:\Program Files\nodejs` |
 
 **Normal change workflow:**
 
-1. Edit the source file (`menu-converter.html`, `setup-tracker.html`, `relay-worker.js`, …).
-2. If you changed any page: `python build_apps.py`. This regenerates `apps.html` and everything in `public/`.
+1. Edit the source file (`src/tools/menu-converter.html`, `src/tools/setup-tracker.html`, `worker/relay-worker.js`, …).
+2. If you changed any page: `python scripts/build_apps.py`. This regenerates `apps.html` and everything in `public/`.
    Never edit `public/` or `apps.html` by hand.
-3. If you changed `relay-worker.js`: bump `VERSION` near the top.
+3. If you changed `worker/relay-worker.js`: bump `VERSION` near the top.
 4. Commit and push to `main`. Live in ~1–2 minutes. Check https://menuhauler.com/ping shows the new `VERSION`.
 5. If the change touches the scraper (`menu-scraper/`) or `server/`: SSH into the VM and run the "Update it" command
    from `server/README.md`.
-6. *(Optional)* To update the claude.ai copy: `python build_apps.py <scratchpad>\oolio-menu-tools.html` and publish that
+6. *(Optional)* To update the claude.ai copy: `python scripts/build_apps.py <scratchpad>\oolio-menu-tools.html` and publish that
    file to the artifact link above.
 
 **Local-only helpers** (nothing to do with the live site):
@@ -195,7 +195,7 @@ To **change** the software:
 |---|---|---|
 | `site-viewer/` | Read-only view of the live D1 data (users, venues, activity, Claude spend) on http://127.0.0.1:8790 | Double-click `start.cmd` (installs Wrangler, asks you to sign in to Cloudflare once) |
 | `menu-scraper/` | The scraper the VM runs. Can also run on this PC on port 8787 | venv in `%USERPROFILE%\.menu-scraper\venv`; your organisation's script block may stop it |
-| `training/` | Rebuilds `menu-knowledge.js` from the onboarding team's finished pre-work folder | `harvest.py` → `build_knowledge.py`; venue data files are gitignored |
+| `training/` | Rebuilds `src/shared/menu-knowledge.js` from the onboarding team's finished pre-work folder | `harvest.py` → `build_knowledge.py`; venue data files are gitignored |
 | `.claude/launch.json` | Local preview servers (`tools-static` on 8768 serves `apps.html`) | Used by Claude Code |
 | `.claude/agents/menu-parser.md` | A Claude Code helper that parses a menu with the same rules | Ask Claude Code to "parse this menu" |
 
@@ -203,39 +203,21 @@ To **change** the software:
 
 ## 8. Repository map
 
+[FILE-MAP.md](FILE-MAP.md) lists every folder and file and says where to make each kind of change. In short:
+
 ```
-relay-worker.js          the whole backend (Cloudflare Worker): sign-in, API, admin, intake, Claude, server proxy
-wrangler.toml            Cloudflare deploy settings (name, domain, D1 binding)
-build_apps.py            builds apps.html + public/ from the source pages; business details (BUSINESS) live here
-hosted.js                adapter that makes the claude.ai-style tools work on the website
-
-menu-converter.html      Menu Converter            ┐
-restaurant-lookup.html   Restaurant Lookup         │ the tool sources: edit these
-setup-tracker.html       Setup Tracker             │
-photo-finder.html        Photo Finder              │
-image-to-word.html       Image to Word             ┘
-menu-knowledge.js        trained category/printer rules (generated by training/)
-venue-search.js         Venues tab (search the saved venues)
-venue-link.js, shell.*, theme-boot.js, icons.svg, oolio-theme.css   shared glue and look
-admin.html, intake.html, legal.html                 admin page, customer intake form, policy pages (sources)
-
-public/                  GENERATED website files (don't edit; run build_apps.py)
-apps.html                GENERATED launcher for opening locally
-
-server/                  the Google VM kit: docker-compose, Caddy gateway, setup.sh, backup.sh, README
-menu-scraper/            Python scraper + OCR service (runs on the VM)
-site-viewer/             local read-only database viewer
-training/                Menu Reader training scripts
-menu-scan-task.md        instructions the monthly scheduled scan follows
-COMPLIANCE.md            legal checklist, breach plan, retention, owner to-do list
-THIRD_PARTY_NOTICES.md   libraries and licences
+src/tools/     the tools people use        src/pages/    admin, intake, legal, links, knowledge
+src/shared/    code and styles they share  worker/       the Cloudflare Worker (backend)
+scripts/       build_apps.py, make_icons   public/       GENERATED website files
+docs/          this guide and friends      tests/        local test pages (not in git)
+server/  menu-scraper/  training/  guide-recorder/  demo-builder/  kit/  site-viewer/
 ```
 
 ---
 
 ## 9. Who can do what
 
-- **Owner** (built in, `OWNER` in `relay-worker.js`): everything. The only one who can make admins, change allowed
+- **Owner** (built in, `OWNER` in `worker/relay-worker.js`): everything. The only one who can make admins, change allowed
   domains, turn Claude on and tick who may use it.
 - **Admin**: opens `/admin` and manages members.
 - **Member**: uses the tools. They can be limited to certain tools, view-only, have Firecrawl off, or be blocked.
@@ -252,7 +234,7 @@ because all tools ship in one page.
 | **Google Cloud trial ends** (90 days or US$500) | Google stops the VM unless you upgrade (~US$15–18/month) or move it (`server/README.md` → "Moving to another provider"). The website keeps working without it. **Activation date not recorded. Check Billing in the Google console.** |
 | Nightly D1 backups | **Not set up yet** (`server/README.md` step 6). Cloudflare's Time Travel covers the last 7 days in the meantime. |
 | Claude on the website | Off until `ANTHROPIC_API_KEY` or `GEMINI_KEY` is set and the owner enables it on `/admin`. Menu photos are read by OCR and the AI only checks them ("Check against the original", step 6), unless /admin says the AI reads them |
-| Legal pages | Contact email, phone and address still blank in `BUSINESS` (`build_apps.py`); governing state assumed NSW |
+| Legal pages | Contact email, phone and address still blank in `BUSINESS` (`scripts/build_apps.py`); governing state assumed NSW |
 | Data split | The claude.ai copy has its own records. Moving everything to the website is the recommended direction, but the decision is still open. |
 | Untested live | Customer intake uploads on real D1, Claude reading of PDFs/diagrams on the site, two people editing one venue at once |
 | Monthly menu scan | Runs from this PC's Claude app, so it only fires while the PC is on |

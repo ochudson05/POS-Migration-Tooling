@@ -5,7 +5,7 @@ description: Security checklist for this app's Cloudflare Worker, D1 database an
 
 # Worker + page security review
 
-Distilled from ECC `security-review` (with `production-audit` lenses), cut down to this stack: `relay-worker.js` + D1 + KV/R2, static pages built by `build_apps.py`, the VM server kit behind a Cloudflare Tunnel.
+Distilled from ECC `security-review` (with `production-audit` lenses), cut down to this stack: `worker/relay-worker.js` + D1 + KV/R2, static pages built by `scripts/build_apps.py`, the VM server kit behind a Cloudflare Tunnel.
 
 Go through only the sections the change touches. For each finding give file:line, what an attacker or careless user could do, and the fix.
 
@@ -51,7 +51,7 @@ Go through only the sections the change touches. For each finding give file:line
 ## Output
 
 ```
-SEC-001 [HIGH] relay-worker.js:LINE  D1 ORDER BY built from ?sort=
+SEC-001 [HIGH] worker/relay-worker.js:LINE  D1 ORDER BY built from ?sort=
   risk: SQL injection, read other orgs' rows
   fix:  map sort to an allow-list
 ```

@@ -341,7 +341,7 @@ def main():
           '   Built by training/build_knowledge.py; do not edit by hand. names: normalised item name ->\n'
           '   "category index|F or B (food/beverage)|C, B or K (coffee, bar or kitchen printer)". */\n'
           'const MENU_KNOWLEDGE=' + json.dumps(know, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    (ROOT / 'menu-knowledge.js').write_text(js, encoding='utf-8')
+    (ROOT / 'src' / 'shared' / 'menu-knowledge.js').write_text(js, encoding='utf-8')
 
     rep = ['# Menu Reader 2.0 training report', '',
            f'- Venues: {know["venues"]}; unique items: {len(rows)}; modifier rows: {len(mods)}',

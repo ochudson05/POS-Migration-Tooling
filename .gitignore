@@ -33,3 +33,8 @@ training/out.txt
 
 # Guide Recorder store upload zip (rebuild with guide-recorder/store/build_zip.py)
 guide-recorder/store/out/*.zip
+
+# private working files (customer contact details) and upload bundles: never commit
+call reports/
+incident reports/
+server/*.zip

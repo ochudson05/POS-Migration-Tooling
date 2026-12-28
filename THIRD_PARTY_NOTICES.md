@@ -15,7 +15,7 @@ Menu Hauler loads the libraries below from public CDNs at run time. Each one is 
 | ormbg background-removal model (onnx-community/ormbg-ONNX, uint8) | current | huggingface.co | Apache License 2.0 | © Maximilian Schirrmacher |
 | Swin2SR upscaling model (Xenova/swin2SR-classical-sr-x2-64, uint8) | current | huggingface.co | Apache License 2.0 | © Conde, Choi, Burchi and Timofte (Swin2SR authors) |
 | gifenc (GIF encoder) | 1.0.3 | cdn.jsdelivr.net | MIT License | © Matt DesLauriers |
-| Lucide icons | 0.460.0 | copied into icons.svg (built in) | ISC License; parts from Feather under MIT | © Lucide Contributors; © Cole Bemis (Feather) |
+| Lucide icons | 0.460.0 | copied into src/shared/icons.svg (built in) | ISC License; parts from Feather under MIT | © Lucide Contributors; © Cole Bemis (Feather) |
 | Inter typeface | current | fonts.googleapis.com | SIL Open Font License 1.1 | © The Inter Project Authors |
 
 Licence texts:
@@ -24,7 +24,7 @@ Licence texts:
 - SIL Open Font License 1.1: https://openfontlicense.org/open-font-license-official-text/
 - MIT License (docx): https://github.com/dolanmiu/docx/blob/master/LICENSE
 
-### Lucide (icons.svg)
+### Lucide (src/shared/icons.svg)
 
 ISC License
 
@@ -42,4 +42,4 @@ Feather portions, MIT License: Copyright (c) 2013-2022 Cole Bemis. Permission is
 - ABN Lookup (Australian Business Register): ABN Lookup web services agreement.
 - Pexels (Pexels License), Pixabay (Pixabay Content License), Openverse (each photo's own CC licence, filtered to business use), Wikimedia Commons (each file's own licence). Photo Finder writes a credits list with every saved folder: keep it with the photos.
 
-When adding a library, font, image or other asset, add it here and to the "Credits and licences" page in `legal.html`.
+When adding a library, font, image or other asset, add it here and to the "Credits and licences" page in `src/pages/legal.html`.

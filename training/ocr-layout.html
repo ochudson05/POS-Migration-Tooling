@@ -35,7 +35,7 @@ const WANT=[['Reef Bombe','27','Layers of house-made banana','dark rum. (GREAT  
   ['Luxe Brunch Toast','29.95','Sourdough toast','herb oil.','GFO, I'],
   ['The Daily Poach','19','Two perfectly cooked','house made relish.','GFO']];
 const out=t=>document.getElementById('out').textContent=t;
-document.getElementById('f').src='../'+(new URLSearchParams(location.search).get('page')||'menu-converter.html');
+document.getElementById('f').src='../'+(new URLSearchParams(location.search).get('page')||'src/tools/menu-converter.html');
 const wait=()=>{const W=document.getElementById('f').contentWindow;
   if(W&&typeof W.ocrLines==='function'&&W.document.readyState==='complete')run(W).catch(e=>out('ERROR '+e.stack));else setTimeout(wait,200)};
 setTimeout(wait,200);

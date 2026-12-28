@@ -1,9 +1,9 @@
 """Builds apps.html: one page that launches the Menu Converter, Photo Finder, Restaurant Lookup, Setup Tracker, Training Session, Hypercare, Team and Image to Word,
 with the legal pages from legal.html (business details in BUSINESS below) and a footer on every view.
 
-    python build_apps.py [publish_copy.html]
+    python scripts/build_apps.py [publish_copy.html]
 
-Reads menu-converter.html and photo-finder.html from this folder (edit those, then rebuild).
+Reads menu-converter.html and photo-finder.html from src/tools/ (edit those, then rebuild; docs/FILE-MAP.md says where everything is).
 - apps.html: the launcher as a normal page, for opening locally.
 - publish_copy.html (optional): the same page without the <!DOCTYPE>/<html>/<head>/<body>
   wrapper and charset/viewport metas, which is the form the claude.ai artifact service wants.
@@ -17,7 +17,10 @@ import re
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+# the repo root and the source folders (see docs/FILE-MAP.md)
+ROOT = Path(__file__).resolve().parent.parent
+TOOLS, PAGES, SHARED = ROOT / "src" / "tools", ROOT / "src" / "pages", ROOT / "src" / "shared"
+WORKER = ROOT / "worker"
 
 
 def between(text, start, end, from_pos=0):
@@ -26,8 +29,8 @@ def between(text, start, end, from_pos=0):
     return text[a:b], b + len(end)
 
 
-conv = (HERE / "menu-converter.html").read_text(encoding="utf-8")
-pf = (HERE / "photo-finder.html").read_text(encoding="utf-8")
+conv = (TOOLS / "menu-converter.html").read_text(encoding="utf-8")
+pf = (TOOLS / "photo-finder.html").read_text(encoding="utf-8")
 
 conv_css, _ = between(conv, "<style>", "</style>")
 body_start = conv.index("<body>") + len("<body>")
@@ -36,7 +39,7 @@ conv_body = conv[body_start:script_start].strip()
 conv_js = conv[script_start + len("<script>"):conv.rindex("</script>")]
 
 # Restaurant Lookup also runs in the top page (it needs Firecrawl and Claude); its ids and classes start rf-
-rl = (HERE / "restaurant-lookup.html").read_text(encoding="utf-8")
+rl = (TOOLS / "restaurant-lookup.html").read_text(encoding="utf-8")
 rl_css, _ = between(rl, "<style>", "</style>")
 rl_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", rl_css, flags=re.S)
 rl_body_start = rl.index("<body>") + len("<body>")
@@ -45,7 +48,7 @@ rl_body = rl[rl_body_start:rl_script].strip()
 rl_js = rl[rl_script + len("<script>"):rl.rindex("</script>")]
 
 # Setup Tracker also runs in the top page (its shared database and the downloads capability only reach it); ids and classes start st-
-stp = (HERE / "setup-tracker.html").read_text(encoding="utf-8")
+stp = (TOOLS / "setup-tracker.html").read_text(encoding="utf-8")
 st_css, _ = between(stp, "<style>", "</style>")
 st_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", st_css, flags=re.S)
 st_body_start = stp.index("<body>") + len("<body>")
@@ -54,7 +57,7 @@ st_body = stp[st_body_start:st_script].strip()
 st_js = stp[st_script + len("<script>"):stp.rindex("</script>")]
 
 # Training Session also runs in the top page (it saves on the venue through window.OolioVenues); ids and classes start ts-
-tsp = (HERE / "training-session.html").read_text(encoding="utf-8")
+tsp = (TOOLS / "training-session.html").read_text(encoding="utf-8")
 ts_css, _ = between(tsp, "<style>", "</style>")
 ts_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", ts_css, flags=re.S)
 ts_body_start = tsp.index("<body>") + len("<body>")
@@ -63,7 +66,7 @@ ts_body = tsp[ts_body_start:ts_script].strip()
 ts_js = tsp[ts_script + len("<script>"):tsp.rindex("</script>")]
 
 # Image to Word also runs in the top page (reading pictures with Claude and the downloads capability only reach it); ids and classes start iw-
-iwp = (HERE / "image-to-word.html").read_text(encoding="utf-8")
+iwp = (TOOLS / "image-to-word.html").read_text(encoding="utf-8")
 iw_css, _ = between(iwp, "<style>", "</style>")
 iw_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", iw_css, flags=re.S)
 iw_body_start = iwp.index("<body>") + len("<body>")
@@ -72,7 +75,7 @@ iw_body = iwp[iw_body_start:iw_script].strip()
 iw_js = iwp[iw_script + len("<script>"):iwp.rindex("</script>")]
 
 # Photo Editor (under Photo Tools with the Photo Finder) runs in the top page too (the downloads capability only reaches it); ids and classes start pe-
-pep = (HERE / "photo-editor.html").read_text(encoding="utf-8")
+pep = (TOOLS / "photo-editor.html").read_text(encoding="utf-8")
 pe_css, _ = between(pep, "<style>", "</style>")
 pe_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", pe_css, flags=re.S)
 pe_body_start = pep.index("<body>") + len("<body>")
@@ -81,7 +84,7 @@ pe_body = pep[pe_body_start:pe_script].strip()
 pe_js = pep[pe_script + len("<script>"):pep.rindex("</script>")]
 
 # Upscale and GIF (under Photo Tools) runs in the top page too; ids and classes start pu-
-pup = (HERE / "photo-upscale.html").read_text(encoding="utf-8")
+pup = (TOOLS / "photo-upscale.html").read_text(encoding="utf-8")
 pu_css, _ = between(pup, "<style>", "</style>")
 pu_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", pu_css, flags=re.S)
 pu_body_start = pup.index("<body>") + len("<body>")
@@ -90,7 +93,7 @@ pu_body = pup[pu_body_start:pu_script].strip()
 pu_js = pup[pu_script + len("<script>"):pup.rindex("</script>")]
 
 # Menu Update (under the Menu Converter tab) runs in the top page too; ids and classes start mu-
-mup = (HERE / "menu-update.html").read_text(encoding="utf-8")
+mup = (TOOLS / "menu-update.html").read_text(encoding="utf-8")
 mu_css, _ = between(mup, "<style>", "</style>")
 mu_css = re.sub(r"/\*BASE.*?/\*END BASE\*/", "", mu_css, flags=re.S)
 mu_body_start = mup.index("<body>") + len("<body>")
@@ -100,22 +103,22 @@ mu_js = mup[mu_script + len("<script>"):mup.rindex("</script>")]
 
 # the Photo Finder's page as a JS string; "</" is written "<\/" so it can't close this page's <script>
 # the Oolio One look (oolio-theme.css) goes after every tool's own CSS, and into the Photo Finder frame too
-THEME = (HERE / "oolio-theme.css").read_text(encoding="utf-8")
+THEME = (SHARED / "oolio-theme.css").read_text(encoding="utf-8")
 # the shared look on top of it: icons (Lucide sprite, icons.svg), light/dark switching, the settings panel (shell.css / shell.js)
-SPRITE = (HERE / "icons.svg").read_text(encoding="utf-8").split("-->", 1)[1].strip()
-SHELL_CSS = (HERE / "shell.css").read_text(encoding="utf-8")
-SHELL_JS = (HERE / "shell.js").read_text(encoding="utf-8")
+SPRITE = (SHARED / "icons.svg").read_text(encoding="utf-8").split("-->", 1)[1].strip()
+SHELL_CSS = (SHARED / "shell.css").read_text(encoding="utf-8")
+SHELL_JS = (SHARED / "shell.js").read_text(encoding="utf-8")
 # the venue record, routing map, Hypercare, Team and search everything (venue-record.js, hypercare.js, team-views.js, global-search.js)
-OPS_CSS = (HERE / "ops.css").read_text(encoding="utf-8")
-FESTIVE = "<script>" + (HERE / "festive-lite.js").read_text(encoding="utf-8") + "</script>\n"
-BOOT = "<script>" + (HERE / "theme-boot.js").read_text(encoding="utf-8") + "</script>"
+OPS_CSS = (SHARED / "ops.css").read_text(encoding="utf-8")
+FESTIVE = "<script>" + (SHARED / "festive-lite.js").read_text(encoding="utf-8") + "</script>\n"
+BOOT = "<script>" + (SHARED / "theme-boot.js").read_text(encoding="utf-8") + "</script>"
 def ic(name, cls=""):
     return '<svg class="ic' + (" " + cls if cls else "") + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">'
 pf = pf.replace("</head>", FONT + "\n<style>" + THEME + "</style>\n</head>", 1)
 pf_js = json.dumps(pf, ensure_ascii=False).replace("</", "<\\/")
 # the tool map (Settings > Help): its own page in a frame, so its styles never touch the tools
-map_js = json.dumps((HERE / "tool-map.html").read_text(encoding="utf-8"), ensure_ascii=False).replace("</", "<\\/")
+map_js = json.dumps((TOOLS / "tool-map.html").read_text(encoding="utf-8"), ensure_ascii=False).replace("</", "<\\/")
 
 # ---------- legal and compliance pages (legal.html; see COMPLIANCE.md) ----------
 # The business details shown in the footer and on every legal page. Blank values are left out and the build warns.
@@ -144,7 +147,7 @@ rows = [("Business", who), ("ABN", esc(B["abn"]))] + ([("ACN", esc(B["acn"]))] i
        ([("Phone", '<a href="tel:' + B["phone"].replace(" ", "") + '">' + esc(B["phone"]) + "</a>")] if B["phone"] else []) + \
        ([("Address", esc(B["address"]))] if B["address"] else [])
 contact = '<dl class="lg-dl">' + "".join("<dt>" + a + "</dt><dd>" + b + "</dd>" for a, b in rows) + "</dl>"
-legal = (HERE / "legal.html").read_text(encoding="utf-8")
+legal = (PAGES / "legal.html").read_text(encoding="utf-8")
 legal = re.sub(r"<!--.*?-->", "", legal, count=1, flags=re.S).strip()
 for k, v in {"OPERATOR": who, "ABN": esc(B["abn"]), "EMAIL_LINK": email_link, "STATE": esc(B["state"]), "SITE": esc(B["site"]),
              "UPDATED": esc(B["updated"]), "YEAR": B["year"], "CONTACT": contact}.items():
@@ -555,7 +558,7 @@ page = (
     "<style>" + conv_css + LAUNCHER_CSS + LEGAL_CSS + rl_css + st_css + ts_css + iw_css + pe_css + pu_css + mu_css + THEME + SHELL_CSS + OPS_CSS + "</style>\n"
     + LAUNCHER_HTML
     + "<script>" + SHELL_JS + "</script>\n"
-    + "<script>" + (HERE / "menu-knowledge.js").read_text(encoding="utf-8") + "</script>\n"
+    + "<script>" + (SHARED / "menu-knowledge.js").read_text(encoding="utf-8") + "</script>\n"
     + "<script>" + conv_js + "</script>\n"
     + "<script>" + rl_js + "</script>\n"
     + "<script>" + st_js + "</script>\n"
@@ -565,9 +568,9 @@ page = (
     + "<script>" + pu_js + "</script>\n"
     + "<script>" + mu_js + "</script>\n"
     + "<script>\nconst PF_HTML=" + pf_js + ";\nconst MAP_HTML=" + map_js + ";\n" + LAUNCHER_JS + "</script>\n"
-    + "<script>" + (HERE / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
-    + "<script>" + (HERE / "venue-search.js").read_text(encoding="utf-8") + "</script>\n"
-    + "".join("<script>" + (HERE / f).read_text(encoding="utf-8") + "</script>\n" for f in ("changes.js", "guides.js", "venue-record.js", "kds-router.js", "pricing.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
+    + "<script>" + (SHARED / "venue-link.js").read_text(encoding="utf-8") + "</script>\n"
+    + "<script>" + (SHARED / "venue-search.js").read_text(encoding="utf-8") + "</script>\n"
+    + "".join("<script>" + (SHARED / f).read_text(encoding="utf-8") + "</script>\n" for f in ("changes.js", "guides.js", "venue-record.js", "kds-router.js", "pricing.js", "guide-import.js", "hypercare.js", "team-views.js", "global-search.js"))
 )
 
 full = (
@@ -576,14 +579,14 @@ full = (
     + page.replace(SPRITE, "</head>\n<body>\n" + SPRITE, 1)
     + "</body>\n</html>\n"
 )
-(HERE / "apps.html").write_text(full, encoding="utf-8")
+(ROOT / "apps.html").write_text(full, encoding="utf-8")
 # the website (Cloudflare Worker "menurunner", see wrangler.toml): the same page with hosted.js first,
 # which connects the tools to the website's sign-in, shared records and Firecrawl instead of claude.ai's
 hosted = full.replace("<title>Menu Hauler</title>",
-                      "<title>Menu Hauler</title>\n<script>" + (HERE / "hosted.js").read_text(encoding="utf-8") + "</script>", 1)
-(HERE / "public").mkdir(exist_ok=True)
-(HERE / "public" / "index.html").write_bytes(hosted.replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "index.html", len(hosted), "bytes")
+                      "<title>Menu Hauler</title>\n<script>" + (SHARED / "hosted.js").read_text(encoding="utf-8") + "</script>", 1)
+(ROOT / "public").mkdir(exist_ok=True)
+(ROOT / "public" / "index.html").write_bytes(hosted.replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "index.html", len(hosted), "bytes")
 # public/legal/: the same pages, readable without signing in (needs a Cloudflare Access "Bypass" rule for /legal/* and /.well-known/*)
 standalone = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
     "<title>Policies · Menu Hauler</title>\n" + FONT + "\n<style>" + THEME + "[hidden]{display:none!important}" + LEGAL_CSS +
@@ -592,14 +595,14 @@ standalone = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">
     "\n<script>(()=>{const ks=[...document.querySelectorAll('.lg-doc')].map(a=>a.id.slice(3));function show(){let v=location.hash.slice(1);if(!ks.includes(v))v=ks[0];"
     "document.querySelectorAll('.lg-doc').forEach(a=>{a.hidden=a.id!=='lg-'+v});document.querySelectorAll('.lx-lnav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});"
     "document.title=document.getElementById('lg-'+v).dataset.title+' · Menu Hauler';window.scrollTo(0,0)}window.addEventListener('hashchange',show);show()})();</script>\n</body>\n</html>\n")
-(HERE / "public" / "legal").mkdir(exist_ok=True)
-(HERE / "public" / "legal" / "index.html").write_bytes(standalone.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-(HERE / "public" / ".well-known").mkdir(exist_ok=True)
+(ROOT / "public" / "legal").mkdir(exist_ok=True)
+(ROOT / "public" / "legal" / "index.html").write_bytes(standalone.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+(ROOT / "public" / ".well-known").mkdir(exist_ok=True)
 sec = ("# Security contact for Menu Hauler (RFC 9116)\n" + ("Contact: mailto:" + B["email"] + "\n" if B["email"] else "") +
        "Contact: " + B["site"] + "/legal/#security\nPolicy: " + B["site"] + "/legal/#security\nPreferred-Languages: en\n"
        "Canonical: " + B["site"] + "/.well-known/security.txt\nExpires: 2027-11-11T00:00:00.000Z\n")
-(HERE / "public" / ".well-known" / "security.txt").write_bytes(sec.encode("utf-8"))
-print("wrote", HERE / "public" / "legal" / "index.html", "and public/.well-known/security.txt")
+(ROOT / "public" / ".well-known" / "security.txt").write_bytes(sec.encode("utf-8"))
+print("wrote", ROOT / "public" / "legal" / "index.html", "and public/.well-known/security.txt")
 
 # public/login.html: the website's sign-in page (relay-worker.js sends signed-out visitors here; it emails a 6-digit code)
 LOGIN_CSS = r"""
@@ -642,52 +645,52 @@ login = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<me
     "catch(err){msg(err.message);g('lg-b2').disabled=false}};"
     "g('lg-back').onclick=()=>{g('lg-f2').hidden=true;g('lg-f1').hidden=false;msg('');g('lg-email').focus()};"
     "})();</script>\n</body>\n</html>\n")
-(HERE / "public" / "login.html").write_bytes(login.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "login.html")
+(ROOT / "public" / "login.html").write_bytes(login.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "login.html")
 
 # public/admin.html: people, permissions and activity (admin.html; relay-worker.js serves it at /admin to the owner and admins only)
-adm = (HERE / "admin.html").read_text(encoding="utf-8")
+adm = (PAGES / "admin.html").read_text(encoding="utf-8")
 adm = adm.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "admin.html").write_bytes(adm.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "admin.html")
+(ROOT / "public" / "admin.html").write_bytes(adm.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "admin.html")
 
 # public/planner.html: the POS Page Planner (page-planner.html; relay-worker.js serves it at /planner to the PLANNER accounts only)
-ppl = (HERE / "page-planner.html").read_text(encoding="utf-8")
+ppl = (TOOLS / "page-planner.html").read_text(encoding="utf-8")
 ppl = ppl.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "planner.html").write_bytes(ppl.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "planner.html")
+(ROOT / "public" / "planner.html").write_bytes(ppl.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "planner.html")
 
 # public/intake.html: the customer intake form (intake.html; relay-worker.js serves it at /intake/<token> without sign-in)
-itk = (HERE / "intake.html").read_text(encoding="utf-8")
+itk = (PAGES / "intake.html").read_text(encoding="utf-8")
 itk = itk.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "intake.html").write_bytes(itk.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "intake.html")
+(ROOT / "public" / "intake.html").write_bytes(itk.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "intake.html")
 
 # public/links.html: Customer links, where the team chooses what each venue's link shows (links.html; relay-worker.js serves it at /links to everyone signed in)
-lkp = (HERE / "links.html").read_text(encoding="utf-8")
-lkp = lkp.replace('<script src="changes.js"></script>', "<script>" + (HERE / "changes.js").read_text(encoding="utf-8") + "</script>", 1)   # shared with the Setup Tracker
+lkp = (PAGES / "links.html").read_text(encoding="utf-8")
+lkp = lkp.replace('<script src="../shared/changes.js"></script>', "<script>" + (SHARED / "changes.js").read_text(encoding="utf-8") + "</script>", 1)   # shared with the Setup Tracker
 lkp = lkp.replace("<style>", FONT + "\n" + BOOT + "\n<style>" + THEME, 1).replace("<body>", "<body>\n" + SPRITE, 1)
-(HERE / "public" / "links.html").write_bytes(lkp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "links.html")
+(ROOT / "public" / "links.html").write_bytes(lkp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "links.html")
 
 # public/knowledge.html: the knowledge graph of the Obsidian vault (knowledge.html; relay-worker.js serves it at /knowledge
 # to the PLANNER accounts and to people the owner ticks on /admin). Its own CSS (with the Oolio colours restated), so only the font and theme boot are added.
-kgp = (HERE / "knowledge.html").read_text(encoding="utf-8")
+kgp = (PAGES / "knowledge.html").read_text(encoding="utf-8")
 kgp = kgp.replace("<style>", FONT + "\n" + BOOT + "\n<style>", 1)
-(HERE / "public" / "knowledge.html").write_bytes(kgp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
-print("wrote", HERE / "public" / "knowledge.html")
+(ROOT / "public" / "knowledge.html").write_bytes(kgp.replace("</body>", FESTIVE + "</body>", 1).replace("\r\n", "\n").encode("utf-8"))
+print("wrote", ROOT / "public" / "knowledge.html")
 
 # public/kit/: the till and online-store previews, drawn from the preview pack on a venue's link (kit/*.html; relay-worker.js serves
 # /kit/* without sign-in and marks it noindex). Own CSS and fonts, so they are copied as they are.
-(HERE / "public" / "kit").mkdir(parents=True, exist_ok=True)
+(ROOT / "public" / "kit").mkdir(parents=True, exist_ok=True)
 for kname in ("pos.html", "store.html"):
-    (HERE / "public" / "kit" / kname).write_bytes((HERE / "kit" / kname).read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8"))
-    print("wrote", HERE / "public" / "kit" / kname)
+    (ROOT / "public" / "kit" / kname).write_bytes((ROOT / "kit" / kname).read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8"))
+    print("wrote", ROOT / "public" / "kit" / kname)
 
 # kg-steps.js: the Setup Tracker checklist (sections, steps, field names, stages, flags) for relay-worker.js, which writes
 # each venue's note for the knowledge graph. Read from SECTIONS in setup-tracker.html, so the two never drift apart.
 def kg_steps():
-    st = (HERE / "setup-tracker.html").read_text(encoding="utf-8")
+    st = (TOOLS / "setup-tracker.html").read_text(encoding="utf-8")
     a = st.index("const SECTIONS=[")
     b = st.index("\n];", a)
     body = st[a:b]
@@ -711,12 +714,12 @@ def kg_steps():
     shared = json.loads(re.search(r"const SHARED=(\{.*?\});", st).group(1).replace("'", '"'))
     return {"sections": sections, "stages": grab("STAGES"), "flags": grab("FLAGS"), "vtypes": grab("VTYPES"), "shared": shared}
 KG = kg_steps()
-(HERE / "kg-steps.js").write_text("// GENERATED by build_apps.py from setup-tracker.html (SECTIONS, STAGES, FLAGS, VTYPES, SHARED): don't edit.\n"
+(WORKER / "kg-steps.js").write_text("// GENERATED by build_apps.py from setup-tracker.html (SECTIONS, STAGES, FLAGS, VTYPES, SHARED): don't edit.\n"
     "// relay-worker.js uses it to write each venue's knowledge-graph note.\nexport const KG_STEPS = "
     + json.dumps(KG, ensure_ascii=False) + ";\n", encoding="utf-8", newline="\n")
-print("wrote", HERE / "kg-steps.js", sum(len(s["steps"]) for s in KG["sections"]), "steps in", len(KG["sections"]), "sections")
+print("wrote", WORKER / "kg-steps.js", sum(len(s["steps"]) for s in KG["sections"]), "steps in", len(KG["sections"]), "sections")
 
-print("wrote", HERE / "apps.html", len(full), "bytes")
+print("wrote", ROOT / "apps.html", len(full), "bytes")
 if len(sys.argv) > 1:
     Path(sys.argv[1]).write_text(page, encoding="utf-8")
     print("wrote", sys.argv[1], len(page), "bytes")

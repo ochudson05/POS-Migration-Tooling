@@ -1,4 +1,5 @@
 import re, urllib.request
+from pathlib import Path
 names = ["utensils","file-spreadsheet","images","store","list-checks","scan-text","settings","sun","moon","monitor","user","log-out",
  "shield-check","house","check","x","plus","trash-2","search","chevron-right","arrow-right","users","activity","ban","rotate-ccw",
  "info","external-link","building-2","map-pin","clock","type","sparkles","eye","flame","layout-grid","hard-drive","scale","mail",
@@ -12,5 +13,5 @@ for n in names:
     inner = re.sub(r"\s+", " ", inner).strip()
     out.append(f'<symbol id="i-{n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{inner}</symbol>')
 out.append("</svg>")
-open("icons.svg", "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+open(Path(__file__).resolve().parent.parent / "src" / "shared" / "icons.svg", "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
 print(len(names), "icons")

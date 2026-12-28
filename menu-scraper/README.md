@@ -19,7 +19,7 @@ POST /v1/menu  {"url": "https://venue.com.au"}
 }
 ```
 
-Any app can call it. The menu converter (`menu-converter.html`) uses it when you enter the
+Any app can call it. The menu converter (`src/tools/menu-converter.html`) uses it when you enter the
 service address under **1. Source files → Menu scraper service**.
 
 ## How it reads a site

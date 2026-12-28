@@ -8,16 +8,16 @@ in the `04. Oolio Platform Pre-Work` folder (about 220 venues with real data, 45
 ```
 python training/harvest.py "<path>/04. Oolio Platform Pre-Work" training/corpus.json
 python training/build_knowledge.py training/corpus.json
-python build_apps.py
+python scripts/build_apps.py
 ```
 
 - `harvest.py` pulls every product and modifier row out of the .xlsx and .csv files (any of the
   pre-work, import or POS-export layouts). Template folders are skipped.
 - `build_knowledge.py` drops the template's example rows, maps each venue's category to the
   converter's high-level categories, and keeps only what several venues agree on. It writes
-  `menu-knowledge.js` (shipped with the converter), `training/report.md`, and two local files for
+  `src/shared/menu-knowledge.js` (shipped with the converter), `training/report.md`, and two local files for
   scoring: `testset.json` and `knowledge-train.json` (not committed: they hold venue data).
-- `build_apps.py` bundles `menu-knowledge.js` into the launcher and the website.
+- `scripts/build_apps.py` bundles `src/shared/menu-knowledge.js` into the launcher and the website.
 
 ## Score it
 
@@ -51,7 +51,7 @@ modifier table (with a stand-in Claude; put sample .docx menus in `training/_tes
 
 ## What the converter does with it
 
-- `knowItem()` in menu-converter.html: an item name venues agree on sets its category, Food or
+- `knowItem()` in src/tools/menu-converter.html: an item name venues agree on sets its category, Food or
   Beverage and printer; an unseen name falls back to its last word, then any telling word
   (`knowToken`, e.g. "Barbera"), then the existing rules.
 - Claude now also returns add-ons and choices (`options`) as a modifier table, turns flavours of one
