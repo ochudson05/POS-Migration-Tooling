@@ -27,14 +27,21 @@ for n in order:
 # put Vegan Pizza right after Pizza
 if "Vegan Pizza" in cats:
     cats.remove("Vegan Pizza"); cats.insert(cats.index("Pizza")+1, "Vegan Pizza")
+def split_links(text):
+    """Product names can contain ", ", so take the longest run of pieces that names a product."""
+    parts, out, i = [fix(x.strip()) for x in text.split(", ")] if text else [], [], 0
+    while i < len(parts):
+        j = next((j for j in range(len(parts), i, -1) if ", ".join(parts[i:j]) in prods), i + 1)
+        out.append(", ".join(parts[i:j])); i = j
+    return out
 g = list(csv.DictReader(open(D+GROUPS, encoding="utf-8-sig", errors="replace")))
 groups, cur = [], None
 pizza_over = {"Hot Honey": 3, "Anchovies": 3, "House Cooked Chicken": 4, "Vegan Pepperoni": 4, "Extra Virgin Olive Oil": 2}
 for r in g:
     if cur is None or r["Modifier Group"] != cur["name"]:
-        links = [fix(x.strip()) for x in r["Linked Product(s)"].split(", ")] if r["Linked Product(s)"] else []
+        links = split_links(r["Linked Product(s)"])
         if r["Modifier Group"] == "Vegan Pasta Extras" and not links: links = ["Nonna's Sugo Pomodoro", "Vegetariana"]
-        cur = {"name": r["Modifier Group"], "req": r["Required?"].strip().lower() == "yes", "max": int(r["Maximum"]) if r["Maximum"] else 0, "links": links, "mods": []}
+        cur = {"name": r["Modifier Group"], "req": r["Required?"].strip().lower() == "yes", "max": int(r["Maximum"]) if r["Maximum"].strip().isdigit() else 0, "links": links, "mods": []}
         groups.append(cur)
     price = float(r["Price"] or 0); nm = fix(r["Modifier"])
     if cur["name"].startswith(("Pizza", "Vegan Pizza")) and nm in pizza_over: price = pizza_over[nm]
