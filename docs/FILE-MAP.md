@@ -32,7 +32,7 @@ src/
              menu-knowledge.js, guide-import.js, guides.js, changes.js, pricing.js, kds-router.js,
              hypercare.js, team-views.js, global-search.js
 worker/      relay-worker.js (the whole backend), kg-steps.js (generated, don't edit)
-scripts/     build_apps.py, make_icons.py
+scripts/     build_apps.py, make_icons.py, record_till.py (till how-to videos)
 docs/        SYSTEM-GUIDE.md, FILE-MAP.md, COMPLIANCE.md, menu-scan-task.md, superpowers/ (dated plans)
 tests/       _test-*.html (local only, ignored by git)
 public/      the website as deployed: mostly GENERATED (see below)
