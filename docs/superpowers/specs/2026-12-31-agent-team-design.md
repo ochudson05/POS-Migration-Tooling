@@ -77,9 +77,9 @@ skill) instead of repeating them.
 The manager decides per job:
 
 - **Separate orgs** (BMS): one worker per org, side by side, if test 2 below passes.
-- **Several venues in one org** (Hot Water Beach): one worker makes all the changes, because products
-  and option groups are shared. Checkers still run side by side, one per venue or channel.
-- Never two agents changing the same org at once.
+- **Several venues in one org** (Hot Water Beach): workers split the items between them, and one worker
+  handles anything shared. Checkers still run side by side, one per venue or channel.
+- Several workers may change one org at once when their items don't overlap (changed 2026-12-31 at the user's request). Shared option groups, layouts and price lists go to one worker.
 - At most four agents at once to begin with, to save plan limits and keep Chrome usable.
 
 ### Speed rules for workers

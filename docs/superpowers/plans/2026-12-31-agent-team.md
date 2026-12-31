@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Saving price or menu changes, publishing and sending email need the user's yes, for the exact list shown.
-- Never two agents changing the same org at once. At most four agents at once.
+- Several workers may change one org at once only on items that don't overlap. At most four agents at once.
 - Test sales only on "Oscars Demo". Never touch a live venue's till. No passwords or CAPTCHAs.
 - A change counts as done only after it has been read back.
 - No venue or customer details in the skill or agent files.
